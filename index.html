@@ -1,10 +1,12 @@
 <!DOCTYPE html>
-<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sticky Wars</title>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#16130F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sticky Wars">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><title>Sticky Wars</title>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
 :root{--ink:#16130F;--paper:#F4F0E8;--sand:#EAE4D8;--red:#C30A14;--red2:#8E0710;--gold:#F2B91D;--mind:#C9B6FF;--mute:#5A534A}
 *{box-sizing:border-box}
-body{margin:0;background:var(--ink);font-family:Inter,system-ui,sans-serif;color:var(--ink);user-select:none}
+body{margin:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;background:var(--ink);font-family:Inter,system-ui,sans-serif;color:var(--ink);user-select:none}
 #wrap{width:1100px;margin:0 auto;background:var(--paper)}
 h1,h2,.hd{font-family:'Space Grotesk',sans-serif}
 .top{display:flex;align-items:center;gap:8px;height:60px;padding:0 16px;background:var(--ink);color:var(--paper)}
@@ -14,8 +16,10 @@ h1,h2,.hd{font-family:'Space Grotesk',sans-serif}
 #gold{background:var(--gold)}#know{background:var(--mind)}
 .sp{flex:1}
 #info{font-size:13px}
-canvas{display:block;width:1100px;height:380px;border-bottom:3px solid var(--ink)}
-button{font-family:inherit;cursor:pointer;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 10px;font-weight:600;font-size:13px;min-height:34px}
+#cw{position:relative;height:380px;border-bottom:3px solid var(--ink)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tabs{display:none}
+button{touch-action:manipulation;font-family:inherit;cursor:pointer;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 10px;font-weight:600;font-size:13px;min-height:34px}
 button:hover:not(:disabled){background:var(--ink);color:#fff}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -43,19 +47,50 @@ h1{margin:0 0 6px;font-size:34px}h1 b{color:var(--red)}h2{margin:14px 0 8px;font
 .row small{color:var(--mute)}
 .dots{letter-spacing:3px;color:var(--red)}
 .pts{float:right;background:var(--ink);color:var(--paper);padding:5px 14px;border-radius:999px;font-weight:600;font-size:14px}.pts b{color:var(--gold)}
+
+.ucard b{font-weight:600}.ucard .k{color:var(--mute);font-weight:400}
+@media (max-width:900px),(max-height:620px){
+ html,body{height:100%;overflow:hidden}
+ #wrap{width:100%;height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+ .top{height:44px;padding:0 8px;gap:6px;flex:none}.logo,.hint,.sec>.lbl{display:none}
+ #info{font-size:12px}.chip{padding:3px 10px;font-size:12px}.chip b{font-size:15px!important}
+ .top button{min-height:34px;padding:4px 8px;font-size:12px}
+ .main{flex:1;min-height:0;display:flex}
+ #cw{flex:1;min-width:0;height:auto;border-bottom:0}
+ .panel{width:262px;flex:none;overflow:auto;padding:6px;gap:6px;border-left:3px solid var(--ink);-webkit-overflow-scrolling:touch}
+ .tabs{display:flex;gap:4px;position:sticky;top:0;z-index:2;background:var(--sand);padding-bottom:2px}
+ .tabs button{flex:1;min-height:40px;padding:2px;font-size:12px}.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+ .sec{display:none}.panel.t-buy .s-buy,.panel.t-bld .s-bld,.panel.t-res .s-res{display:flex}
+ .sec>div{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ .ucard{padding:4px;gap:3px}.ucard>button{min-height:44px;font-size:12px;text-align:center;line-height:1.15}
+ .ucard .m button{min-height:36px;font-size:12px}
+ .ucard.lock{min-height:60px;text-align:center}
+ #bld button,#res button{min-height:48px;font-size:12px}
+ .k,.sep{display:none}.ucard>button b{display:block}
+ #ov .in{width:auto;margin:10px;padding:14px 16px}
+}
+@media (max-width:900px) and (orientation:portrait){
+ .top{height:auto;flex-wrap:wrap;padding:4px 8px}#info{display:none}
+ .main{flex-direction:column}
+ #cw{flex:0 0 52%}
+ .panel{width:auto;flex:1;border-left:0;border-top:3px solid var(--ink)}
+}
 </style></head><body>
 <div id="wrap">
 <div class="top"><h1 class="logo"><b>STICKY</b> WARS</h1>
 <span class="chip" id="gold"></span><span class="chip" id="know"></span><span class="sp"></span><span id="info"></span>
 <button id="ab">Pijlenregen [Q]</button><button id="pz">Pauze</button><button id="spd">Snelheid x1</button><button id="menu">Menu</button></div>
-<canvas id="c" width="1100" height="380"></canvas>
-<div class="panel">
-<div class="sec"><span class="lbl">UNITS</span><div id="buy"></div></div>
-<div class="sec"><span class="lbl">BOUWEN</span><div id="bld"></div></div>
-<div class="sec"><span class="lbl">ONDERZOEK</span><div id="res"></div></div>
-</div>
+<div class="main">
+<div id="cw"><canvas id="c" width="1100" height="380"></canvas></div>
+<div class="panel t-buy" id="panel">
+<div class="tabs"><button id="tb-buy" class="on" onclick="tab('buy')">Units</button><button id="tb-bld" onclick="tab('bld')">Bouwen</button><button id="tb-res" onclick="tab('res')">Onderzoek</button></div>
+<div class="sec s-buy"><span class="lbl">UNITS</span><div id="buy"></div></div>
+<div class="sec s-bld"><span class="lbl">BOUWEN</span><div id="bld"></div></div>
+<div class="sec s-res"><span class="lbl">ONDERZOEK</span><div id="res"></div></div>
+</div></div>
 <div class="hint">Scrollen: pijltjes, A/D of muis aan de rand · Units kopen: 1-4 · Pijlenregen: Q · Spatie: pauze · X: snelheid · Units starten in Attack; zet een type op Hold om bij je torens te verdedigen.</div>
 </div>
 <div id="ov"><div class="in" id="ovin"></div></div>
 <script src="game.js"></script>
+<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js")</script>
 </body></html>

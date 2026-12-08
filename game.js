@@ -1,6 +1,6 @@
 
 const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');
-const W=2400,GY=300,PB=90,EB=2310,HOLD=PB+200,VW=1100,VH=380;
+const W=2400,GY=300,PB=90,EB=2310,HOLD=PB+200,VH=380;let VW=1100;
 const UT={
  sword:{n:'Swordsman',cost:50,hp:60,dmg:7,rng:24,cd:.7,spd:60,col:'#16130F',bounty:20},
  archer:{n:'Archer',cost:80,hp:40,dmg:6,rng:170,cd:.9,spd:50,col:'#16130F',bounty:25},
@@ -128,7 +128,7 @@ function ui(){
  refresh();
 }
 function refresh(){
- for(const t in UT){const d=UT[t],lock=d.need&&!G.r[d.need];if(lock)continue;const b=$('u-'+t);b.disabled=G.gold<ucost(t);b.textContent=`${d.n} [${KEY[t]}] · ${ucost(t)}g`;
+ for(const t in UT){const d=UT[t],lock=d.need&&!G.r[d.need];if(lock)continue;const b=$('u-'+t);b.disabled=G.gold<ucost(t);b.innerHTML=`${d.n} <span class="k">[${KEY[t]}]</span><span class="sep"> · </span><b>${ucost(t)}g</b>`;
   $('ma-'+t).className=G.mode[t]=='attack'?'on':'';$('mh-'+t).className=G.mode[t]=='hold'?'on':''}
  for(const k in BLD){const b=$('b-'+k),full=k=='tower'&&G.b.tower>=4;b.disabled=full||G.gold<bcost(k);b.textContent=`${BLD[k].n} x${G.b[k]} · ${full?'max':bcost(k)+'g'}`}
  for(const k in RES){const b=$('r-'+k),done=G.r[k];b.disabled=done||G.kn<RES[k].cost;b.textContent=`${RES[k].n} · ${done?'✓':RES[k].cost+'K'}`}
@@ -147,7 +147,16 @@ onkeydown=e=>{const k=e.key.toLowerCase();keys[k]=1;
  for(const t in KEY)if(KEY[t]==k)buyU(t);
  if(k==' '){e.preventDefault();pause()}else if(k=='q')cast();else if(k=='x')fast()};
 onkeyup=e=>keys[e.key.toLowerCase()]=0;
-cv.onmousemove=e=>mx=e.offsetX;cv.onmouseleave=()=>mx=-1;
+function fit(){const r=cv.getBoundingClientRect&&cv.getBoundingClientRect();if(!r||!r.width||!r.height)return;cv.height=VH;cv.width=VW=Math.max(480,Math.round(VH*r.width/r.height))}
+onresize=fit;fit();setTimeout(fit,150);
+function tab(k){$('panel').className='panel t-'+k;for(const t of['buy','bld','res'])$('tb-'+t).className=t==k?'on':''}
+let drag=null,moved=0;
+cv.onpointerdown=e=>{drag={x:e.clientX,cam,id:e.pointerId};moved=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}};
+cv.onpointermove=e=>{const r=cv.getBoundingClientRect(),k=VW/r.width;
+ if(drag){const dx=e.clientX-drag.x;if(Math.abs(dx)>3)moved=1;cam=drag.cam-dx*k;mx=-1}
+ else if(e.pointerType=='mouse')mx=(e.clientX-r.left)*k};
+cv.onpointerup=cv.onpointercancel=()=>{drag=null};
+cv.onmouseleave=()=>mx=-1;
 
 const INK='#16130F',RED='#C30A14',PAPER='#F4F0E8';
 function stick(x,y,col,dir,u,t){

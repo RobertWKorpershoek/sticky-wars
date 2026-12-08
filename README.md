@@ -11,6 +11,16 @@ Open `index.html` in een browser. Er is geen build en er zijn geen dependencies 
 - Groepen: zet een unittype op **Hold** om bij je torens te verdedigen, of op **Attack** om op te rukken
 - Het menu pauzeert het spel
 
+## Op je telefoon (PWA)
+
+Het spel werkt op touch: sleep over het speelveld om te scrollen, en gebruik de tabs Units / Bouwen / Onderzoek. Het is een installeerbare webapp met offline-cache (`manifest.webmanifest`, `sw.js`, `icons/`).
+
+1. Zet de map online (Netlify Drop, Cloudflare Pages of Vercel; alles is statisch, geen build).
+2. Open de link op je telefoon: Chrome → menu → *App installeren* / Safari → delen → *Zet op beginscherm*.
+3. Na een update: verhoog `VERSION` in `sw.js`, anders blijft de oude versie uit de cache komen.
+
+Een Android-APK kan later via Capacitor (zoals in Closer).
+
 ## Balans testen
 
 `sim2.js` speelt alle levels headless met een paar bots en toont het winpercentage:
