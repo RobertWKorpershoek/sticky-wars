@@ -7,6 +7,7 @@ Een kleine lane-strategy browsergame met stickmen. Koop units, bouw gebouwen, do
 Open `index.html` in een browser. Er is geen build en er zijn geen dependencies nodig. Voortgang wordt opgeslagen in `localStorage`.
 
 - Scrollen: pijltjes, A/D of de muis aan de rand van het speelveld
+- Sneltoetsen: **1-4** units kopen, **Q** Pijlenregen (schade aan alle vijanden in beeld, 45 s cooldown), **spatie** pauze, **X** snelheid
 - Groepen: zet een unittype op **Hold** om bij je torens te verdedigen, of op **Attack** om op te rukken
 - Het menu pauzeert het spel
 
