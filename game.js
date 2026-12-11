@@ -1,23 +1,36 @@
-
-const $=id=>document.getElementById(id),cv=$('c'),ctx=cv.getContext('2d');
-const W=2400,GY=340,PB=90,EB=2310,HOLD=PB+200;
+// Sticky Wars: data, game rules and DOM UI. Drawing, camera and input: view.js. Sound: sound.js.
+const $=id=>document.getElementById(id);
+const W=2400,GY=340,PB=90,EB=2310,HOLD=PB+200,VW=960,VH=420;
 const UT={
  sword:{n:'Swordsman',cost:50,hp:60,dmg:7,rng:24,cd:.7,spd:60,col:'#444',bounty:20},
- archer:{n:'Archer',cost:80,hp:40,dmg:6,rng:170,cd:.9,spd:50,col:'#2a6',bounty:25},
+ archer:{n:'Archer',cost:80,hp:40,dmg:6,rng:170,cd:.9,spd:50,col:'#2a6',bounty:25,shot:'arrow'},
  spear:{n:'Spearman',cost:160,hp:140,dmg:16,rng:44,cd:.9,spd:55,col:'#C30A14',bounty:45,need:'spear'},
- mage:{n:'Mage',cost:260,hp:55,dmg:30,rng:165,cd:1.8,spd:45,col:'#82c',bounty:60,need:'mage',splash:40}
+ mage:{n:'Mage',cost:260,hp:55,dmg:30,rng:165,cd:1.8,spd:45,col:'#82c',bounty:60,need:'mage',splash:40,shot:'orb'},
+ monk:{n:'Monnik',cost:120,hp:50,heal:12,rng:110,cd:1.2,spd:50,col:'#b07d00',bounty:30,need:'monk'},
+ // enemy-only units (foe): never in the buy bar. siege: ignores units, only bombards the base (from outside tower range)
+ giant:{n:'Reus',hp:400,dmg:30,rng:32,cd:1.8,spd:30,col:'#333',bounty:150,foe:1,sz:1.6,splash:20},
+ cat:{n:'Katapult',hp:140,dmg:24,rng:500,cd:4.5,spd:24,col:'#7a5230',bounty:100,foe:1,siege:2.5,shot:'rock'}
 };
+const PU=Object.keys(UT).filter(t=>!UT[t].foe);
+const T4=['sword','archer','spear','mage'];
+// sp: special enemies, {type: every n-th wave}
 const LEVELS=[
  {iv:20,n:1,types:['sword'],hp:1,base:800,gold:100,time:'~3 min'},
- {iv:19,n:2,types:['sword','archer'],hp:1.1,base:1100,gold:100,time:'~4 min'},
+ {iv:19,n:2,types:['sword','archer'],hp:1.1,base:1100,gold:100,time:'~4 min',tip:'Nieuw: vijandelijke Archers.'},
  {iv:18,n:2,types:['sword','archer'],hp:1.2,base:1400,gold:150,time:'~5 min'},
- {iv:18,n:2,types:['sword','archer','spear'],hp:1.15,base:1800,gold:250,time:'~6 min'},
- {iv:17,n:3,g:.45,types:['sword','archer','spear','mage'],hp:1.1,base:2400,gold:300,time:'~8 min'},
- {iv:16,n:4,g:.5,types:['sword','archer','spear','mage'],hp:1.2,base:3200,gold:350,time:'~10 min'}
+ {iv:18,n:2,types:['sword','archer','spear'],hp:1.15,base:1800,gold:250,time:'~6 min',tip:'Nieuw: vijandelijke Spearmen.'},
+ {iv:17,n:3,g:.45,types:T4,hp:1.1,base:2400,gold:300,time:'~8 min',tip:'Nieuw: vijandelijke Mages.'},
+ {iv:16,n:4,g:.42,types:T4,hp:1.1,base:3200,gold:350,time:'~10 min'},
+ {iv:16,n:4,g:.42,types:T4,sp:{giant:4},hp:1.05,base:3800,gold:400,time:'~11 min',tip:'Nieuw: de Reus. Traag, maar hij kan veel hebben en slaat hard.'},
+ {iv:16,n:4,g:.45,types:T4,sp:{cat:3,giant:6},hp:1.1,base:4400,gold:450,time:'~12 min',tip:'Nieuw: de Katapult. Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'},
+ {iv:16,n:4,g:.37,types:T4,sp:{giant:4,cat:4},hp:1.1,base:5200,gold:500,time:'~14 min',tip:'Eindstrijd: Reuzen en Katapulten tegelijk.'}
 ];
+// The catapult stops at x<=615; towers stand at x=180/235/290/345 (range 260, with research 364), so only towers 3 and 4 reach it
+const WARN={giant:'Een Reus nadert! Traag, maar heel sterk.',cat:'Een Katapult! Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'};
 const META={
  gold:['Meer startgeld (+60)',5],inc:['Passief inkomen (+15%)',5],kn:['Knowledge-productie (+15%)',5],
- cu:['Goedkopere units (-5%)',5],cb:['Goedkopere gebouwen (-5%)',5],dmg:['Sterkere units (+8%)',5],bty:['Geld per kill (+12%)',5]};
+ cu:['Goedkopere units (-5%)',5],cb:['Goedkopere gebouwen (-5%)',5],dmg:['Sterkere units (+8%)',5],bty:['Geld per kill (+12%)',5],
+ hp:['Taaiere units (+8% HP)',5]};
 const BLD={
  barracks:{n:'Barracks',cost:220,desc:'Produceert Swordsmen'},
  range:{n:'Archery Range',cost:300,desc:'Produceert Archers'},
@@ -27,163 +40,199 @@ const BLD={
 };
 const RES={
  eco:{n:'Economie +20%',cost:40},mil:{n:'Militair +20% dmg',cost:50},rsc:{n:'Research +30% Knowledge',cost:40},
- def:{n:'Torens +30% dmg',cost:45},spear:{n:'Ontgrendel Spearman',cost:60},mage:{n:'Ontgrendel Mage',cost:120}
+ def:{n:'Torens +30% dmg',cost:45},spear:{n:'Ontgrendel Spearman',cost:60},mage:{n:'Ontgrendel Mage',cost:120},
+ monk:{n:'Ontgrendel Monnik',cost:80},twr:{n:'Torens +40% bereik',cost:70}
 };
-let save=JSON.parse(localStorage.getItem('stickywars')||'null')||{pts:0,done:0,meta:{}};
-const store=()=>localStorage.setItem('stickywars',JSON.stringify(save));
-const M=k=>save.meta[k]||0;
-let G=null,cam=0,keys={},mx=-1,speed=1;
+// Save data. Older saves only have {pts,done,meta}; missing fields get defaults, unknown fields are kept.
+const SKEY='stickywars';
+function loadSave(){
+ let s=null;try{s=JSON.parse(localStorage.getItem(SKEY))}catch(e){}
+ if(!s||typeof s!='object')s={};
+ s.pts=Math.max(0,+s.pts||0);s.done=Math.max(0,+s.done||0);
+ if(!s.meta||typeof s.meta!='object')s.meta={};
+ if(!s.best||typeof s.best!='object')s.best={};
+ return s;
+}
+let save=loadSave();
+const store=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}};
+const M=k=>Math.min(META[k]?META[k][1]:0,+save.meta[k]||0);
+let G=null,cam=0,camV=0,speed=1;
 
 function start(li){
  const L=LEVELS[li];
  G={li,L,t:0,gold:L.gold+M('gold')*60,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
-  mode:{sword:'attack',archer:'attack',spear:'attack',mage:'attack'},
-  b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},
-  r:{},wt:30,wave:0,fx:[],sq:[],tcd:[0,0,0,0],over:false};
- cam=0;$('ov').style.display='none';ui();
+  mode:{},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},
+  r:{},wt:30,wave:0,sq:[],tcd:[0,0,0,0],over:false,front:0,kills:0,lost:0,seen:{},
+  pr:[],ft:[],dd:[],px:[],msg:null,pbf:0,ebf:0};
+ for(const t of PU)G.mode[t]='attack';
+ cam=0;camV=0;$('ov').style.display='none';ui();
+ if(L.tip)say(L.tip);
 }
 const cm=(k,v)=>v*(1-.05*M(k));
 const ucost=t=>Math.round(cm('cu',UT[t].cost));
 const bcost=k=>Math.round(cm('cb',BLD[k].cost)*(k=='tower'?1+.25*G.b.tower:1+.3*G.b[k]));
+const locked=t=>UT[t].need&&!G.r[UT[t].need];
+const towerRange=()=>260*(G.r.twr?1.4:1);
 function spawn(team,t,hpm=1){
- const d=UT[t];const hp=d.hp*hpm;
- G.u.push({team,t,x:team?EB-30:PB+30,hp,max:hp,cd:0,y:Math.random()*30,dm:hpm});
+ const d=UT[t],hp=d.hp*hpm*(team?1:1+.08*M('hp'));
+ G.u.push({team,t,x:team?EB-30:PB+30,hp,max:hp,cd:0,y:Math.random()*30,dm:hpm,ph:0,ma:0,at:0,fl:0});
+ if(team&&d.foe&&!G.seen[t]){G.seen[t]=1;say(WARN[t])}
 }
 function dmgOf(u){let m=u.team==0?(1+.08*M('dmg'))*(G.r.mil?1.2:1):1+(G.li*.05);return UT[u.t].dmg*m}
 function income(){return(6+3*G.b.market)*(1+.15*M('inc'))*(G.r.eco?1.2:1)}
 function kincome(){return(.4+1.5*G.b.library)*(1+.15*M('kn'))*(G.r.rsc?1.3:1)}
+// in-place filter: no new arrays per frame
+function prune(a,f){let j=0;for(let i=0;i<a.length;i++)if(f(a[i]))a[j++]=a[i];a.length=j}
+const alive=u=>u.hp>0,queued=s=>s.at>0,live=o=>o.k>0,flying=p=>!p.done;
 
+function wave(){
+ G.wave++;G.wt=G.L.iv;
+ const n=Math.floor(G.L.n+G.wave*(G.L.g||.7)),hpm=G.L.hp*(1+G.wave*.05);
+ for(let i=0;i<n;i++)G.sq.push({at:i*.5,t:G.L.types[Math.floor(Math.random()*G.L.types.length)],hpm});
+ let k=n;const sp=G.L.sp||{};
+ for(const t in sp)if(G.wave%sp[t]==0)for(let i=0;i<1+Math.floor(G.wave/(4*sp[t]));i++)G.sq.push({at:.5*k++,t,hpm});
+}
 function update(dt){
  if(!G||G.over)return;
  G.t+=dt;G.gold+=income()*dt;G.kn+=kincome()*dt;
- G.wt-=dt;
- if(G.wt<=0){G.wave++;G.wt=G.L.iv;const n=Math.floor(G.L.n+G.wave*(G.L.g||.7));
-  for(let i=0;i<n;i++)G.sq.push({at:i*.5,t:G.L.types[Math.floor(Math.random()*G.L.types.length)],hpm:G.L.hp*(1+G.wave*.05)});}
- for(const s of G.sq)if((s.at-=dt)<=0)spawn(1,s.t,s.hpm);G.sq=G.sq.filter(s=>s.at>0);
- for(const k of['barracks','range']){const c=G.b[k];if(c){G.bt[k]+=dt*c;if(G.bt[k]>=7){G.bt[k]=0;spawn(0,k=='barracks'?'sword':'archer');}}}
- for(const u of G.u){
-  const d=UT[u.t];u.cd-=dt;
-  const dir=u.team?-1:1,rng=d.rng;
-  let tgt=null,best=1e9;
-  for(const o of G.u)if(o.team!=u.team&&o.hp>0){const dist=Math.abs(o.x-u.x);if(dist<best){best=dist;tgt=o}}
-  const bx=u.team?PB:EB;let baseD=Math.abs(bx-u.x);
-  let inR=tgt&&best<=rng,baseIn=baseD<=rng+25;
-  const hold=u.team==0&&G.mode[u.t]=='hold';
-  if(u.cd<=0&&(inR||baseIn)){
-   u.cd=d.cd;const dm=dmgOf(u);
-   if(inR){hit(tgt,dm,u);if(d.splash)for(const o of G.u)if(o!=tgt&&o.team!=u.team&&Math.abs(o.x-tgt.x)<d.splash)hit(o,dm*.6,u);
-    G.fx.push({x1:u.x,x2:tgt.x,y:GY-20-u.y*.3,t:.12,r:d.rng>60});}
-   else{if(u.team)G.pb-=dm;else G.eb-=dm;G.fx.push({x1:u.x,x2:bx,y:GY-20,t:.12,r:d.rng>60});}
-  }
-   if(hold){if(!inR&&u.x>HOLD)u.x-=d.spd*dt;else if(!inR&&u.x<HOLD-20)u.x+=d.spd*dt}
-   else if(!(inR||baseIn))u.x+=dir*d.spd*dt*(u.team==1?.9:1);
- }
- // towers
- for(let i=0;i<G.b.tower;i++){G.tcd[i]-=dt;if(G.tcd[i]<=0){
-  const tx=PB+90+i*55;let tg=null,bd=1e9;
-  for(const o of G.u)if(o.team==1&&o.hp>0){const dd=Math.abs(o.x-tx);if(dd<260&&dd<bd){bd=dd;tg=o}}
-  if(tg){G.tcd[i]=.8;hit(tg,9*(G.r.def?1.3:1)*(1+.08*M('dmg')),null);G.fx.push({x1:tx,x2:tg.x,y:GY-50,t:.1,r:1})}}}
- G.u=G.u.filter(u=>u.hp>0);
+ if((G.wt-=dt)<=0)wave();
+ for(const s of G.sq)if((s.at-=dt)<=0)spawn(1,s.t,s.hpm);prune(G.sq,queued);
+ for(const k of['barracks','range']){const c=G.b[k];if(c){G.bt[k]+=dt*c;if(G.bt[k]>=7){G.bt[k]=0;spawn(0,k=='barracks'?'sword':'archer')}}}
+ let f=-1e9;for(const u of G.u)if(u.team==0&&!UT[u.t].heal&&u.x>f)f=u.x;G.front=f;
+ for(const u of G.u)if(u.hp>0)act(u,dt);
+ towers(dt);shots(dt);
+ for(const u of G.u)if(u.hp<=0)G.dd.push({x:u.x,y:u.y,t:u.t,team:u.team,k:.8});
+ prune(G.u,alive);
  for(const u of G.u)u.x=Math.max(PB-10,Math.min(EB+10,u.x));
  if(G.eb<=0)end(true);else if(G.pb<=0)end(false);
- for(const f of G.fx)f.t-=dt;G.fx=G.fx.filter(f=>f.t>0);
+ for(const o of G.ft)o.k-=dt;prune(G.ft,live);
+ for(const o of G.dd)o.k-=dt;prune(G.dd,live);
+ for(const o of G.px)o.k-=dt;prune(G.px,live);
+ if(G.msg&&(G.msg.k-=dt)<=0)G.msg=null;
+ G.pbf-=dt;G.ebf-=dt;
 }
-function hit(o,dm,src){o.hp-=dm;if(o.hp<=0&&o.team==1&&!o.dead){o.dead=1;G.gold+=UT[o.t].bounty*(1+.12*M('bty'))*(G.r.eco?1.2:1);}}
+function act(u,dt){
+ const d=UT[u.t],dir=u.team?-1:1,rng=d.rng,ox=u.x;u.cd-=dt;
+ let tgt=null,best=1e9,pat=null,lo=1;
+ for(const o of G.u){if(o.hp<=0)continue;
+  if(o.team!=u.team){const dist=Math.abs(o.x-u.x);if(dist<best){best=dist;tgt=o}}
+  else if(d.heal&&o.hp<o.max&&o!=u&&Math.abs(o.x-u.x)<=rng){const r=o.hp/o.max;if(r<lo){lo=r;pat=o}}}
+ const bx=u.team?PB:EB,baseD=Math.abs(bx-u.x);
+ const near=!d.siege&&tgt&&best<=rng,inR=near,baseIn=baseD<=rng+25;
+ const hold=u.team==0&&G.mode[u.t]=='hold';
+ if(d.heal){if(u.cd<=0&&pat){u.cd=d.cd;u.at=1;pat.hp=Math.min(pat.max,pat.hp+d.heal);G.ft.push({x:pat.x,y:pat.y,s:'+',c:'#1a9c3a',k:.7});sfx('heal',u.x)}}
+ else if(u.cd<=0&&(inR||baseIn)){
+  u.cd=d.cd;u.at=1;const dm=dmgOf(u);
+  if(d.siege)shoot(u,bx,null,dm,1);
+  else if(inR){hit(tgt,dm,d.shot);if(d.splash)for(const o of G.u)if(o!=tgt&&o.team!=u.team&&Math.abs(o.x-tgt.x)<d.splash)hit(o,dm*.6,d.shot);
+   if(d.shot)shoot(u,tgt.x,tgt);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
+  else{if(u.team)G.pb-=dm;else G.eb-=dm;if(d.shot)shoot(u,bx,null,0,1);else baseHit(u.team);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
+ }
+ // monks only advance behind the front line
+ const stop=near||baseIn||(d.heal&&u.team==0&&G.front<u.x+30);
+ if(hold){if(!near&&u.x>HOLD)u.x-=d.spd*dt;else if(!near&&u.x<HOLD-20)u.x+=d.spd*dt}
+ else if(!stop)u.x+=dir*d.spd*dt*(u.team==1?.9:1);
+ // animation state: walk phase, walk amount, attack swing, hit flash
+ const mv=u.x!=ox;if(mv)u.ph+=d.spd*dt*.12;u.ma+=((mv?1:0)-u.ma)*Math.min(1,dt*8);
+ if(u.at>0)u.at=Math.max(0,u.at-dt*(d.siege?1.2:4));if(u.fl>0)u.fl-=dt;
+}
+function towers(dt){
+ const R=towerRange();
+ for(let i=0;i<G.b.tower;i++){G.tcd[i]-=dt;if(G.tcd[i]<=0){
+  const tx=PB+90+i*55;let tg=null,bd=1e9;
+  for(const o of G.u)if(o.team==1&&o.hp>0){const dd=Math.abs(o.x-tx);if(dd<R&&dd<bd){bd=dd;tg=o}}
+  if(tg){G.tcd[i]=.8;hit(tg,9*(G.r.def?1.3:1)*(1+.08*M('dmg')),1);G.pr.push({k:'arrow',x0:tx,y0:GY-62,x1:tg.x,y1:bodyY(tg),t:0,T:Math.max(.1,bd/760),arc:bd*.08,tg,team:0});sfx('arrow',tx)}}}
+}
+const bodyY=u=>GY+10+u.y-16*(UT[u.t].sz||1);
+// projectiles: arrows and orbs are only visual (their damage is instant), catapult rocks damage the base on impact
+function shoot(u,x1,tg,dm,base){
+ const d=UT[u.t],k=d.shot,x0=u.x+(u.team?-1:1)*10*(d.sz||1),y0=GY+10+u.y-(k=='rock'?30:18);
+ const y1=tg?bodyY(tg):GY-50,dist=Math.abs(x1-x0);
+ G.pr.push({k,x0,y0,x1,y1,t:0,T:k=='rock'?1:Math.max(.08,dist/(k=='orb'?520:760)),arc:k=='rock'?140:k=='arrow'?dist*.1:dist*.03,
+  tg,team:u.team,dm,base,sg:d.siege||1,sp:d.splash||0});
+}
+function shots(dt){
+ for(const p of G.pr){if((p.t+=dt)<p.T)continue;p.done=1;
+  if(p.base)baseHit(p.team);
+  if(p.dm){if(p.team)G.pb-=p.dm*p.sg;else G.eb-=p.dm*p.sg;G.px.push({x:p.x1,y:p.y1+20,k:.4});sfx('boom',p.x1)}
+  else{if(p.tg)p.tg.fl=.12;if(p.sp)for(const o of G.u)if(o.team!=p.team&&Math.abs(o.x-p.x1)<p.sp)o.fl=.12}
+ }
+ prune(G.pr,flying);
+}
+function baseHit(team){if(team)G.pbf=.12;else G.ebf=.12}
+function hit(o,dm,ranged){
+ o.hp-=dm;if(!ranged)o.fl=.12;
+ if(o.hp<=0&&!o.dead){o.dead=1;
+  if(o.team==1){const g=UT[o.t].bounty*(1+.12*M('bty'))*(G.r.eco?1.2:1);G.gold+=g;G.kills++;G.ft.push({x:o.x,y:o.y,s:'+'+Math.round(g),c:'#9a6b00',k:1})}
+  else G.lost++}
+}
+function say(s,k=4){G.msg={s,k,lines:null}}
+const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function end(win){
- G.over=true;let pts=0;
- if(win){pts=3+G.li*2;save.pts+=pts;save.done=Math.max(save.done,G.li+1);store();}
+ G.over=true;G.win=win;let pts=0;
+ if(win){pts=3+G.li*2;save.pts+=pts;save.done=Math.max(save.done,G.li+1);
+  const b=+save.best[G.li];if(!b||G.t<b)save.best[G.li]=Math.round(G.t);store()}
+ sfx(win?'win':'lose');
+ // the end screen waits a moment for the banner, but must not replace a menu the player opened meanwhile
+ const g=G;setTimeout(()=>{if(G==g&&$('ov').style.display!='block')showEnd(win,pts)},1100);
+}
+function showEnd(win,pts){
+ const last=G.li+1>=LEVELS.length;
+ $('ov').className='end';$('ovin').className='in '+(win?'win':'lose');
+ $('ovin').innerHTML=`<div class="hd"><h1>${win?'Overwinning!':'Nederlaag'}</h1><span>Level ${G.li+1}</span></div>
+ <p>${win?`Je ontvangt <b>${pts} upgradepunten</b>.`:'Je basis is vernietigd. Pas je strategie aan (bijv. via respec) en probeer opnieuw.'}</p>
+ <div class="stats"><span>Tijd<b>${fmt(G.t)}</b></span><span>Golven<b>${G.wave}</b></span><span>Verslagen<b>${G.kills}</b></span><span>Verloren<b>${G.lost}</b></span></div>
+ ${win&&last?'<p><b>Je hebt alle levels uitgespeeld!</b></p>':''}
+ <p class="acts">${win&&!last?`<button class="main" onclick="start(${G.li+1})">Volgend level</button>`:''}<button onclick="start(${G.li})">Opnieuw</button><button onclick="showMenu()">Menu / upgrades</button></p>`;
  $('ov').style.display='block';
- $('ovin').innerHTML=`<h1>${win?'Overwinning!':'Nederlaag'}</h1><p>${win?`Je ontvangt <b>${pts} upgradepunten</b>.`:'Je basis is vernietigd. Pas je strategie aan (bijv. via respec) en probeer opnieuw.'}</p>
- <button onclick="start(${G.li})">Opnieuw</button> <button onclick="showMenu()">Menu / upgrades</button>
- ${win&&G.li+1<LEVELS.length?`<button onclick="start(${G.li+1})">Volgend level</button>`:''}`;
 }
 function showMenu(){
- $('ov').style.display='block';
+ $('ov').className='';$('ovin').className='in';$('ov').style.display='block';
  let h=`<h1>Sticky Wars</h1><h2>Levels</h2>`;
- LEVELS.forEach((L,i)=>{h+=`<div class="row"><span>Level ${i+1} (${L.time}, vijand-basis ${L.base} HP)</span><button ${i>save.done?'disabled':''} onclick="start(${i})">Start</button></div>`});
+ LEVELS.forEach((L,i)=>{const b=+save.best[i];
+  h+=`<div class="row"><span><b>Level ${i+1}</b> (${L.time}, vijand-basis ${L.base} HP)${i<save.done?` <span class="ok">✓${b?' '+fmt(b):''}</span>`:''}${L.tip?`<small>${L.tip}</small>`:''}</span><button ${i>save.done?'disabled':''} onclick="start(${i})">Start</button></div>`});
  h+=`<h2 style="margin-top:16px">Permanente upgrades (punten: ${save.pts})</h2>`;
  for(const k in META)h+=`<div class="row"><span>${META[k][0]} — ${M(k)}/${META[k][1]}</span><button ${save.pts<1||M(k)>=META[k][1]?'disabled':''} onclick="up('${k}')">+ (1 punt)</button></div>`;
- h+=`<p><button onclick="respec()">Respec (alle punten terug, gratis)</button> <button onclick="if(confirm('Alle voortgang wissen?')){localStorage.removeItem('stickywars');save={pts:0,done:0,meta:{}};showMenu()}">Reset</button> ${G&&!G.over?'<button onclick="$(\'ov\').style.display=\'none\'">Verder spelen</button>':''}</p>`;
+ h+=`<p class="acts"><button onclick="respec()">Respec (alle punten terug, gratis)</button><button onclick="if(confirm('Alle voortgang wissen?')){localStorage.removeItem(SKEY);save=loadSave();showMenu()}">Reset</button>${G&&!G.over?'<button class="main" onclick="$(\'ov\').style.display=\'none\'">Verder spelen</button>':''}</p>`;
  $('ovin').innerHTML=h;
 }
-function up(k){save.pts--;save.meta[k]=M(k)+1;store();showMenu()}
-function respec(){for(const k in save.meta)save.pts+=save.meta[k];save.meta={};store();showMenu()}
+function up(k){if(save.pts<1||M(k)>=META[k][1])return;save.pts--;save.meta[k]=M(k)+1;store();showMenu()}
+function respec(){for(const k in save.meta)save.pts+=+save.meta[k]||0;save.meta={};store();showMenu()}
 
-// UI
-// ui() rebuilds the buttons (only when the set changes); refresh() only updates state, so clicks are never lost
+// UI: ui() rebuilds the buttons (only when the set changes); refresh() only updates state, so clicks are never lost
 function ui(){
- let h='';for(const t in UT)h+=`<button id="u-${t}" onclick="buyU('${t}')"></button> `;
+ let h='';for(const t of PU){const d=UT[t];h+=`<button id="u-${t}" title="HP ${d.hp}, ${d.heal?'heelt '+d.heal:'schade '+d.dmg}, bereik ${d.rng}" onclick="buyU('${t}')"></button>`}
  $('buy').innerHTML=h;
- h='';for(const t in UT){if(UT[t].need&&!G.r[UT[t].need])continue;h+=`${UT[t].n}: <button id="ma-${t}" onclick="setMode('${t}','attack')">Attack</button><button id="mh-${t}" onclick="setMode('${t}','hold')">Hold</button> &nbsp;`}
+ h=`<span class="grp"><span>Alle units</span><button id="ma-all" onclick="setMode('all','attack')">Attack</button><button id="mh-all" onclick="setMode('all','hold')">Hold</button></span>`;
+ for(const t of PU){if(locked(t))continue;h+=`<span class="grp"><span>${UT[t].n}</span><button id="ma-${t}" onclick="setMode('${t}','attack')">Attack</button><button id="mh-${t}" onclick="setMode('${t}','hold')">Hold</button></span>`}
  $('grp').innerHTML=h;
- h='';for(const k in BLD)h+=`<button id="b-${k}" title="${BLD[k].desc}" onclick="buyB('${k}')"></button> `;
+ h='';for(const k in BLD)h+=`<button id="b-${k}" title="${BLD[k].desc}" onclick="buyB('${k}')"></button>`;
  $('bld').innerHTML=h;
- h='';for(const k in RES)h+=`<button id="r-${k}" onclick="buyR('${k}')"></button> `;
+ h='';for(const k in RES)h+=`<button id="r-${k}" onclick="buyR('${k}')"></button>`;
  $('res').innerHTML=h;
  refresh();
 }
+// only touch the DOM when something changed
+function setB(b,txt,dis,cls){if(b.textContent!==txt)b.textContent=txt;if(b.disabled!==dis)b.disabled=dis;if(cls!=null&&b.className!==cls)b.className=cls}
 function refresh(){
- for(const t in UT){const d=UT[t],b=$('u-'+t),lock=d.need&&!G.r[d.need];b.disabled=lock||G.gold<ucost(t);b.textContent=`${d.n} (${lock?'🔒':ucost(t)+'g'})`;
-  if(!lock){$('ma-'+t).className=G.mode[t]=='attack'?'on':'';$('mh-'+t).className=G.mode[t]=='hold'?'on':''}}
- for(const k in BLD){const b=$('b-'+k),full=k=='tower'&&G.b.tower>=4;b.disabled=full||G.gold<bcost(k);b.textContent=`${BLD[k].n} x${G.b[k]} (${full?'max':bcost(k)+'g'})`}
- for(const k in RES){const b=$('r-'+k),done=G.r[k];b.disabled=done||G.kn<RES[k].cost;b.textContent=`${RES[k].n} (${RES[k].cost}K)${done?' ✓':''}`}
+ let all=null;
+ for(const t of PU){const d=UT[t],lock=locked(t);setB($('u-'+t),`${d.n} (${lock?'🔒':ucost(t)+'g'})`,!!lock||G.gold<ucost(t));
+  if(!lock){setB($('ma-'+t),'Attack',false,G.mode[t]=='attack'?'on':'');setB($('mh-'+t),'Hold',false,G.mode[t]=='hold'?'on':'');all=all==null||all==G.mode[t]?G.mode[t]:'mix'}}
+ setB($('ma-all'),'Attack',false,all=='attack'?'on':'');setB($('mh-all'),'Hold',false,all=='hold'?'on':'');
+ for(const k in BLD){const full=k=='tower'&&G.b.tower>=4;setB($('b-'+k),`${BLD[k].n} x${G.b[k]} (${full?'max':bcost(k)+'g'})`,full||G.gold<bcost(k))}
+ for(const k in RES){const done=!!G.r[k];setB($('r-'+k),`${RES[k].n} (${RES[k].cost}K)${done?' ✓':''}`,done||G.kn<RES[k].cost)}
 }
-function setMode(t,m){G.mode[t]=m;refresh()}
-function buyU(t){if(G.gold>=ucost(t)){G.gold-=ucost(t);spawn(0,t);refresh()}}
-function buyB(k){const c=bcost(k);if(G.gold>=c&&!(k=='tower'&&G.b.tower>=4)){G.gold-=c;G.b[k]++;refresh()}}
-function buyR(k){if(!G.r[k]&&G.kn>=RES[k].cost){G.kn-=RES[k].cost;G.r[k]=1;ui()}}
-$('spd').onclick=()=>{speed=speed==1?2:1;$('spd').textContent='Snelheid x'+speed};
+function setMode(t,m){if(t=='all')for(const k in G.mode)G.mode[k]=m;else G.mode[t]=m;refresh()}
+function buyU(t){if(!locked(t)&&G.gold>=ucost(t)){G.gold-=ucost(t);spawn(0,t);refresh()}}
+function buyB(k){const c=bcost(k);if(G.gold>=c&&!(k=='tower'&&G.b.tower>=4)){G.gold-=c;G.b[k]++;sfx('build');refresh()}}
+function buyR(k){if(!G.r[k]&&G.kn>=RES[k].cost){G.kn-=RES[k].cost;G.r[k]=1;sfx('build');const n=RES[k].n;say(n.startsWith('Ontgrendel ')?n.slice(11)+' ontgrendeld':'Onderzoek klaar: '+n,2.5);ui()}}
+// tabs (only visible on small screens; on desktop all panes are shown)
+function tab(k){for(const p of['buy','grp','bld','res']){$('p-'+p).classList.toggle('on',p==k);$('t-'+p).classList.toggle('on',p==k)}}
+function labels(){
+ $('spd').innerHTML=`<span class="long">Snelheid </span>x${speed}`;
+ $('snd').innerHTML=`${muted?'🔇':'🔊'}<span class="long"> Geluid ${muted?'uit':'aan'}</span>`;$('snd').setAttribute('aria-pressed',String(!muted));
+}
+$('spd').onclick=()=>{speed=speed==1?2:1;labels()};
+$('snd').onclick=()=>{setMute(!muted);labels()};
 $('menu').onclick=showMenu;
-onkeydown=e=>keys[e.key.toLowerCase()]=1;onkeyup=e=>keys[e.key.toLowerCase()]=0;
-cv.onmousemove=e=>mx=e.offsetX;cv.onmouseleave=()=>mx=-1;
-
-function stick(x,y,col,dir,u,t){
- ctx.strokeStyle=col;ctx.lineWidth=2;ctx.beginPath();
- ctx.arc(x,y-30,5,0,7);ctx.moveTo(x,y-25);ctx.lineTo(x,y-10);
- const s=Math.sin(G.t*8+x)*5;
- ctx.moveTo(x,y-10);ctx.lineTo(x-4+s,y);ctx.moveTo(x,y-10);ctx.lineTo(x+4-s,y);
- ctx.moveTo(x,y-22);ctx.lineTo(x+dir*10,y-17);ctx.stroke();
- ctx.fillStyle=col;
- if(t=='sword'||t=='spear'){ctx.beginPath();ctx.moveTo(x+dir*10,y-17);ctx.lineTo(x+dir*(t=='spear'?28:18),y-(t=='spear'?24:28));ctx.stroke()}
- if(t=='archer'){ctx.beginPath();ctx.arc(x+dir*10,y-18,8,-1.2,1.2,dir<0);ctx.stroke()}
- if(t=='mage'){ctx.fillStyle='#d4f';ctx.beginPath();ctx.arc(x+dir*14,y-26,4,0,7);ctx.fill()}
- ctx.fillStyle='#d00';ctx.fillRect(x-10,y-42,20*u.hp/u.max,3);
-}
-function draw(){
- ctx.clearRect(0,0,960,420);
- ctx.save();ctx.translate(-cam,0);
- ctx.fillStyle='#EFECE8';ctx.fillRect(0,0,W,GY);
- ctx.fillStyle='#DFDBD4';ctx.fillRect(0,GY,W,80);
- ctx.fillStyle='#D0CAC0';ctx.fillRect(0,GY,W,3);
- // bases
- ctx.fillStyle='#C30A14';ctx.fillRect(PB-60,GY-110,90,110);ctx.fillStyle='#770300';ctx.fillRect(PB-60,GY-125,90,15);
- ctx.fillStyle='#333';ctx.fillRect(EB-30,GY-130,90,130);ctx.fillStyle='#000';ctx.fillRect(EB-30,GY-145,90,15);
- bar(PB-60,GY-150,90,G.pb/G.pbMax,'#C30A14');bar(EB-30,GY-165,90,G.eb/G.ebMax,'#333');
- // buildings
- let bx=PB+30;const lab={barracks:'B',range:'R',library:'L',market:'M'};
- for(const k in lab)for(let i=0;i<G.b[k];i++){ctx.fillStyle='#9E0211';ctx.fillRect(bx,GY-28,24,28);ctx.fillStyle='#fff';ctx.font='bold 14px sans-serif';ctx.fillText(lab[k],bx+6,GY-9);bx+=28;}
- for(let i=0;i<G.b.tower;i++){const tx=PB+90+i*55;ctx.fillStyle='#770300';ctx.fillRect(tx-8,GY-55,16,55);ctx.fillStyle='#000';ctx.fillRect(tx-12,GY-62,24,8)}
- for(const u of G.u)stick(u.x,GY+10+u.y,UT[u.t].col,u.team?-1:1,u,u.t);
- for(const f of G.fx){ctx.strokeStyle=f.r?'#a60':'#888';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(f.x1,f.y);ctx.lineTo(f.x2,f.y);ctx.stroke()}
- ctx.restore();
- // minimap
- ctx.fillStyle='#fff';ctx.fillRect(10,10,200,14);ctx.strokeStyle='#999';ctx.strokeRect(10,10,200,14);
- for(const u of G.u){ctx.fillStyle=u.team?'#000':'#C30A14';ctx.fillRect(10+u.x/W*200,13,2,8)}
- ctx.strokeStyle='#C30A14';ctx.strokeRect(10+cam/W*200,10,960/W*200,14);
- $('gold').textContent='Goud '+Math.floor(G.gold)+' (+'+income().toFixed(1)+'/s)';
- $('know').textContent='Knowledge '+Math.floor(G.kn)+' (+'+kincome().toFixed(1)+'/s)';
- $('info').textContent='Level '+(G.li+1)+' | Golf '+G.wave+' | volgende in '+Math.ceil(G.wt)+'s';
-}
-function bar(x,y,w,p,c){ctx.fillStyle='#ccc';ctx.fillRect(x,y,w,6);ctx.fillStyle=c;ctx.fillRect(x,y,w*Math.max(0,p),6)}
-let last=performance.now(),uit=0;
-function loop(n){
- const dt=Math.min(.05,(n-last)/1000);last=n;
- if(keys.arrowleft||keys.a||(mx>=0&&mx<40))cam-=600*dt;
- if(keys.arrowright||keys.d||(mx>920))cam+=600*dt;
- cam=Math.max(0,Math.min(W-960,cam));
- const paused=$('ov').style.display=='block';
- if(G){if(!paused)for(let i=0;i<speed;i++)update(dt);draw();if((uit+=dt)>.25){uit=0;if(!G.over)refresh()}}
- requestAnimationFrame(loop);
-}
-start(0);showMenu();requestAnimationFrame(loop);
-
+labels();
