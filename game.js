@@ -24,32 +24,32 @@ const T4=['sword','archer','spear','mage'];
 //  boss: {f,t} the Reuzenkoning comes when the enemy base drops under f of its HP, or at t s, whichever is first
 const LEVELS=[
  {name:'Eerste schermutseling',iv:20,n:1,types:['sword'],hp:1,base:800,gold:100,par:[270,420]},
- {name:'Overval',iv:19,n:2,types:['sword','archer'],hp:1.1,base:1100,gold:150,par:[180,270],
+ {name:'Overval',iv:19,n:2,types:['sword','archer'],hp:1.3,base:1100,gold:150,par:[180,270],
   deadline:180,army:{n:28,types:['sword','archer'],hpm:2.4},
   tip:'Over 3:00 komt het vijandelijke hoofdleger, en dat is bijna niet te stoppen. Breek de basis voor die tijd. Nieuw: vijandelijke Archers.'},
- {name:'Belegering',iv:18,n:2,types:['sword','archer'],hp:1.2,base:1400,gold:300,par:[240,360],
+ {name:'Belegering',iv:18,n:2,types:['sword','archer'],hp:1.4,base:1400,gold:300,par:[240,360],
   siege:{dur:90,iv:7,n:4},
   tip:'Je begint midden in een aanval: 90 seconden lang elke 7 seconden vijanden. Eerst verdedigen (torens, units), pas daarna bouwen.'},
- {name:'Plunderaars',iv:18,n:2,types:['sword','archer','spear'],hp:1.0,base:1800,gold:500,par:[300,420],
+ {name:'Plunderaars',iv:18,n:2,types:['sword','archer','spear'],hp:1.1,base:1800,gold:500,par:[300,420],
   noInc:1,bty:1.3,
   tip:'Geen passief inkomen en geen Markets: goud verdien je alleen met kills. Barracks en Archery Range maken gratis units. Nieuw: vijandelijke Spearmen.'},
- {name:'Volhouden',iv:17,n:3,g:.9,types:T4,hp:1.4,base:1e9,gold:250,par:[0,0],
+ {name:'Volhouden',iv:17,n:3,g:1.1,types:T4,hp:2.0,base:1e9,gold:250,par:[0,0],
   survive:360,
   tip:'De vijandelijke basis valt niet: overleef 6 minuten. Sterren voor de HP die je basis overhoudt. Nieuw: vijandelijke Mages.'},
- {name:'Vesting',iv:28,n:5,g:.5,types:T4,hp:1.1,base:3500,gold:250,et:4,etd:1.2,par:[480,660],
+ {name:'Vesting',iv:28,n:5,g:.5,types:T4,hp:1.75,base:3500,gold:250,et:4,etd:1.2,par:[480,660],
   tip:'Vier vijandtorens en een zware basis, maar weinig golven. Bouw rustig je economie op en breek dan in één keer door.'},
- {name:'Wapenwedloop',iv:16,n:4,g:.42,types:T4,sp:{giant:4},hp:1.3,base:3800,gold:250,par:[300,450],
+ {name:'Wapenwedloop',iv:16,n:4,g:.42,types:T4,sp:{giant:4},hp:1.8,base:3800,gold:250,par:[300,450],
   incM:.5,knM:2.5,resM:.5,
   tip:'Weinig goud, maar Knowledge stroomt en onderzoek is half zo duur. Win met techniek, niet met massa. Nieuw: de Reus.'},
- {name:'Tegenaanval',iv:18,n:4,g:.45,types:T4,sp:{cat:3,giant:6},et:2,hp:1.55,base:4400,gold:300,par:[420,660],
+ {name:'Tegenaanval',iv:18,n:4,g:.45,types:T4,sp:{cat:3,giant:6},et:2,hp:1.95,base:4400,gold:300,par:[420,660],
   counter:12,cx:1.8,
   tip:'Elke keer dat je de vijandelijke basis raakt, stuurt de vijand meteen een extra grote golf (hooguit elke 12 s). Breek door in één klap. Nieuw: de Katapult, die je basis van buiten je torens beschiet.'},
- {name:'Eindstrijd',iv:16,n:4,g:.37,types:T4,sp:{giant:4,cat:4},et:2,hp:1.8,base:5200,gold:400,par:[420,660],
+ {name:'Eindstrijd',iv:16,n:4,g:.37,types:T4,sp:{giant:4,cat:4},et:2,hp:1.95,base:5200,gold:400,par:[420,660],
   siege:{dur:45,iv:9,n:3},boss:{f:.4,t:420},
   tip:'Eerst een aanval, dan de Reuzenkoning: hij komt zodra de vijandelijke basis onder 40% zakt, of na 7:00. Te vroeg lok je hem uit, te laat komt hij toch. Zorg dat je klaar bent.'}
 ];
 // endless mode (after level 9): the enemy base cannot fall, survive as many waves as you can. Record in save.endless
-const ENDLESS={name:'Eindeloos',endless:1,iv:15,n:4,g:.5,types:T4,sp:{giant:4,cat:5},et:4,hp:1.5,base:1e9,gold:350};
+const ENDLESS={name:'Eindeloos',endless:1,iv:15,n:4,g:.5,types:T4,sp:{giant:4,cat:5},et:4,hp:1.7,base:1e9,gold:350};
 // The catapult stops at x<=615; towers stand at x=180/235/290/345 (range 260, with research 364), so only towers 3 and 4 reach it
 const WARN={king:'De Reuzenkoning! Versla hem en breek de basis.',giant:'Een Reus nadert! Traag, maar heel sterk.',cat:'Een Katapult! Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'};
 // permanent upgrades: 5 ranks each, the next rank costs RANK[current rank] points (1-1-2-2-3 = 9 per upgrade, 72 in total)

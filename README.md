@@ -162,24 +162,24 @@ Andere variabelen: `J` (aantal parallelle workers, standaard aantal kernen min 1
 Doel van de balans:
 
 - `idle` verliest alles
-- `smart` (de aanpak die bij de twist past) wint met de verwachte upgrades (`prof`) elk level in 70-100% van de gevallen
+- `smart` (de aanpak die bij de twist past) wint met de verwachte upgrades (`prof`) de eerste levels meestal en de laatste levels (7-9) in 25-60% van de gevallen: uitdagend, want een goede speler doet het beter dan de bot
 - `tech` (steeds dezelfde aanpak) heeft het op de levels met een twist die een andere aanpak vraagt duidelijk zwaarder (Overval, Belegering, Plunderaars, Volhouden) of wint trager en dus met minder sterren (Vesting)
 - met de helft van de punten (`half`) zijn de latere levels zwaar, zonder upgrades zijn ze niet te winnen
 
-Resultaat (prof N=16, half N=12; winpercentage en gemiddelde tijd van de winsten):
+Resultaat (prof N=12, half N=8; winpercentage en gemiddelde tijd van de winsten). De levels zijn bewust zwaar: een goede menselijke speler speelt beter dan deze bots, dus `smart` hoeft de latere levels niet altijd te winnen.
 
 ```
-half
-simple  L1 100% ~3.3m | L2 0% | L3 17% ~3.6m | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 8% ~6.1m | L3 0% | L4 0% | L5 0% | L6 50% ~11.1m | L7 50% ~5.2m | L8 0% | L9 17% ~7.3m
-smart   L1 100% ~3.5m | L2 100% ~2.5m | L3 67% ~3.7m | L4 25% ~5.4m | L5 83% ~6m | L6 83% ~7.3m | L7 42% ~3.4m | L8 8% ~7.6m | L9 0%
-spam    L1 100% ~3m | L2 42% ~3m | L3 0% | L4 67% ~5.4m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-
 prof
-simple  L1 100% ~3.3m | L2 0% | L3 88% ~3m | L4 6% ~0.9m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 69% ~5.7m | L3 44% ~2.9m | L4 13% ~7.2m | L5 25% ~6m | L6 88% ~9.3m | L7 88% ~3.3m | L8 88% ~5.7m | L9 75% ~5.5m
-smart   L1 100% ~3.5m | L2 100% ~2.5m | L3 100% ~3.3m | L4 81% ~4.7m | L5 100% ~6m | L6 94% ~4.8m | L7 88% ~4.8m | L8 69% ~5.1m | L9 69% ~6.3m
-spam    L1 100% ~3m | L2 100% ~3m | L3 0% | L4 100% ~3.4m | L5 0% | L6 0% | L7 56% ~3.3m | L8 0% | L9 0%
+simple  L1 100% ~3.3m | L2 0% | L3 17% ~3.4m | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 0% | L3 25% ~3.2m | L4 0% | L5 0% | L6 8% ~5.5m | L7 67% ~3.9m | L8 58% ~5.7m | L9 25% ~5.8m
+smart   L1 100% ~3.5m | L2 100% ~2.6m | L3 75% ~3.7m | L4 83% ~4.9m | L5 100% ~6m | L6 67% ~5.5m | L7 42% ~3.3m | L8 58% ~5.4m | L9 25% ~7m
+spam    L1 100% ~3m | L2 17% ~3m | L3 0% | L4 92% ~3.5m | L5 0% | L6 0% | L7 17% ~3.5m | L8 0% | L9 0%
+
+half
+simple  L1 100% ~3.3m | L2 0% | L3 0% | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 13% ~6.2m | L3 0% | L4 0% | L5 0% | L6 0% | L7 0% | L8 13% ~7.2m | L9 0%
+smart   L1 100% ~3.5m | L2 88% ~2.6m | L3 38% ~4.7m | L4 13% ~5.5m | L5 0% | L6 25% ~7.3m | L7 13% ~3.8m | L8 0% | L9 13% ~7.8m
+spam    L1 100% ~3m | L2 0% | L3 0% | L4 50% ~4.9m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
 ```
 
 Zonder upgrades wint geen enkele bot meer dan level 1 en 2.

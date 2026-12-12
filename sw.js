@@ -1,7 +1,7 @@
 // Offline cache. Install: everything the game needs is stored (bypassing the browser's HTTP cache), so it also
 // starts without internet. Fetch: network first, so a new version shows on the first start after it is published;
 // when the network is slow (over 2.5 s) or gone, the cached copy is used. Raise VERSION when files are added or removed.
-const VERSION='sw-v8';
+const VERSION='sw-v9';
 const CORE=['./','index.html','game.js','view.js','sound.js','manifest.webmanifest',
  'icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
  'fonts/inter-latin-400-normal.woff2','fonts/inter-latin-600-normal.woff2',
