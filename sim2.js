@@ -1,30 +1,51 @@
-// Balance check: runs bots over all levels N times and prints win rate.
-// Usage: node sim2.js [metaJSON]   env: N=runs (default 10), LV=only this level index
+// Balance check: runs bots over all levels N times and prints win rate and average time of the wins.
+// Usage: node sim2.js [metaJSON]
+// env: N=runs per level (default 10), LV=only this level index, DBG=1 trace per 10 s (runs serially), J=worker threads,
+//      PRE=JS run before each level starts, for what-if tests (e.g. PRE="LEVELS[6].base=3500")
+const {Worker,isMainThread,parentPort,workerData}=require('worker_threads');
 const run=require('./simlib.js');
 const base=`
  const my=G.u.filter(u=>u.team==0).length;
  const order=ORDER;
  let want=null;for(const [k,n] of order)if(G.b[k]<n){want=k;break}
  if(want&&G.gold>=bcost(want))buyB(want);
- const saving=want&&my>=2;
+ EXTRA
+ const saving=want&&my>=2||SAVE;
  if(!saving)for(const t of UNITS)while(G.gold>=ucost(t)&&my<80)buyU(t);
- const m=(my>=6+G.wave*1.5)?'attack':'hold';for(const t in G.mode)G.mode[t]=m;`;
+ const m=(my>=6+G.wave*1.5||ATTACK)?'attack':'hold';for(const t in G.mode)G.mode[t]=m;`;
 const o1="[['market',1],['tower',1],['market',2],['tower',2],['barracks',1],['tower',3],['tower',4]]";
 const o2="[['market',1],['library',1],['tower',1],['market',2],['tower',2],['barracks',1],['range',1],['tower',3],['tower',4]]";
+// tech bot extras: about one Monnik per 6 units, attack a Katapult that shells the hold line
+const monk=`const monks=G.u.filter(u=>u.team==0&&u.t=='monk').length,needMonk=G.r.monk&&monks<Math.floor(my/6);
+ if(needMonk&&G.gold>=ucost('monk'))buyU('monk');`;
+// research in a fixed order (same as the old threshold chain: eco, def, mil, spear); tower range early only against catapults
 const res=`
- if(G.kn>=40&&!G.r.eco)buyR('eco');else if(G.kn>=50&&!G.r.mil)buyR('mil');else if(G.kn>=60&&!G.r.spear)buyR('spear');else if(G.kn>=45&&!G.r.def)buyR('def');else if(G.kn>=120&&!G.r.mage)buyR('mage');`;
+ const cl=!!(G.L.sp&&G.L.sp.cat);
+ for(const k of['eco','def','mil','spear',...(cl?['twr']:[]),'monk','mage','twr'])if(!G.r[k]){if(G.kn>=RES[k].cost)buyR(k);break}`;
 const bots={
  idle:'',
- simple:base.replace('ORDER',o1).replace('UNITS',"['sword','archer']"),
- tech:base.replace('ORDER',o2).replace('UNITS',"['mage','spear','archer','sword'].filter(t=>!UT[t].need||G.r[UT[t].need])")+res,
+ simple:base.replace('ORDER',o1).replace('UNITS',"['sword','archer']").replace('EXTRA','').replace('SAVE','false').replace('ATTACK','false'),
+ tech:base.replace('ORDER',o2).replace('UNITS',"['mage','spear','archer','sword'].filter(t=>!UT[t].need||G.r[UT[t].need])")
+  .replace('EXTRA',monk).replace('SAVE','needMonk&&my>=4').replace('ATTACK',"G.u.some(u=>u.team==1&&u.t=='cat'&&u.x<HOLD+450)&&my>=4")+res,
 };
-const meta=process.argv[2]?JSON.parse(process.argv[2]):{};
-const N=+(process.env.N||10);
-for(const n in bots){
- const row=[];
- for(let li=+(process.env.LV||0);li<(process.env.LV?+process.env.LV+1:6);li++){
-  let w=0,t=0;for(let i=0;i<N;i++){const r=run(li,bots[n],meta);if(r.win){w++;t+=r.t}}
-  row.push(`L${li+1} ${Math.round(100*w/N)}%${w?' ~'+Math.round(t/w/60*10)/10+'m':''}`);
- }
- console.log(n.padEnd(7),row.join(' | '));
-}
+function runJob(j,meta){let w=0,t=0;for(let i=0;i<j.k;i++){const r=run(j.li,bots[j.n],meta,1200,process.env.PRE||'');if(r.win){w++;t+=r.t}}return{w,t}}
+module.exports={bots,run};
+if(isMainThread&&require.main===module){
+ const meta=process.argv[2]?JSON.parse(process.argv[2]):{};
+ const N=+(process.env.N||10),LV=process.env.LV;
+ const levels=LV?[+LV]:[...Array(run.levels()).keys()];
+ const out={},key=(n,li)=>n+'|'+li;
+ const print=()=>{for(const n in bots)console.log(n.padEnd(7),levels.map(li=>{const r=out[key(n,li)];
+  return`L${li+1} ${Math.round(100*r.w/N)}%${r.w?' ~'+Math.round(r.t/r.w/60*10)/10+'m':''}`}).join(' | '))};
+ const jobs=[],size=Math.max(1,Math.ceil(N/4));
+ for(const n in bots)for(const li of levels){out[key(n,li)]={w:0,t:0};for(let k=N;k>0;k-=size)jobs.push({n,li,k:Math.min(size,k)})}
+ const add=(j,r)=>{const o=out[key(j.n,j.li)];o.w+=r.w;o.t+=r.t};
+ const J=Math.min(jobs.length,+(process.env.J||Math.max(1,require('os').cpus().length-1)));
+ if(process.env.DBG||J<=1){for(const j of jobs)add(j,runJob(j,meta));print()}
+ else{let next=0,done=0;
+  for(let i=0;i<J;i++){const w=new Worker(__filename,{workerData:{meta}});
+   const give=()=>{if(next<jobs.length)w.postMessage(jobs[next++]);else w.terminate()};
+   w.on('message',m=>{add(m.j,m.r);if(++done==jobs.length)print();give()});
+   w.on('error',e=>{console.error(e);process.exit(1)});
+   give()}}
+}else if(require.main===module)parentPort.on('message',j=>parentPort.postMessage({j,r:runJob(j,workerData.meta)}));
