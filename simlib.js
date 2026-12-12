@@ -34,7 +34,7 @@ function run(li,strat,meta,maxT=1200,pre=''){
   if(process.env.DBG&&Math.round(t*20)%200==0)console.log(Math.round(t),vm.runInContext('JSON.stringify([G.pb|0,G.eb|0,G.gold|0,G.wave,G.u.map(u=>(u.team?"e":"p")+u.t.slice(0,2)+(u.x|0)+":"+(u.hp|0)).join(" ")])',c));
   if(vm.runInContext('G.over',c))break;
  }
- return vm.runInContext('({win:G.eb<=0,stars:G.stars||0,t:Math.round(G.t),pb:Math.round(G.pb),eb:Math.round(G.eb),gold:Math.round(G.gold),b:G.b,wave:G.wave,kills:G.kills,lost:G.lost})',c);
+ return vm.runInContext('({win:!!G.win,stars:G.stars||0,t:Math.round(G.t),pb:Math.round(G.pb),eb:Math.round(G.eb),gold:Math.round(G.gold),b:G.b,wave:G.wave,kills:G.kills,lost:G.lost})',c);
 }
 run.levels=()=>vm.runInContext('LEVELS.length',make({},noop));
 module.exports=run;

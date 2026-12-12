@@ -23,13 +23,36 @@ const monk=`const monks=G.u.filter(u=>u.team==0&&u.t=='monk').length,needMonk=G.
 // research in a fixed order (same as the old threshold chain: eco, def, mil, spear); tower range early only against catapults
 const res=`
  const cl=!!(G.L.sp&&G.L.sp.cat);
- for(const k of['eco','def','mil','spear',...(cl?['twr']:[]),'monk','mage','twr','mil2','eco2','arm'])if(!G.r[k]){if(G.kn>=RES[k].cost)buyR(k);break}`;
+ for(const k of['eco','def','mil','spear',...(cl?['twr']:[]),'monk','mage','twr','mil2','eco2','arm'])if(!G.r[k]){if(G.kn>=rcost(k))buyR(k);break}`;
 const bots={
  idle:'',
  simple:base.replace('ORDER',o1).replace('UNITS',"['sword','archer']").replace('EXTRA','').replace('SAVE','false').replace('ATTACK','false'),
  tech:base.replace('ORDER',o2).replace('UNITS',"['mage','spear','archer','sword'].filter(t=>!UT[t].need||G.r[UT[t].need])")
   .replace('EXTRA',monk).replace('SAVE','needMonk&&my>=4').replace('ATTACK',"G.u.some(u=>u.team==1&&u.t=='cat'&&u.x<HOLD+450)&&my>=4")+res,
 };
+// smart: the tech bot, but it reads the level twist and adapts its build order and when it attacks.
+// The fixed-tactic tech bot should struggle on several twists; smart should win them with the expected upgrades.
+const smart=`
+ const L=G.L,my=G.u.filter(u=>u.team==0).length;
+ let order=${o2},thr=6+G.wave*1.5,hold=false,push=false;
+ if(L.deadline){order=[['market',1],['barracks',1],['tower',1],['library',1]];thr=8;push=G.t>L.deadline-80}
+ if(L.siege&&G.t<L.siege.dur){order=[['tower',1],['tower',2],['barracks',1],['tower',3]];hold=true}
+ if(L.noInc){order=[['barracks',1],['tower',1],['range',1],['barracks',2],['library',1],['range',2],['barracks',3]];thr=8}
+ if(L.survive){order=[['tower',1],['market',1],['tower',2],['library',1],['tower',3],['tower',4],['market',2],['market',3]];hold=true}
+ if(L.et>=4){order=[['market',1],['library',1],['tower',1],['market',2],['market',3],['tower',2],['market',4],['market',5],['tower',3]];thr=Math.max(28,thr)}
+ if(L.counter)thr=Math.max(26,thr);
+ if(L.boss)thr=G.boss?thr:(G.eb<G.ebMax*(L.boss.f+.15)?32:thr);
+ let want=null;for(const [k,n] of order)if(G.b[k]<n){want=k;break}
+ if(want&&G.gold>=bcost(want))buyB(want);
+ const monks=G.u.filter(u=>u.team==0&&u.t=='monk').length,needMonk=G.r.monk&&monks<Math.floor(my/6);
+ if(needMonk&&G.gold>=ucost('monk'))buyU('monk');
+ const saving=want&&my>=(hold?6:2)||needMonk&&my>=4;
+ if(!saving)for(const t of ['mage','spear','archer','sword'].filter(t=>!UT[t].need||G.r[UT[t].need]))while(G.gold>=ucost(t)&&my<80)buyU(t);
+ const cat=G.u.some(u=>u.team==1&&u.t=='cat'&&u.x<HOLD+450)&&my>=4;
+ const m=!hold&&(my>=thr||push)||cat?'attack':'hold';for(const t in G.mode)G.mode[t]=m;
+ const cl=!!(L.sp&&L.sp.cat);
+ for(const k of['eco','def','mil','spear',...(cl?['twr']:[]),'monk','mage','twr','mil2','eco2','arm'])if(!G.r[k]){if(G.kn>=rcost(k))buyR(k);break}`;
+bots.smart=smart;
 // spend the points of the first wins of all earlier levels (3+2i each) round-robin; ranks cost 1-1-2-2-3
 const RANK=[1,1,2,2,3],ORD=['dmg','hp','bty','inc','cu','gold','kn','cb'];
 function profile(li,f){let p=Math.floor(li*(li+2)*f);const m={};let go=true;

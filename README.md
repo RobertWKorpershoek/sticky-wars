@@ -59,19 +59,23 @@ Updates: de app toont direct de versie uit de cache en haalt op de achtergrond d
 
 **Levels**
 
-| Level | ★★★ binnen | ★★ binnen | Vijand-basis | Startgeld | Vijandtorens | Punten (3 sterren) | Nieuw |
-|---|---|---|---|---|---|---|---|
-| 1 | 4:30 | 7:00 | 800 | 100 | 1 | 3 |  |
-| 2 | 4:30 | 7:00 | 1100 | 100 | 1 | 5 | vijandelijke Archers |
-| 3 | 3:30 | 5:30 | 1400 | 150 | 1 | 7 |  |
-| 4 | 3:30 | 5:30 | 1800 | 200 | 1 | 9 | vijandelijke Spearmen |
-| 5 | 4:00 | 6:30 | 2400 | 250 | 1 | 11 | vijandelijke Mages |
-| 6 | 4:30 | 7:30 | 3200 | 250 | 1 | 13 |  |
-| 7 | 4:00 | 6:30 | 3800 | 300 | 1 | 15 | elke 4e golf een Reus |
-| 8 | 7:00 | 11:00 | 4400 | 300 | 2 | 17 | elke 3e golf een Katapult, elke 6e golf een Reus |
-| 9 | 7:00 | 11:00 | 5200 | 350 | 2 | 19 | Eindstrijd: elke 4e golf een Reus en een Katapult |
+Elk level na het eerste heeft een eigen twist, zodat niet steeds dezelfde aanpak (markets, barracks, torens, verdedigen, dan met een groot leger aanvallen) werkt. De twist staat in het menu en verschijnt bij de start; een aftelklok staat rechtsboven in het speelveld.
 
-**Sterren**: elke gewonnen level levert 1 tot 3 sterren op. 3 sterren als je binnen de eerste tijd wint, 2 binnen de tweede, anders 1. Zakt je basis onder de helft van zijn HP, dan kost dat 1 ster (je houdt er altijd minstens 1). De sterren staan in het menu en op het overwinningsscherm.
+| Level | Naam | Twist | ★★★ binnen | ★★ binnen | Vijand-basis | Startgeld | Vijandtorens | Punten (3★) | Nieuwe vijand |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Eerste schermutseling | geen (met tips) | 4:30 | 7:00 | 800 | 100 | 1 | 3 | |
+| 2 | Overval | na 3:00 komt het hoofdleger (28 units, 2,4x HP): breek de basis voor die tijd | 3:00 | 4:30 | 1100 | 150 | 1 | 5 | Archer |
+| 3 | Belegering | de eerste 90 s elke 7 s 4 vijanden: eerst verdedigen, dan bouwen | 4:00 | 6:00 | 1400 | 300 | 1 | 7 | |
+| 4 | Plunderaars | geen passief inkomen en geen Markets; kill-geld is 130% van de bounty | 5:00 | 7:00 | 1800 | 500 | 1 | 9 | Spearman |
+| 5 | Volhouden | de vijandelijke basis valt niet: overleef 6:00 tegen snel groeiende golven | basis ≥80% | basis ≥40% | – | 250 | 1 | 11 | Mage |
+| 6 | Vesting | 4 vijandtorens (1,2x schade), weinig golven (elke 28 s): rustig opbouwen, dan doorbreken | 8:00 | 11:00 | 3500 | 250 | 4 | 13 | |
+| 7 | Wapenwedloop | half inkomen, 2,5x Knowledge, onderzoek half zo duur | 5:00 | 7:30 | 3800 | 250 | 1 | 15 | Reus |
+| 8 | Tegenaanval | elke treffer op de vijandelijke basis stuurt een extra golf van 1,8x de grootte (hooguit elke 12 s) | 7:00 | 11:00 | 4400 | 300 | 2 | 17 | Katapult |
+| 9 | Eindstrijd | 45 s belegering, daarna de Reuzenkoning (2200 HP): hij komt zodra de basis onder 40% zakt, of na 7:00 | 7:00 | 11:00 | 5200 | 400 | 2 | 19 | Reuzenkoning |
+
+**Reuzenkoning** (level 9): een eindbaas met 2200 HP (keer de HP-factor van het level), 55 schade met splash, traag. Hij verschijnt met een golf bij de vijandelijke basis. Je moet dus klaar zijn als je de basis onder 40% duwt: te vroeg lok je hem uit voor je leger sterk genoeg is, te laat (na 7:00) komt hij toch, terwijl de golven inmiddels groter zijn. Een minuut van tevoren krijg je een waarschuwing.
+
+**Sterren**: elke gewonnen level levert 1 tot 3 sterren op. 3 sterren als je binnen de eerste tijd wint, 2 binnen de tweede, anders 1. Bij Volhouden tellen alleen de HP van je basis: 3 sterren vanaf 80%, 2 vanaf 40%. Zakt je basis onder de helft van zijn HP, dan kost dat 1 ster (je houdt er altijd minstens 1). De sterren staan in het menu en op het overwinningsscherm.
 
 Sterren leveren upgradepunten op: 3 sterren zijn evenveel punten als in de kolom hierboven (3 + 2 per level), 1 of 2 sterren een derde of twee derde daarvan (afgerond). Speel je een level opnieuw, dan krijg je alleen punten voor sterren die je nog niet had. Alle sterren samen leveren 99 punten op; alle upgrades kosten er 72. Wie veel levels met 1 ster haalt, moet dus terug om alles te kunnen kopen, en eindeloos farmen kan niet.
 
@@ -119,18 +123,19 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 ## Balans testen
 
-`sim2.js` speelt alle levels zonder browser (Eindeloos niet: die loopt door tot je verliest) met drie bots en toont per level het winpercentage en de gemiddelde tijd van de winsten. De runs worden over alle processorkernen verdeeld.
+`sim2.js` speelt alle levels zonder browser (Eindeloos niet: die loopt door tot je verliest) met vier bots en toont per level het winpercentage en de gemiddelde tijd van de winsten. De runs worden over alle processorkernen verdeeld.
 
 - `idle` doet niets
 - `simple` bouwt markets en torens en koopt alleen Swordsmen en Archers
-- `tech` bouwt ook een library en barracks/range, doet onderzoek (ook Monnik, torenbereik en de tweede rang; torenbereik vroeg in levels met Katapulten), houdt ongeveer 1 Monnik per 6 units en valt een Katapult aan die bij je basis komt
+- `tech` bouwt ook een library en barracks/range, doet onderzoek (ook Monnik, torenbereik en de tweede rang; torenbereik vroeg in levels met Katapulten), houdt ongeveer 1 Monnik per 6 units en valt een Katapult aan die bij je basis komt. Dit is de vaste aanpak die in elk level hetzelfde doet
+- `smart` is `tech`, maar leest de twist van het level: bij een aftelklok aanvallen vóór het hoofdleger komt, bij een belegering eerst torens en units, zonder inkomen eerst Barracks en Archery Range, bij Volhouden altijd Hold, bij de Vesting eerst veel markets en dan pas met een groot leger, en bij Tegenaanval en de Reuzenkoning pas aanvallen met een groot leger
 
 Upgrades geef je mee als JSON, of als profiel:
 
 - `prof`: per level de upgrades die je hebt na het winnen van alle eerdere levels met 3 sterren (level 1: 0 punten, level 5: 24, level 9: 80), rond verdeeld over de upgrades
 - `half`: hetzelfde met de helft van die punten (ongeveer: alle eerdere levels met 1 of 2 sterren)
 
-Met `prof` haalt `tech` op levels 1-5 bijna altijd 3 sterren en op 6-9 meestal (65-75%); met `half` vooral 1 of 2 sterren.
+Met `prof` haalt `smart` op de meeste levels 3 sterren (levels 7-9 vaker 2).
 
 ```
 node sim2.js                                   # zonder upgrades
@@ -154,27 +159,30 @@ Andere variabelen: `J` (aantal parallelle workers, standaard aantal kernen min 1
 Doel van de balans:
 
 - `idle` verliest alles
-- `simple` wint de eerste levels, maar met de verwachte upgrades (`prof`) niet de zwaarste
-- `tech` wint met de verwachte upgrades elk level in 80-100% van de gevallen en in 3 tot 5 minuten
-- met de helft van de punten (`half`) zijn de levels vanaf 6 zwaar (15-30%), zonder upgrades zijn ze niet te winnen
+- `smart` (de aanpak die bij de twist past) wint met de verwachte upgrades (`prof`) elk level in 70-100% van de gevallen
+- `tech` (steeds dezelfde aanpak) heeft het op de levels met een twist die een andere aanpak vraagt duidelijk zwaarder (Overval, Belegering, Plunderaars, Volhouden) of wint trager en dus met minder sterren (Vesting)
+- met de helft van de punten (`half`) zijn de latere levels zwaar, zonder upgrades zijn ze niet te winnen
 
-Resultaat (N=20 per level, winpercentage en gemiddelde tijd van de winsten):
+Resultaat (N=20 per level, zonder upgrades N=12; winpercentage en gemiddelde tijd van de winsten):
 
 ```
 zonder upgrades
-simple  L1 100% ~3.3m | L2 100% ~3.4m | L3 100% ~3.4m | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 100% ~3.6m | L3 100% ~3.7m | L4 80% ~5.2m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+simple  L1 100% ~3.3m | L2 0% | L3 0% | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 8% ~6.4m | L3 0% | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+smart   L1 100% ~3.5m | L2 92% ~2.6m | L3 8% ~4.6m | L4 8% ~5.2m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
 
 half
-simple  L1 100% ~3.3m | L2 100% ~3.3m | L3 100% ~3m | L4 35% ~3.3m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 100% ~3.5m | L3 100% ~3.2m | L4 100% ~4.6m | L5 80% ~5.8m | L6 25% ~7.5m | L7 25% ~5.5m | L8 20% ~6.5m | L9 10% ~4.8m
+simple  L1 100% ~3.3m | L2 0% | L3 10% ~4.3m | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 15% ~6.1m | L3 0% | L4 0% | L5 0% | L6 25% ~10.5m | L7 50% ~5.1m | L8 10% ~5.4m | L9 20% ~7.4m
+smart   L1 100% ~3.5m | L2 90% ~2.5m | L3 75% ~3.8m | L4 55% ~5m | L5 95% ~6m | L6 40% ~7.7m | L7 45% ~4.6m | L8 25% ~7.8m | L9 20% ~7.8m
 
 prof
-simple  L1 100% ~3.3m | L2 100% ~3.3m | L3 100% ~2.6m | L4 95% ~2.6m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 100% ~3.5m | L3 100% ~2.7m | L4 100% ~2.9m | L5 100% ~3.2m | L6 90% ~4.4m | L7 85% ~3.4m | L8 95% ~4.9m | L9 78% ~4.6m
+simple  L1 100% ~3.3m | L2 0% | L3 80% ~2.9m | L4 0% | L5 0% | L6 5% ~6.9m | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 65% ~5.7m | L3 55% ~2.9m | L4 15% ~7.6m | L5 30% ~6m | L6 70% ~11m | L7 75% ~3.9m | L8 95% ~5.7m | L9 90% ~5.6m
+smart   L1 100% ~3.5m | L2 100% ~2.5m | L3 95% ~3.2m | L4 90% ~4.4m | L5 100% ~6m | L6 95% ~5m | L7 70% ~4.9m | L8 90% ~6.3m | L9 75% ~5.7m
 ```
 
-`idle` verliest in alle drie de gevallen alles.
+`idle` verliest in alle drie de gevallen alles. Wapenwedloop, Tegenaanval en de Eindstrijd onderscheiden de bots nog weinig: `tech` doet al onderzoek en valt al met een groot leger aan. Die twists straffen vooral menselijke gewoontes af (vroeg aan de basis knagen, te vroeg de koning uitlokken), en dat meet de simulator niet.
 
 Met N=20 schommelen de percentages ongeveer 10 punten. Gebruik voor een besluit over één level liever N=100 (`$env:N=100; $env:LV=8`).
 

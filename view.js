@@ -95,7 +95,7 @@ function castle(x,w,h,col,dark,flash,label,p){
 }
 function bases(){
  castle(PB-60,100,120,RED,RED2,G.pbf>0,`Jouw basis · ${Math.max(0,Math.ceil(G.pb))}`,G.pb/G.pbMax);
- castle(EB-40,100,130,'#3B352D',INK,G.ebf>0,G.L.endless?'Vijand · onverwoestbaar':`Vijand · ${Math.max(0,Math.ceil(G.eb))}`,G.eb/G.ebMax);
+ castle(EB-40,100,130,'#3B352D',INK,G.ebf>0,G.L.endless||G.L.survive?'Vijand · onverwoestbaar':`Vijand · ${Math.max(0,Math.ceil(G.eb))}`,G.eb/G.ebMax);
 }
 const BLAB={barracks:'B',range:'R',library:'L',market:'M'};
 function buildings(){
@@ -118,7 +118,7 @@ function unit(u){
  if(t=='cat')return catapult(a);
  const sw=Math.sin(u.ph)*5*u.ma,b=-Math.abs(Math.sin(u.ph))*1.5*u.ma;
  let ang=.46,reach=11; // arm angle (rad) and length; attacks swing or thrust the arm
- if(t=='sword'||t=='giant')ang=.46-2*a;else if(t=='spear'){ang=.25;reach=11+7*Math.sin(Math.PI*a)}
+ if(t=='sword'||t=='giant'||t=='king')ang=.46-2*a;else if(t=='spear'){ang=.25;reach=11+7*Math.sin(Math.PI*a)}
  else if(t=='archer')ang=.1;else ang=.46-1.1*a;
  const hx=Math.cos(ang)*reach,hy=b-22+Math.sin(ang)*reach;
  ctx.beginPath();
@@ -130,7 +130,8 @@ function unit(u){
  ctx.stroke();
  ctx.beginPath();circ(0,b-30,5);
  ctx.fillStyle=PAPER;ctx.fill();ctx.stroke();
- if(t=='giant'){const w=ang-1.2;ctx.strokeStyle=u.fl>0?'#E8A200':'#6b4a2b';ctx.lineWidth=6;ctx.beginPath();mv(hx,hy);ln(hx+Math.cos(w)*15,hy+Math.sin(w)*15);ctx.stroke()}
+ if(t=='king'){ctx.fillStyle='#E8A200';ctx.beginPath();mv(-5,b-34);ln(-5,b-40);ln(-2,b-37);ln(0,b-41);ln(2,b-37);ln(5,b-40);ln(5,b-34);ctx.closePath();ctx.fill();ctx.strokeStyle=col}
+ if(t=='giant'||t=='king'){const w=ang-1.2;ctx.strokeStyle=u.fl>0?'#E8A200':'#6b4a2b';ctx.lineWidth=6;ctx.beginPath();mv(hx,hy);ln(hx+Math.cos(w)*15,hy+Math.sin(w)*15);ctx.stroke()}
  else if(t=='mage'||t=='monk'){ctx.fillStyle=t=='mage'?MIND:'#7BD389';ctx.lineWidth=1.5;ctx.beginPath();circ(hx+2,hy-13,3.5+3*a);ctx.fill();ctx.stroke()}
 }
 function catapult(a){
@@ -208,8 +209,9 @@ function hud(){
  if(gi!==HUD.gi||nc){HUD.gi=gi;$('gr').textContent=n?` +${gi.toFixed(1)}/s`:` (+${gi.toFixed(1)}/s)`}
  if(k!==HUD.k||nc){HUD.k=k;$('kv').textContent=n?k+'K':'Knowledge '+k}
  if(ki!==HUD.ki||nc){HUD.ki=ki;$('kr').textContent=n?` +${ki.toFixed(1)}/s`:` (+${ki.toFixed(1)}/s)`}
- if(wt!==HUD.wt||G.wave!==HUD.w||G.li!==HUD.li||nc||HUD.chk){HUD.wt=wt;HUD.w=G.wave;HUD.li=G.li;HUD.chk=0;
-  const lv=G.L.endless?'Eindeloos':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | Golf ${G.wave} | volgende in ${wt}s`;HUD.short=`${lv} · golf ${G.wave} · ${wt}s`;
+ const tw=twistTxt();
+ if(wt!==HUD.wt||G.wave!==HUD.w||G.li!==HUD.li||tw!==HUD.tw||nc||HUD.chk){HUD.wt=wt;HUD.w=G.wave;HUD.li=G.li;HUD.tw=tw;HUD.chk=0;
+  const lv=G.L.endless?'Eindeloos':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | Golf ${G.wave} | volgende in ${wt}s${tw?' | '+tw:''}`;HUD.short=`${lv} · golf ${G.wave} · ${wt}s${tw?' · '+tw:''}`;
   HUD.onField=!(el.clientWidth>0&&el.scrollWidth<=el.clientWidth+1);el.style.visibility=HUD.onField?'hidden':''}
  HUD.n=n;
 }

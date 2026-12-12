@@ -9,26 +9,49 @@ const UT={
  monk:{n:'Monnik',cost:120,hp:50,heal:12,rng:110,cd:1.2,spd:50,col:'#b07d00',bounty:30,need:'monk'},
  // enemy-only units (foe): never in the buy bar. siege: ignores units, only bombards the base (from outside tower range)
  giant:{n:'Reus',hp:400,dmg:30,rng:32,cd:1.8,spd:30,col:'#333',bounty:150,foe:1,sz:1.6,splash:20},
- cat:{n:'Katapult',hp:140,dmg:24,rng:500,cd:4.5,spd:24,col:'#7a5230',bounty:100,foe:1,siege:2.5,shot:'rock'}
+ cat:{n:'Katapult',hp:140,dmg:24,rng:500,cd:4.5,spd:24,col:'#7a5230',bounty:100,foe:1,siege:2.5,shot:'rock'},
+ // boss of level 9 (L.boss)
+ king:{n:'Reuzenkoning',hp:2200,dmg:55,rng:40,cd:1.6,spd:26,col:'#333',bounty:500,foe:1,sz:2.3,splash:45}
 };
 const PU=Object.keys(UT).filter(t=>!UT[t].foe);
 const T4=['sword','archer','spear','mage'];
 // sp: special enemies, {type: every n-th wave}
+// Every level after the first has a twist that asks for a different plan (shown in the menu and at the start):
+//  deadline: seconds until the enemy main army (army) arrives       siege: {dur,iv,n} enemies every iv s for dur s at the start
+//  noInc: no passive income and no Markets; kill gold is bty         survive: win by holding out this many seconds
+//  etd: enemy tower damage multiplier                                incM/knM/resM: income, Knowledge and research cost multipliers
+//  counter: hitting the enemy base sends an extra wave, cx times the normal size (at most every counter s)
+//  boss: {f,t} the Reuzenkoning comes when the enemy base drops under f of its HP, or at t s, whichever is first
 const LEVELS=[
  {name:'Eerste schermutseling',iv:20,n:1,types:['sword'],hp:1,base:800,gold:100,par:[270,420]},
- {name:'Pijlen in de lucht',iv:19,n:2,types:['sword','archer'],hp:1.1,base:1100,gold:100,par:[270,420],tip:'Nieuw: vijandelijke Archers.'},
- {name:'Het lange front',iv:18,n:2,types:['sword','archer'],hp:1.2,base:1400,gold:150,par:[210,330]},
- {name:'Speren omhoog',iv:18,n:2,types:['sword','archer','spear'],hp:1.35,base:1800,gold:200,par:[210,330],tip:'Nieuw: vijandelijke Spearmen.'},
- {name:'Magiërs',iv:17,n:3,g:.4,types:T4,hp:1.0,base:2400,gold:250,par:[240,390],tip:'Nieuw: vijandelijke Mages.'},
- {name:'De laatste burcht',iv:16,n:4,g:.42,types:T4,hp:1.1,base:3200,gold:250,par:[270,450]},
- {name:'De Reus',iv:16,n:4,g:.42,types:T4,sp:{giant:4},hp:1.4,base:3800,gold:300,par:[240,390],tip:'Nieuw: de Reus. Traag, maar hij kan veel hebben en slaat hard.'},
- {name:'Stenen uit de lucht',iv:16,n:4,g:.45,types:T4,sp:{cat:3,giant:6},et:2,hp:1.7,base:4400,gold:300,par:[420,660],tip:'Nieuw: de Katapult. Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'},
- {name:'Eindstrijd',iv:16,n:4,g:.37,types:T4,sp:{giant:4,cat:4},et:2,hp:2.0,base:5200,gold:350,par:[420,660],tip:'Eindstrijd: Reuzen en Katapulten tegelijk.'}
+ {name:'Overval',iv:19,n:2,types:['sword','archer'],hp:1.1,base:1100,gold:150,par:[180,270],
+  deadline:180,army:{n:28,types:['sword','archer'],hpm:2.4},
+  tip:'Over 3:00 komt het vijandelijke hoofdleger, en dat is bijna niet te stoppen. Breek de basis voor die tijd. Nieuw: vijandelijke Archers.'},
+ {name:'Belegering',iv:18,n:2,types:['sword','archer'],hp:1.2,base:1400,gold:300,par:[240,360],
+  siege:{dur:90,iv:7,n:4},
+  tip:'Je begint midden in een aanval: 90 seconden lang elke 7 seconden vijanden. Eerst verdedigen (torens, units), pas daarna bouwen.'},
+ {name:'Plunderaars',iv:18,n:2,types:['sword','archer','spear'],hp:1.0,base:1800,gold:500,par:[300,420],
+  noInc:1,bty:1.3,
+  tip:'Geen passief inkomen en geen Markets: goud verdien je alleen met kills. Barracks en Archery Range maken gratis units. Nieuw: vijandelijke Spearmen.'},
+ {name:'Volhouden',iv:17,n:3,g:.9,types:T4,hp:1.4,base:1e9,gold:250,par:[0,0],
+  survive:360,
+  tip:'De vijandelijke basis valt niet: overleef 6 minuten. Sterren voor de HP die je basis overhoudt. Nieuw: vijandelijke Mages.'},
+ {name:'Vesting',iv:28,n:5,g:.5,types:T4,hp:1.1,base:3500,gold:250,et:4,etd:1.2,par:[480,660],
+  tip:'Vier vijandtorens en een zware basis, maar weinig golven. Bouw rustig je economie op en breek dan in één keer door.'},
+ {name:'Wapenwedloop',iv:16,n:4,g:.42,types:T4,sp:{giant:4},hp:1.3,base:3800,gold:250,par:[300,450],
+  incM:.5,knM:2.5,resM:.5,
+  tip:'Weinig goud, maar Knowledge stroomt en onderzoek is half zo duur. Win met techniek, niet met massa. Nieuw: de Reus.'},
+ {name:'Tegenaanval',iv:18,n:4,g:.45,types:T4,sp:{cat:3,giant:6},et:2,hp:1.5,base:4400,gold:300,par:[420,660],
+  counter:12,cx:1.8,
+  tip:'Elke keer dat je de vijandelijke basis raakt, stuurt de vijand meteen een extra grote golf (hooguit elke 12 s). Breek door in één klap. Nieuw: de Katapult, die je basis van buiten je torens beschiet.'},
+ {name:'Eindstrijd',iv:16,n:4,g:.37,types:T4,sp:{giant:4,cat:4},et:2,hp:1.7,base:5200,gold:400,par:[420,660],
+  siege:{dur:45,iv:9,n:3},boss:{f:.4,t:420},
+  tip:'Eerst een aanval, dan de Reuzenkoning: hij komt zodra de vijandelijke basis onder 40% zakt, of na 7:00. Te vroeg lok je hem uit, te laat komt hij toch. Zorg dat je klaar bent.'}
 ];
 // endless mode (after level 9): the enemy base cannot fall, survive as many waves as you can. Record in save.endless
 const ENDLESS={name:'Eindeloos',endless:1,iv:15,n:4,g:.5,types:T4,sp:{giant:4,cat:5},et:4,hp:1.5,base:1e9,gold:350};
 // The catapult stops at x<=615; towers stand at x=180/235/290/345 (range 260, with research 364), so only towers 3 and 4 reach it
-const WARN={giant:'Een Reus nadert! Traag, maar heel sterk.',cat:'Een Katapult! Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'};
+const WARN={king:'De Reuzenkoning! Versla hem en breek de basis.',giant:'Een Reus nadert! Traag, maar heel sterk.',cat:'Een Katapult! Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'};
 // permanent upgrades: 5 ranks each, the next rank costs RANK[current rank] points (1-1-2-2-3 = 9 per upgrade, 72 in total)
 const RANK=[1,1,2,2,3];
 const META={
@@ -77,11 +100,11 @@ function start(li){
  const L=li>=LEVELS.length?ENDLESS:LEVELS[li];
  G={li,L,t:0,gold:L.gold+M('gold')*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
   mode:{},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},
-  r:{},wt:30,wave:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,front:0,kills:0,lost:0,seen:{},
+  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,front:0,kills:0,lost:0,seen:{},
   pr:[],ft:[],dd:[],px:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0,tip:0,tipT:0};
  for(const t of PU)G.mode[t]='attack';
  cam=0;camV=0;PZ=false;$('ov').style.display='none';ui();labels();
- if(L.tip)say(L.tip);
+ if(L.tip)say(L.tip,8);
  if(L.endless)say('Eindeloos: de vijandelijke basis valt niet. Overleef zoveel mogelijk golven. Record: '+(+save.endless||0)+' golven.',6);
 }
 const cm=(k,v)=>v*(1-(k=='cb'?.1:.05)*M(k));
@@ -98,15 +121,16 @@ function spawn(team,t,hpm=1){
 }
 function dmgOf(u){let m=u.team==0?(1+.08*M('dmg'))*milM():1+(G.li*.05);return UT[u.t].dmg*m}
 const milM=()=>1+(G.r.mil?.2:0)+(G.r.mil2?.2:0),ecoM=()=>1+(G.r.eco?.2:0)+(G.r.eco2?.2:0);
-function income(){return(7+3*G.b.market)*(1+.15*M('inc'))*ecoM()}
-function kincome(){return(.4+1.5*G.b.library)*(1+.15*M('kn'))*(G.r.rsc?1.3:1)}
+function income(){return G.L.noInc?0:(7+3*G.b.market)*(1+.15*M('inc'))*ecoM()*(G.L.incM||1)}
+function kincome(){return(.4+1.5*G.b.library)*(1+.15*M('kn'))*(G.r.rsc?1.3:1)*(G.L.knM||1)}
+const rcost=k=>Math.round(RES[k].cost*(G.L.resM||1));
 // in-place filter: no new arrays per frame
 function prune(a,f){let j=0;for(let i=0;i<a.length;i++)if(f(a[i]))a[j++]=a[i];a.length=j}
 const alive=u=>u.hp>0,queued=s=>s.at>0,live=o=>o.k>0,flying=p=>!p.done;
 
-function wave(){
+function wave(x=1){
  G.wave++;G.wt=G.L.iv;
- const n=Math.floor(G.L.n+G.wave*(G.L.g||.7)),hpm=G.L.hp*(1+G.wave*.05);
+ const n=Math.floor((G.L.n+G.wave*(G.L.g||.7))*x),hpm=G.L.hp*(1+G.wave*.05);
  for(let i=0;i<n;i++)G.sq.push({at:i*.5,t:G.L.types[Math.floor(Math.random()*G.L.types.length)],hpm});
  let k=n;const sp=G.L.sp||{};
  for(const t in sp)if(G.wave%sp[t]==0)for(let i=0;i<1+Math.floor(G.wave/(4*sp[t]));i++)G.sq.push({at:.5*k++,t,hpm});
@@ -116,6 +140,7 @@ function update(dt){
  G.t+=dt;G.gold+=income()*dt;G.kn+=kincome()*dt;
  G.ab=Math.max(0,G.ab-dt);tips(dt);G.rain=Math.max(0,G.rain-dt);
  if((G.wt-=dt)<=0)wave();
+ twists(dt);
  for(const s of G.sq)if((s.at-=dt)<=0)spawn(1,s.t,s.hpm);prune(G.sq,queued);
  for(const k of['barracks','range']){const c=G.b[k];if(c){G.bt[k]+=dt*c;if(G.bt[k]>=7){G.bt[k]=0;spawn(0,k=='barracks'?'sword':'archer')}}}
  let f=-1e9;for(const u of G.u)if(u.team==0&&!UT[u.t].heal&&u.x>f)f=u.x;G.front=f;
@@ -124,12 +149,35 @@ function update(dt){
  for(const u of G.u)if(u.hp<=0)G.dd.push({x:u.x,y:u.y,t:u.t,team:u.team,k:.8});
  prune(G.u,alive);
  for(const u of G.u)u.x=Math.max(PB-10,Math.min(EB+10,u.x));
- if(G.eb<=0&&!G.L.endless)end(true);else if(G.pb<=0)end(false);
+ if(G.eb<=0&&!G.L.endless&&!G.L.survive)end(true);else if(G.pb<=0)end(false);
  for(const o of G.ft)o.k-=dt;prune(G.ft,live);
  for(const o of G.dd)o.k-=dt;prune(G.dd,live);
  for(const o of G.px)o.k-=dt;prune(G.px,live);
  if(G.msg&&(G.msg.k-=dt)<=0)G.msg=null;
  G.pbf-=dt;G.ebf-=dt;
+}
+function twists(dt){
+ const L=G.L;G.ccd-=dt;
+ if(L.siege&&G.t<L.siege.dur&&(G.st-=dt)<=0){G.st=L.siege.iv;
+  for(let i=0;i<L.siege.n;i++)G.sq.push({at:i*.5,t:L.types[Math.floor(Math.random()*L.types.length)],hpm:L.hp})}
+ if(L.deadline){const left=L.deadline-G.t;
+  if(G.warn==0&&left<=60){G.warn=1;say('Nog 1 minuut tot het vijandelijke hoofdleger komt!',3)}
+  else if(G.warn==1&&left<=15){G.warn=2;say('Het hoofdleger komt eraan!',3)}
+  else if(G.warn==2&&left<=0){G.warn=3;say('Het vijandelijke hoofdleger is er!',3);
+   const a=L.army;for(let i=0;i<a.n;i++)G.sq.push({at:i*.35,t:a.types[i%a.types.length],hpm:L.hp*a.hpm})}}
+ if(L.boss&&!G.boss){const left=L.boss.t-G.t;
+  if(G.warn==0&&left<=60){G.warn=1;say('Over 1 minuut komt de Reuzenkoning.',3)}
+  if(G.eb<G.ebMax*L.boss.f||left<=0){G.boss=1;spawn(1,'king',L.hp);wave();say('De Reuzenkoning komt eraan!',3.5)}}
+ if(L.survive&&G.t>=L.survive&&G.pb>0)end(true);
+}
+// what the HUD shows about the level twist (empty when there is nothing to count down)
+function twistTxt(){
+ const L=G.L;
+ if(L.siege&&G.t<L.siege.dur)return'belegering '+fmt(L.siege.dur-G.t);
+ if(L.deadline&&G.t<L.deadline)return'hoofdleger '+fmt(L.deadline-G.t);
+ if(L.survive)return'nog '+fmt(Math.max(0,L.survive-G.t));
+ if(L.boss&&!G.boss)return'koning '+fmt(Math.max(0,L.boss.t-G.t));
+ return'';
 }
 function act(u,dt){
  const d=UT[u.t],dir=u.team?-1:1,rng=d.rng,ox=u.x;u.cd-=dt;
@@ -146,7 +194,7 @@ function act(u,dt){
   if(d.siege)shoot(u,bx,null,dm,1);
   else if(inR){hit(tgt,dm,d.shot);if(d.splash)for(const o of G.u)if(o!=tgt&&o.team!=u.team&&Math.abs(o.x-tgt.x)<d.splash)hit(o,dm*.6,d.shot);
    if(d.shot)shoot(u,tgt.x,tgt);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
-  else{if(u.team)G.pb-=dm;else G.eb-=dm;if(d.shot)shoot(u,bx,null,0,1);else baseHit(u.team);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
+  else{if(u.team)G.pb-=dm;else ebHit(dm);if(d.shot)shoot(u,bx,null,0,1);else baseHit(u.team);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
  }
  // monks only advance behind the front line
  const stop=near||baseIn||(d.heal&&u.team==0&&G.front<u.x+30);
@@ -170,7 +218,7 @@ function etowers(dt){
  for(let i=0;i<G.etcd.length;i++){G.etcd[i]-=dt;if(G.etcd[i]<=0){
   const tx=etx(i);let tg=null,bd=1e9;
   for(const o of G.u)if(o.team==0&&o.hp>0){const dd=Math.abs(o.x-tx);if(dd<ETR&&dd<bd){bd=dd;tg=o}}
-  if(tg){G.etcd[i]=.8;hit(tg,9*(1+G.li*.05)*(G.L.endless?1+.15*G.wave:1),1);G.pr.push({k:'arrow',x0:tx,y0:GY-62,x1:tg.x,y1:bodyY(tg),t:0,T:Math.max(.1,bd/760),arc:bd*.08,tg,team:1});sfx('arrow',tx)}}}
+  if(tg){G.etcd[i]=.8;hit(tg,9*(1+G.li*.05)*(G.L.etd||1)*(G.L.endless?1+.15*G.wave:1),1);G.pr.push({k:'arrow',x0:tx,y0:GY-62,x1:tg.x,y1:bodyY(tg),t:0,T:Math.max(.1,bd/760),arc:bd*.08,tg,team:1});sfx('arrow',tx)}}}
 }
 const bodyY=u=>GY+10+u.y-16*(UT[u.t].sz||1);
 // projectiles: arrows and orbs are only visual (their damage is instant), catapult rocks damage the base on impact
@@ -183,16 +231,18 @@ function shoot(u,x1,tg,dm,base){
 function shots(dt){
  for(const p of G.pr){if((p.t+=dt)<p.T)continue;p.done=1;
   if(p.base)baseHit(p.team);
-  if(p.dm){if(p.team)G.pb-=p.dm*p.sg;else G.eb-=p.dm*p.sg;G.px.push({x:p.x1,y:p.y1+20,k:.4});sfx('boom',p.x1)}
+  if(p.dm){if(p.team)G.pb-=p.dm*p.sg;else ebHit(p.dm*p.sg);G.px.push({x:p.x1,y:p.y1+20,k:.4});sfx('boom',p.x1)}
   else{if(p.tg)p.tg.fl=.12;if(p.sp)for(const o of G.u)if(o.team!=p.team&&Math.abs(o.x-p.x1)<p.sp)o.fl=.12}
  }
  prune(G.pr,flying);
 }
+// damage to the enemy base; in a counter level the first hit after the cooldown sends an extra wave
+function ebHit(dm){G.eb-=dm;if(G.L.counter&&G.ccd<=0&&!G.over){G.ccd=G.L.counter;wave(G.L.cx||1);say('Tegenaanval! De vijand stuurt een extra golf.',2.5)}}
 function baseHit(team){if(team)G.pbf=.12;else G.ebf=.12}
 function hit(o,dm,ranged){
  o.hp-=dm;if(!ranged)o.fl=.12;
  if(o.hp<=0&&!o.dead){o.dead=1;
-  if(o.team==1){const g=UT[o.t].bounty*BTY*(1+.1*M('bty'))*ecoM();G.gold+=g;G.kills++;G.ft.push({x:o.x,y:o.y,s:'+'+Math.round(g),c:'#9a6b00',k:1})}
+  if(o.team==1){const g=UT[o.t].bounty*(G.L.bty||BTY)*(1+.1*M('bty'))*ecoM();G.gold+=g;G.kills++;G.ft.push({x:o.x,y:o.y,s:'+'+Math.round(g),c:'#9a6b00',k:1})}
   else G.lost++}
 }
 function cast(){
@@ -220,9 +270,10 @@ function tips(dt){
 // stars: 3 for a win within L.par[0] seconds, 2 within L.par[1], else 1; one star less if your base kept under half its HP.
 // (Base HP alone hardly separates wins: a won level almost always ends with a full base.)
 // 3 stars pay what a first win used to (3+2 per level); a replay only pays for the stars you didn't have yet
-const starsFor=(L,t,f)=>Math.max(1,(t<=L.par[0]?3:t<=L.par[1]?2:1)-(f<.5?1:0));
+// In a survive level the stars only depend on your base: 3 from 80% HP, 2 from 40%
+const starsFor=(L,t,f)=>L.survive?(f>=.8?3:f>=.4?2:1):Math.max(1,(t<=L.par[0]?3:t<=L.par[1]?2:1)-(f<.5?1:0));
 const starPts=(li,n)=>Math.round((3+2*li)*n/3);
-const starRule=L=>`★★★ binnen ${fmt(L.par[0])}, ★★ binnen ${fmt(L.par[1])}, en je basis boven de helft`;
+const starRule=L=>L.survive?'★★★ met je basis boven 80%, ★★ boven 40%':`★★★ binnen ${fmt(L.par[0])}, ★★ binnen ${fmt(L.par[1])}, en je basis boven de helft`;
 const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function end(win){
@@ -256,7 +307,7 @@ function showMenu(){
  $('ov').className='';$('ovin').className='in';$('ov').style.display='block';
  let h=`<span class="pts">Upgradepunten <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Bouw, onderzoek en breek de vijandelijke basis. Hoe sneller je wint, hoe meer sterren (★) en upgradepunten.</p><h2>Levels</h2>`;
  LEVELS.forEach((L,i)=>{const b=+save.best[i],lk=i>save.done;
-  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${+save.stars[i]||0} van 3 sterren">${starTxt(+save.stars[i]||0)}</span>${b?' '+fmt(b):''}</span>`:''}<small>basis ${L.base} HP · ${(()=>{const n=+save.stars[i]||0,left=starPts(i,3)-starPts(i,n);return n>=3?'alle sterren':left+' punten te halen · ★★★ binnen '+fmt(L.par[0])})()}${lk?' · vergrendeld':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}</span><button ${lk?'disabled':''} onclick="start(${i})">Start</button></div>`});
+  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${+save.stars[i]||0} van 3 sterren">${starTxt(+save.stars[i]||0)}</span>${b?' '+fmt(b):''}</span>`:''}<small>${L.survive?'overleef '+fmt(L.survive):'basis '+L.base+' HP'} · ${(()=>{const n=+save.stars[i]||0,left=starPts(i,3)-starPts(i,n);return n>=3?'alle sterren':left+' punten te halen · '+(L.survive?'★★★ met basis boven 80%':'★★★ binnen '+fmt(L.par[0]))})()}${lk?' · vergrendeld':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}</span><button ${lk?'disabled':''} onclick="start(${i})">Start</button></div>`});
  {const lk=save.done<LEVELS.length,r=+save.endless||0;
   h+=`<div class="row${lk?' lk':''}"><span><b class="num">∞</b>&nbsp; Eindeloos${r?` <span class="ok">record golf ${r}</span>`:''}<small>${lk?'Win eerst level 9 · vergrendeld':'De vijandelijke basis valt niet: overleef zoveel mogelijk golven'}</small></span><button ${lk?'disabled':''} onclick="start(${LEVELS.length})">Start</button></div>`}
  h+=`<h2>Permanente upgrades</h2><p class="sub">Elke rang kost meer: 1, 1, 2, 2 en 3 punten.</p>`;
@@ -288,15 +339,15 @@ function refresh(){
  for(const t of PU){const d=UT[t],lock=locked(t);setB($('u-'+t),`${d.n} (${lock?'🔒':ucost(t)+'g'})`,!!lock||G.gold<ucost(t));
   if(!lock){setB($('ma-'+t),'Attack',false,G.mode[t]=='attack'?'on':'');setB($('mh-'+t),'Hold',false,G.mode[t]=='hold'?'on':'');all=all==null||all==G.mode[t]?G.mode[t]:'mix'}}
  setB($('ma-all'),'Attack',false,all=='attack'?'on':'');setB($('mh-all'),'Hold',false,all=='hold'?'on':'');
- for(const k in BLD){const full=k=='tower'&&G.b.tower>=4;setB($('b-'+k),`${BLD[k].n} x${G.b[k]} (${full?'max':bcost(k)+'g'})`,full||G.gold<bcost(k))}
- for(const k in RES){if(!resOpen(k))continue;const done=!!G.r[k];setB($('r-'+k),`${RES[k].n} (${RES[k].cost}K)${done?' ✓':''}`,done||G.kn<RES[k].cost)}
+ for(const k in BLD){const full=k=='tower'&&G.b.tower>=4,no=k=='market'&&G.L.noInc;setB($('b-'+k),`${BLD[k].n} x${G.b[k]} (${no?'🔒':full?'max':bcost(k)+'g'})`,no||full||G.gold<bcost(k))}
+ for(const k in RES){if(!resOpen(k))continue;const done=!!G.r[k];setB($('r-'+k),`${RES[k].n} (${rcost(k)}K)${done?' ✓':''}`,done||G.kn<rcost(k))}
  const ab=$('ab'),cd=Math.ceil(G.ab),abt=cd>0?'🏹 '+cd+'<span class="mt">s</span>':'🏹 Q';if(ab.dataset.t!==abt){ab.dataset.t=abt;ab.innerHTML=abt}
  if(ab.disabled!==(cd>0||G.over))ab.disabled=cd>0||G.over;
 }
 function setMode(t,m){if(t=='all')for(const k in G.mode)G.mode[k]=m;else G.mode[t]=m;refresh()}
 function buyU(t){if(!locked(t)&&G.gold>=ucost(t)){G.gold-=ucost(t);spawn(0,t);refresh()}}
-function buyB(k){const c=bcost(k);if(G.gold>=c&&!(k=='tower'&&G.b.tower>=4)){G.gold-=c;G.b[k]++;sfx('build');refresh()}}
-function buyR(k){if(!G.r[k]&&resOpen(k)&&G.kn>=RES[k].cost){G.kn-=RES[k].cost;G.r[k]=1;if(k=='arm')for(const u of G.u)if(u.team==0){u.hp*=1.2;u.max*=1.2}sfx('build');const n=RES[k].n;say(n.startsWith('Ontgrendel ')?n.slice(11)+' ontgrendeld':'Onderzoek klaar: '+n,2.5);ui()}}
+function buyB(k){const c=bcost(k);if(G.gold>=c&&!(k=='tower'&&G.b.tower>=4)&&!(k=='market'&&G.L.noInc)){G.gold-=c;G.b[k]++;sfx('build');refresh()}}
+function buyR(k){if(!G.r[k]&&resOpen(k)&&G.kn>=rcost(k)){G.kn-=rcost(k);G.r[k]=1;if(k=='arm')for(const u of G.u)if(u.team==0){u.hp*=1.2;u.max*=1.2}sfx('build');const n=RES[k].n;say(n.startsWith('Ontgrendel ')?n.slice(11)+' ontgrendeld':'Onderzoek klaar: '+n,2.5);ui()}}
 // tabs (only visible on small screens; on desktop all panes are shown)
 function tab(k){for(const p of['buy','grp','bld','res']){$('p-'+p).classList.toggle('on',p==k);$('t-'+p).classList.toggle('on',p==k)}}
 function pause(on){if(!G||G.over)return;PZ=on==null?!PZ:on;labels()}
