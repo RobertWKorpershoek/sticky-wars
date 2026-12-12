@@ -15,15 +15,15 @@ const PU=Object.keys(UT).filter(t=>!UT[t].foe);
 const T4=['sword','archer','spear','mage'];
 // sp: special enemies, {type: every n-th wave}
 const LEVELS=[
- {iv:20,n:1,types:['sword'],hp:1,base:800,gold:100,time:'~3 min'},
- {iv:19,n:2,types:['sword','archer'],hp:1.1,base:1100,gold:100,time:'~4 min',tip:'Nieuw: vijandelijke Archers.'},
- {iv:18,n:2,types:['sword','archer'],hp:1.2,base:1400,gold:150,time:'~5 min'},
- {iv:18,n:2,types:['sword','archer','spear'],hp:1.15,base:1800,gold:250,time:'~6 min',tip:'Nieuw: vijandelijke Spearmen.'},
- {iv:17,n:3,g:.45,types:T4,hp:1.1,base:2400,gold:300,time:'~8 min',tip:'Nieuw: vijandelijke Mages.'},
- {iv:16,n:4,g:.42,types:T4,hp:1.1,base:3200,gold:350,time:'~10 min'},
- {iv:16,n:4,g:.42,types:T4,sp:{giant:4},hp:1.05,base:3800,gold:400,time:'~11 min',tip:'Nieuw: de Reus. Traag, maar hij kan veel hebben en slaat hard.'},
- {iv:16,n:4,g:.45,types:T4,sp:{cat:3,giant:6},hp:1.1,base:4400,gold:450,time:'~12 min',tip:'Nieuw: de Katapult. Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'},
- {iv:16,n:4,g:.37,types:T4,sp:{giant:4,cat:4},hp:1.1,base:5200,gold:500,time:'~14 min',tip:'Eindstrijd: Reuzen en Katapulten tegelijk.'}
+ {name:'Eerste schermutseling',iv:20,n:1,types:['sword'],hp:1,base:800,gold:100,time:'~3 min'},
+ {name:'Pijlen in de lucht',iv:19,n:2,types:['sword','archer'],hp:1.1,base:1100,gold:100,time:'~4 min',tip:'Nieuw: vijandelijke Archers.'},
+ {name:'Het lange front',iv:18,n:2,types:['sword','archer'],hp:1.2,base:1400,gold:150,time:'~5 min'},
+ {name:'Speren omhoog',iv:18,n:2,types:['sword','archer','spear'],hp:1.15,base:1800,gold:250,time:'~6 min',tip:'Nieuw: vijandelijke Spearmen.'},
+ {name:'Magiërs',iv:17,n:3,g:.45,types:T4,hp:1.1,base:2400,gold:300,time:'~8 min',tip:'Nieuw: vijandelijke Mages.'},
+ {name:'De laatste burcht',iv:16,n:4,g:.42,types:T4,hp:1.1,base:3200,gold:350,time:'~10 min'},
+ {name:'De Reus',iv:16,n:4,g:.42,types:T4,sp:{giant:4},hp:1.05,base:3800,gold:400,time:'~11 min',tip:'Nieuw: de Reus. Traag, maar hij kan veel hebben en slaat hard.'},
+ {name:'Stenen uit de lucht',iv:16,n:4,g:.45,types:T4,sp:{cat:3,giant:6},hp:1.1,base:4400,gold:450,time:'~12 min',tip:'Nieuw: de Katapult. Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'},
+ {name:'Eindstrijd',iv:16,n:4,g:.37,types:T4,sp:{giant:4,cat:4},hp:1.1,base:5200,gold:500,time:'~14 min',tip:'Eindstrijd: Reuzen en Katapulten tegelijk.'}
 ];
 // The catapult stops at x<=615; towers stand at x=180/235/290/345 (range 260, with research 364), so only towers 3 and 4 reach it
 const WARN={giant:'Een Reus nadert! Traag, maar heel sterk.',cat:'Een Katapult! Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'};
@@ -56,16 +56,18 @@ function loadSave(){
 let save=loadSave();
 const store=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}};
 const M=k=>Math.min(META[k]?META[k][1]:0,+save.meta[k]||0);
-let G=null,cam=0,camV=0,speed=1;
+let G=null,cam=0,camV=0,speed=1,PZ=false;
+// Pijlenregen: damage to every enemy on screen, then a cooldown (seconds)
+const AB={dmg:32,cd:45,first:15};
 
 function start(li){
  const L=LEVELS[li];
  G={li,L,t:0,gold:L.gold+M('gold')*60,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
   mode:{},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},
   r:{},wt:30,wave:0,sq:[],tcd:[0,0,0,0],over:false,front:0,kills:0,lost:0,seen:{},
-  pr:[],ft:[],dd:[],px:[],msg:null,pbf:0,ebf:0};
+  pr:[],ft:[],dd:[],px:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0};
  for(const t of PU)G.mode[t]='attack';
- cam=0;camV=0;$('ov').style.display='none';ui();
+ cam=0;camV=0;PZ=false;$('ov').style.display='none';ui();labels();
  if(L.tip)say(L.tip);
 }
 const cm=(k,v)=>v*(1-.05*M(k));
@@ -95,6 +97,7 @@ function wave(){
 function update(dt){
  if(!G||G.over)return;
  G.t+=dt;G.gold+=income()*dt;G.kn+=kincome()*dt;
+ G.ab=Math.max(0,G.ab-dt);G.rain=Math.max(0,G.rain-dt);
  if((G.wt-=dt)<=0)wave();
  for(const s of G.sq)if((s.at-=dt)<=0)spawn(1,s.t,s.hpm);prune(G.sq,queued);
  for(const k of['barracks','range']){const c=G.b[k];if(c){G.bt[k]+=dt*c;if(G.bt[k]>=7){G.bt[k]=0;spawn(0,k=='barracks'?'sword':'archer')}}}
@@ -166,6 +169,12 @@ function hit(o,dm,ranged){
   if(o.team==1){const g=UT[o.t].bounty*(1+.12*M('bty'))*(G.r.eco?1.2:1);G.gold+=g;G.kills++;G.ft.push({x:o.x,y:o.y,s:'+'+Math.round(g),c:'#9a6b00',k:1})}
   else G.lost++}
 }
+function cast(){
+ if(!G||G.over||G.ab>0)return;
+ G.ab=AB.cd;G.rain=.9;G.rx=cam;const dm=AB.dmg*(1+.08*M('dmg'));
+ for(const o of G.u)if(o.team==1&&o.hp>0&&o.x>=cam-20&&o.x<=cam+VW+20){hit(o,dm,1);o.fl=.12}
+ sfx('arrow',cam+VW/2);refresh();
+}
 function say(s,k=4){G.msg={s,k,lines:null}}
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function end(win){
@@ -188,11 +197,11 @@ function showEnd(win,pts){
 }
 function showMenu(){
  $('ov').className='';$('ovin').className='in';$('ov').style.display='block';
- let h=`<h1>Sticky Wars</h1><h2>Levels</h2>`;
- LEVELS.forEach((L,i)=>{const b=+save.best[i];
-  h+=`<div class="row"><span><b>Level ${i+1}</b> (${L.time}, vijand-basis ${L.base} HP)${i<save.done?` <span class="ok">✓${b?' '+fmt(b):''}</span>`:''}${L.tip?`<small>${L.tip}</small>`:''}</span><button ${i>save.done?'disabled':''} onclick="start(${i})">Start</button></div>`});
- h+=`<h2 style="margin-top:16px">Permanente upgrades (punten: ${save.pts})</h2>`;
- for(const k in META)h+=`<div class="row"><span>${META[k][0]} — ${M(k)}/${META[k][1]}</span><button ${save.pts<1||M(k)>=META[k][1]?'disabled':''} onclick="up('${k}')">+ (1 punt)</button></div>`;
+ let h=`<span class="pts">Upgradepunten <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Bouw, onderzoek en breek de vijandelijke basis.</p><h2>Levels</h2>`;
+ LEVELS.forEach((L,i)=>{const b=+save.best[i],lk=i>save.done;
+  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok">✓${b?' '+fmt(b):''}</span>`:''}<small>${L.time} · basis ${L.base} HP${lk?' · vergrendeld':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}</span><button ${lk?'disabled':''} onclick="start(${i})">Start</button></div>`});
+ h+=`<h2>Permanente upgrades</h2>`;
+ for(const k in META)h+=`<div class="row"><span>${META[k][0]}</span><span class="dots" aria-label="${M(k)} van ${META[k][1]}">${'●'.repeat(M(k))+'○'.repeat(META[k][1]-M(k))}</span><button aria-label="Upgrade ${META[k][0]}" ${save.pts<1||M(k)>=META[k][1]?'disabled':''} onclick="up('${k}')">+ 1 punt</button></div>`;
  h+=`<p class="acts"><button onclick="respec()">Respec (alle punten terug, gratis)</button><button onclick="if(confirm('Alle voortgang wissen?')){localStorage.removeItem(SKEY);save=loadSave();showMenu()}">Reset</button>${G&&!G.over?'<button class="main" onclick="$(\'ov\').style.display=\'none\'">Verder spelen</button>':''}</p>`;
  $('ovin').innerHTML=h;
 }
@@ -201,7 +210,7 @@ function respec(){for(const k in save.meta)save.pts+=+save.meta[k]||0;save.meta=
 
 // UI: ui() rebuilds the buttons (only when the set changes); refresh() only updates state, so clicks are never lost
 function ui(){
- let h='';for(const t of PU){const d=UT[t];h+=`<button id="u-${t}" title="HP ${d.hp}, ${d.heal?'heelt '+d.heal:'schade '+d.dmg}, bereik ${d.rng}" onclick="buyU('${t}')"></button>`}
+ let h='';PU.forEach((t,i)=>{const d=UT[t];h+=`<button id="u-${t}" title="HP ${d.hp}, ${d.heal?'heelt '+d.heal:'schade '+d.dmg}, bereik ${d.rng} · toets ${i+1}" onclick="buyU('${t}')"></button>`});
  $('buy').innerHTML=h;
  h=`<span class="grp"><span>Alle units</span><button id="ma-all" onclick="setMode('all','attack')">Attack</button><button id="mh-all" onclick="setMode('all','hold')">Hold</button></span>`;
  for(const t of PU){if(locked(t))continue;h+=`<span class="grp"><span>${UT[t].n}</span><button id="ma-${t}" onclick="setMode('${t}','attack')">Attack</button><button id="mh-${t}" onclick="setMode('${t}','hold')">Hold</button></span>`}
@@ -221,6 +230,8 @@ function refresh(){
  setB($('ma-all'),'Attack',false,all=='attack'?'on':'');setB($('mh-all'),'Hold',false,all=='hold'?'on':'');
  for(const k in BLD){const full=k=='tower'&&G.b.tower>=4;setB($('b-'+k),`${BLD[k].n} x${G.b[k]} (${full?'max':bcost(k)+'g'})`,full||G.gold<bcost(k))}
  for(const k in RES){const done=!!G.r[k];setB($('r-'+k),`${RES[k].n} (${RES[k].cost}K)${done?' ✓':''}`,done||G.kn<RES[k].cost)}
+ const ab=$('ab'),cd=Math.ceil(G.ab),abt=cd>0?'🏹 '+cd+'<span class="mt">s</span>':'🏹 Q';if(ab.dataset.t!==abt){ab.dataset.t=abt;ab.innerHTML=abt}
+ if(ab.disabled!==(cd>0||G.over))ab.disabled=cd>0||G.over;
 }
 function setMode(t,m){if(t=='all')for(const k in G.mode)G.mode[k]=m;else G.mode[t]=m;refresh()}
 function buyU(t){if(!locked(t)&&G.gold>=ucost(t)){G.gold-=ucost(t);spawn(0,t);refresh()}}
@@ -228,11 +239,14 @@ function buyB(k){const c=bcost(k);if(G.gold>=c&&!(k=='tower'&&G.b.tower>=4)){G.g
 function buyR(k){if(!G.r[k]&&G.kn>=RES[k].cost){G.kn-=RES[k].cost;G.r[k]=1;sfx('build');const n=RES[k].n;say(n.startsWith('Ontgrendel ')?n.slice(11)+' ontgrendeld':'Onderzoek klaar: '+n,2.5);ui()}}
 // tabs (only visible on small screens; on desktop all panes are shown)
 function tab(k){for(const p of['buy','grp','bld','res']){$('p-'+p).classList.toggle('on',p==k);$('t-'+p).classList.toggle('on',p==k)}}
+function pause(on){if(!G||G.over)return;PZ=on==null?!PZ:on;labels()}
+function fast(){speed=speed==1?2:1;labels()}
 function labels(){
+ $('pz').textContent=PZ?'▶':'⏸';$('pz').title=PZ?'Verder (spatie)':'Pauze (spatie)';$('pz').setAttribute('aria-pressed',String(PZ));
  $('spd').innerHTML=`<span class="long">Snelheid </span>x${speed}`;
  $('snd').innerHTML=`${muted?'🔇':'🔊'}<span class="long"> Geluid ${muted?'uit':'aan'}</span>`;$('snd').setAttribute('aria-pressed',String(!muted));
 }
-$('spd').onclick=()=>{speed=speed==1?2:1;labels()};
+$('spd').onclick=fast;$('pz').onclick=()=>pause();$('ab').onclick=cast;
 $('snd').onclick=()=>{setMute(!muted);labels()};
 $('menu').onclick=showMenu;
 labels();

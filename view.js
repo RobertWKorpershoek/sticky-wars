@@ -1,7 +1,9 @@
 // Sticky Wars: canvas drawing (sharp on high-DPI screens), camera, mouse/touch/keyboard input and the main loop.
 const cv=$('c'),ctx=cv.getContext('2d'),OV=$('ov');
 let SC=1,TS=1,keys={},mx=-1,drag=null;
-const MM={x:10,y:10,w:200,h:14},FS={ft:'',msg:'',info:''},HUD={};
+const MM={x:12,y:12,w:200,h:14},FS={ft:'',msg:'',info:'',lab:''},HUD={};
+// paper-and-ink palette
+const INK='#16130F',RED='#C30A14',RED2='#8E0710',PAPER='#F4F0E8',SAND='#E4DDD0',GOLD='#F2B91D',MIND='#C9B6FF',HEAD="'Space Grotesk',Inter,sans-serif";
 const narrowMQ=window.matchMedia?matchMedia('(max-width:760px),(orientation:landscape) and (max-height:540px)'):null;
 const isNarrow=()=>!!(narrowMQ&&narrowMQ.matches);
 // The game always draws in a 960x420 logical space; the backing store follows the CSS size x devicePixelRatio.
@@ -11,7 +13,7 @@ function fit(){
  if(bw>0&&(cv.width!=bw||cv.height!=bh)){cv.width=bw;cv.height=bh}
  SC=cv.width/VW;TS=Math.min(2.4,Math.max(1,.9*VW/w)); // bigger text and minimap on small canvases
  const k=Math.min(TS,1.8);MM.w=200*k;MM.h=14*k;
- FS.ft='bold '+Math.round(12*TS)+'px sans-serif';FS.msg='bold '+Math.round(15*TS)+'px sans-serif';FS.info='bold '+Math.round(12*TS)+'px sans-serif';
+ FS.ft='700 '+Math.round(13*TS)+'px '+HEAD;FS.msg='600 '+Math.round(15*TS)+'px Inter,sans-serif';FS.info='700 '+Math.round(12*TS)+'px '+HEAD;FS.lab='600 '+Math.round(12*Math.min(TS,1.5))+'px Inter,sans-serif';
  if(G&&G.msg)G.msg.lines=null;
  HUD.chk=1; // re-measure whether #info fits in the top bar
 }
@@ -40,17 +42,31 @@ cv.addEventListener('pointermove',e=>{
 cv.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){if(!drag.mm&&performance.now()-drag.t<100)camV=Math.max(-3000,Math.min(3000,drag.v));drag=null}});
 cv.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)drag=null});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')mx=-1});
-addEventListener('keydown',e=>{keys[(e.key||'').toLowerCase()]=1});
+addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();keys[k]=1;
+ if(!G||OV.style.display=='block'||e.ctrlKey||e.metaKey||e.altKey)return;
+ const n=+k;if(n>=1&&n<=PU.length&&!G.over)buyU(PU[n-1]);
+ else if(k==' '){e.preventDefault();pause()}else if(k=='q')cast();else if(k=='x')fast();
+});
 addEventListener('keyup',e=>{keys[(e.key||'').toLowerCase()]=0});
 addEventListener('blur',()=>{keys={};mx=-1});
 
+// background hills (parallax 0.25) as a fixed polyline, built once
+const HILL=[];for(let x=0;x<=W*.6+VW;x+=40)HILL.push(GY-60-26*Math.sin(x*.008)-14*Math.sin(x*.023));
 function draw(){
+ const t=G.t;
  ctx.setTransform(SC,0,0,SC,0,0);
- ctx.fillStyle='#EFECE8';ctx.fillRect(0,0,VW,GY);
- ctx.fillStyle='#DFDBD4';ctx.fillRect(0,GY,VW,VH-GY);
- ctx.fillStyle='#D0CAC0';ctx.fillRect(0,GY,VW,3);
+ ctx.fillStyle=PAPER;ctx.fillRect(0,0,VW,GY);
+ // clouds (parallax 0.5, drifting slowly)
+ ctx.fillStyle='#fff';
+ for(let i=0;i<6;i++){const cx=((i*430+t*5)%(W+400))-200-cam*.5,cy=40+(i%3)*30;if(cx<-100||cx>VW+100)continue;
+  ctx.beginPath();ctx.ellipse(cx,cy,46,12,0,0,7);ctx.ellipse(cx+22,cy-8,26,10,0,0,7);ctx.fill()}
+ ctx.fillStyle='#E9E2D4';ctx.beginPath();ctx.moveTo(0,GY);const h0=Math.floor(cam*.25/40);
+ for(let i=h0;i<HILL.length&&i*40-cam*.25<VW+40;i++)ctx.lineTo(i*40-cam*.25,HILL[i]);
+ ctx.lineTo(VW,GY);ctx.fill();
+ ctx.fillStyle=SAND;ctx.fillRect(0,GY,VW,VH-GY);
+ ctx.fillStyle=INK;ctx.fillRect(0,GY,VW,3);
  ctx.setTransform(SC,0,0,SC,-cam*SC,0); // world coordinates from here
- for(let x=Math.floor(cam/160)*160;x<cam+VW+160;x+=160){ctx.fillRect(x,GY+22,18,2);ctx.fillRect(x+80,GY+54,12,2)}
+ ctx.fillStyle='#CFC6B6';for(let x=Math.floor(cam/70)*70+20;x<cam+VW+70;x+=70)ctx.fillRect(x,GY+24+(x%3)*16,22,2);
  bases();buildings();
  for(const c of G.dd)if(c.x>cam-60&&c.x<cam+VW+60)corpse(c);
  ctx.globalAlpha=1;
@@ -58,32 +74,45 @@ function draw(){
  hpBars();projectiles();effects();
  ctx.setTransform(SC,0,0,SC,0,0); // screen coordinates
  minimap();
- if(HUD.onField){ctx.font=FS.info;ctx.textAlign='right';ctx.fillStyle='#333';ctx.fillText(HUD.short||'',VW-10,MM.y+MM.h)}
- message();banner();hud();
+ if(HUD.onField){ctx.font=FS.info;ctx.textAlign='right';ctx.fillStyle=INK;ctx.fillText(HUD.short||'',VW-10,MM.y+MM.h)}
+ message();banner();
+ if(PZ&&!G.over){ctx.fillStyle='rgba(22,19,15,.45)';ctx.fillRect(0,0,VW,VH);ctx.fillStyle=PAPER;ctx.font='700 '+Math.round(40*Math.min(TS,1.6))+'px '+HEAD;ctx.textAlign='center';ctx.fillText('PAUZE',VW/2,VH/2+12)}
+ hud();
 }
-function bar(x,y,w,p,c){ctx.fillStyle='#ccc';ctx.fillRect(x,y,w,6);ctx.fillStyle=c;ctx.fillRect(x,y,w*Math.max(0,p),6)}
-function rubble(x,c){ctx.fillStyle=c;ctx.fillRect(x,GY-16,90,16);ctx.fillRect(x+8,GY-28,28,12);ctx.fillRect(x+50,GY-24,30,8)}
+function rubble(x,w,c){ctx.fillStyle=c;ctx.strokeStyle=INK;ctx.lineWidth=2;
+ for(const [rx,ry,rw,rh] of[[0,-16,w,16],[8,-28,w*.3,12],[w*.55,-24,w*.32,8]]){ctx.fillRect(x+rx,GY+ry,rw,rh);ctx.strokeRect(x+rx,GY+ry,rw,rh)}}
+// castle with battlements, a gate, a health bar and a label above it
+function castle(x,w,h,col,dark,flash,label,p){
+ ctx.strokeStyle=INK;ctx.lineWidth=3;
+ if(p>0){
+  ctx.fillStyle=flash?'#E8A200':col;ctx.fillRect(x,GY-h,w,h);ctx.strokeRect(x,GY-h,w,h);
+  ctx.fillStyle=dark;for(let i=0;i<4;i++){ctx.fillRect(x+i*(w/4)+2,GY-h-14,w/4-6,14);ctx.strokeRect(x+i*(w/4)+2,GY-h-14,w/4-6,14)}
+  ctx.fillStyle=INK;ctx.beginPath();ctx.moveTo(x+w/2-14,GY);ctx.lineTo(x+w/2-14,GY-34);ctx.arc(x+w/2,GY-34,14,Math.PI,0);ctx.lineTo(x+w/2+14,GY);ctx.fill();
+ }else rubble(x,w,dark);
+ const by=GY-h-38;ctx.lineWidth=2;
+ ctx.fillStyle='#fff';ctx.fillRect(x,by,w,10);ctx.strokeRect(x,by,w,10);ctx.fillStyle=col==RED?RED:INK;ctx.fillRect(x+1,by+1,(w-2)*Math.max(0,p),8);
+ ctx.fillStyle=INK;ctx.font=FS.lab;ctx.textAlign='left';ctx.fillText(label,x,by-7);
+}
 function bases(){
- if(G.pb>0){ctx.fillStyle=G.pbf>0?'#e8505a':'#C30A14';ctx.fillRect(PB-60,GY-110,90,110);ctx.fillStyle='#770300';ctx.fillRect(PB-60,GY-125,90,15);
-  for(let i=0;i<4;i++)ctx.fillRect(PB-60+i*25,GY-135,15,10)}else rubble(PB-60,'#770300');
- if(G.eb>0){ctx.fillStyle=G.ebf>0?'#777':'#333';ctx.fillRect(EB-30,GY-130,90,130);ctx.fillStyle='#000';ctx.fillRect(EB-30,GY-145,90,15);
-  for(let i=0;i<4;i++)ctx.fillRect(EB-30+i*25,GY-155,15,10)}else rubble(EB-30,'#333');
- bar(PB-60,GY-150,90,G.pb/G.pbMax,'#C30A14');bar(EB-30,GY-170,90,G.eb/G.ebMax,'#333');
+ castle(PB-60,100,120,RED,RED2,G.pbf>0,`Jouw basis · ${Math.max(0,Math.ceil(G.pb))}`,G.pb/G.pbMax);
+ castle(EB-40,100,130,'#3B352D',INK,G.ebf>0,`Vijand · ${Math.max(0,Math.ceil(G.eb))}`,G.eb/G.ebMax);
 }
 const BLAB={barracks:'B',range:'R',library:'L',market:'M'};
 function buildings(){
- let bx=PB+30;ctx.font='bold 14px sans-serif';ctx.textAlign='left';
- for(const k in BLAB)for(let i=0;i<G.b[k];i++){ctx.fillStyle='#9E0211';ctx.fillRect(bx,GY-28,24,28);ctx.fillStyle='#fff';ctx.fillText(BLAB[k],bx+6,GY-9);bx+=28}
- for(let i=0;i<G.b.tower;i++){const tx=PB+90+i*55;ctx.fillStyle='#770300';ctx.fillRect(tx-8,GY-55,16,55);ctx.fillStyle='#000';ctx.fillRect(tx-12,GY-62,24,8)}
+ let bx=PB+280;ctx.font='700 14px '+HEAD;ctx.textAlign='left';ctx.strokeStyle=INK;ctx.lineWidth=2;
+ for(const k in BLAB)for(let i=0;i<G.b[k];i++){ctx.fillStyle=GOLD;ctx.fillRect(bx,GY-26,24,26);ctx.strokeRect(bx,GY-26,24,26);ctx.fillStyle=INK;ctx.fillText(BLAB[k],bx+7,GY-8);bx+=28}
+ for(let i=0;i<G.b.tower;i++){const tx=PB+90+i*55;ctx.fillStyle=RED2;ctx.fillRect(tx-8,GY-55,16,55);ctx.strokeRect(tx-8,GY-55,16,55);ctx.fillStyle=INK;ctx.fillRect(tx-12,GY-62,24,8)}
 }
 // Stickman in local coordinates: facing right, feet at y=0. A manual transform (ox,oy,sx,sy) mirrors enemies and
 // scales giants; changing the canvas transform per unit is much slower in browsers.
 let ox=0,oy=0,sx=1,sy=1;
 const mv=(x,y)=>ctx.moveTo(ox+sx*x,oy+sy*y),ln=(x,y)=>ctx.lineTo(ox+sx*x,oy+sy*y);
 const circ=(x,y,r)=>{ctx.moveTo(ox+sx*x+r*sy,oy+sy*y);ctx.arc(ox+sx*x,oy+sy*y,r*sy,0,7)};
-function place(x,y,t,team){const s=UT[t].sz||1;ox=x;oy=GY+10+y;sx=s*(team?-1:1);sy=s;ctx.lineWidth=2*s}
+function place(x,y,t,team){const s=UT[t].sz||1;ox=x;oy=GY+10+y;sx=s*(team?-1:1);sy=s;ctx.lineWidth=2.6*s;ctx.lineCap='round';ctx.lineJoin='round'}
+// player units are red, enemies ink; the catapult keeps its wood colour
+const ucol=(t,team)=>t=='cat'?'#7a5230':team?INK:RED;
 function unit(u){
- const d=UT[u.t],a=u.at,col=u.fl>0?'#f90':d.col,t=u.t;
+ const a=u.at,col=u.fl>0?'#E8A200':ucol(u.t,u.team),t=u.t;
  place(u.x,u.y,t,u.team);ctx.strokeStyle=col;ctx.fillStyle=col;
  if(t=='cat')return catapult(a);
  const sw=Math.sin(u.ph)*5*u.ma,b=-Math.abs(Math.sin(u.ph))*1.5*u.ma;
@@ -99,9 +128,9 @@ function unit(u){
  else if(t=='mage'||t=='monk'){mv(hx,hy+7);ln(hx+2,hy-11)}
  ctx.stroke();
  ctx.beginPath();circ(0,b-30,5);
- if(u.team)ctx.fill();else{ctx.fillStyle='#fff';ctx.fill();ctx.stroke()}
- if(t=='giant'){const w=ang-1.2;ctx.strokeStyle=u.fl>0?'#f90':'#6b4a2b';ctx.lineWidth=6;ctx.beginPath();mv(hx,hy);ln(hx+Math.cos(w)*15,hy+Math.sin(w)*15);ctx.stroke()}
- else if(t=='mage'||t=='monk'){ctx.fillStyle=t=='mage'?'#d4f':'#3c3';ctx.beginPath();circ(hx+2,hy-13,3.5+3*a);ctx.fill()}
+ ctx.fillStyle=PAPER;ctx.fill();ctx.stroke();
+ if(t=='giant'){const w=ang-1.2;ctx.strokeStyle=u.fl>0?'#E8A200':'#6b4a2b';ctx.lineWidth=6;ctx.beginPath();mv(hx,hy);ln(hx+Math.cos(w)*15,hy+Math.sin(w)*15);ctx.stroke()}
+ else if(t=='mage'||t=='monk'){ctx.fillStyle=t=='mage'?MIND:'#7BD389';ctx.lineWidth=1.5;ctx.beginPath();circ(hx+2,hy-13,3.5+3*a);ctx.fill();ctx.stroke()}
 }
 function catapult(a){
  const ang=-2.5+1.5*a,ex=-2+Math.cos(ang)*20,ey=-20+Math.sin(ang)*20; // throwing arm: back when loaded, forward after a shot
@@ -109,7 +138,7 @@ function catapult(a){
  if(a<.2){ctx.fillStyle='#555';ctx.beginPath();circ(ex,ey,3);ctx.fill()}
 }
 function corpse(c){
- ctx.globalAlpha=Math.min(1,c.k/.8)*.6;place(c.x,c.y,c.t,c.team);ctx.strokeStyle=UT[c.t].col;ctx.beginPath();
+ ctx.globalAlpha=Math.min(1,c.k/.8)*.6;place(c.x,c.y,c.t,c.team);ctx.strokeStyle=ucol(c.t,c.team);ctx.beginPath();
  if(c.t=='cat'){mv(-16,-3);ln(14,-1);mv(-4,-3);ln(9,-13)}
  else{mv(12,-1);ln(4,-3);ln(11,-6);mv(4,-3);ln(-12,-3);mv(-7,-3);ln(-3,-10);circ(-17,-3,4)}
  ctx.stroke();
@@ -117,10 +146,10 @@ function corpse(c){
 function hpBars(){
  for(const u of G.u)if(u.hp<u.max&&u.x>cam-60&&u.x<cam+VW+60){
   const s=UT[u.t].sz||1,x=u.x-10*s,y=GY+10+u.y-(u.t=='cat'?36:44*s),w=20*s;
-  ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(x,y,w,3);ctx.fillStyle=u.team?'#333':'#C30A14';ctx.fillRect(x,y,w*Math.max(0,u.hp/u.max),3)}
+  ctx.fillStyle='#fff';ctx.fillRect(x-1,y-1,w+2,5);ctx.fillStyle=u.team?INK:RED;ctx.fillRect(x,y,w*Math.max(0,u.hp/u.max),3)}
 }
 function projectiles(){
- ctx.strokeStyle='#5a3d1e';ctx.lineWidth=1.5;ctx.beginPath();
+ ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();
  for(const p of G.pr)if(p.k=='arrow'){
   const s=Math.min(1,p.t/p.T),x=p.x0+(p.x1-p.x0)*s,y=p.y0+(p.y1-p.y0)*s-p.arc*4*s*(1-s);
   let vx=p.x1-p.x0,vy=p.y1-p.y0-p.arc*4*(1-2*s);const l=Math.hypot(vx,vy)||1;vx/=l;vy/=l;
@@ -129,23 +158,26 @@ function projectiles(){
  for(const p of G.pr)if(p.k!='arrow'){
   const s=Math.min(1,p.t/p.T),x=p.x0+(p.x1-p.x0)*s,y=p.y0+(p.y1-p.y0)*s-p.arc*4*s*(1-s);
   ctx.beginPath();
-  if(p.k=='orb'){ctx.fillStyle='#b36bff';ctx.arc(x,y,4.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,1.8,0,7)}
+  if(p.k=='orb'){ctx.fillStyle=MIND;ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.arc(x,y,5,0,7);ctx.fill();ctx.stroke();ctx.beginPath();ctx.fillStyle='#fff';ctx.arc(x,y,1.8,0,7)}
   else{ctx.fillStyle='#5b4a3a';ctx.arc(x,y,4.5,0,7)}
   ctx.fill()}
 }
 function effects(){
  ctx.strokeStyle='#8a7766';ctx.lineWidth=2;
  for(const o of G.px){ctx.globalAlpha=o.k/.4;ctx.beginPath();ctx.arc(o.x,o.y,6+30*(1-o.k/.4),Math.PI,2*Math.PI);ctx.stroke()}
+ // Pijlenregen: a curtain of red arrows over the screen where it was cast
+ if(G.rain>0){const p=1-G.rain/.9;ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.beginPath();
+  for(let x=G.rx+10;x<G.rx+VW;x+=26){const yy=-20+p*(GY+10),o=(x*7)%30;ctx.moveTo(x-6,yy-o-18);ctx.lineTo(x,yy-o)}ctx.stroke()}
  ctx.font=FS.ft;ctx.textAlign='center';
  for(const f of G.ft){ctx.globalAlpha=Math.min(1,f.k*2);ctx.fillStyle=f.c;ctx.fillText(f.s,f.x,GY+10+f.y-50-(1-f.k)*30)}
  ctx.globalAlpha=1;
 }
 function minimap(){
  const k=MM.w/W;
- ctx.fillStyle='rgba(255,255,255,.85)';ctx.fillRect(MM.x,MM.y,MM.w,MM.h);ctx.strokeStyle='#999';ctx.lineWidth=1;ctx.strokeRect(MM.x,MM.y,MM.w,MM.h);
- ctx.fillStyle='#C30A14';for(const u of G.u)if(!u.team)ctx.fillRect(MM.x+u.x*k,MM.y+3,2,MM.h-6);
- ctx.fillStyle='#000';for(const u of G.u)if(u.team)ctx.fillRect(MM.x+u.x*k,MM.y+3,2,MM.h-6);
- ctx.strokeStyle='#C30A14';ctx.lineWidth=1.5;ctx.strokeRect(MM.x+cam*k,MM.y,VW*k,MM.h);
+ ctx.fillStyle='#fff';ctx.fillRect(MM.x,MM.y,MM.w,MM.h);ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.strokeRect(MM.x,MM.y,MM.w,MM.h);
+ ctx.fillStyle=RED;for(const u of G.u)if(!u.team)ctx.fillRect(MM.x+u.x*k,MM.y+3,2.5,MM.h-6);
+ ctx.fillStyle=INK;for(const u of G.u)if(u.team)ctx.fillRect(MM.x+u.x*k,MM.y+3,2.5,MM.h-6);
+ ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.strokeRect(MM.x+cam*k,MM.y,VW*k,MM.h);
 }
 function wrap(s,w){const out=[];let line='';for(const word of s.split(' ')){const t=line?line+' '+word:word;if(line&&ctx.measureText(t).width>w){out.push(line);line=word}else line=t}out.push(line);return out}
 function message(){
@@ -154,17 +186,17 @@ function message(){
  if(!m.lines){m.lines=wrap(m.s,VW-100);m.w=0;for(const l of m.lines)m.w=Math.max(m.w,ctx.measureText(l).width)}
  const lh=Math.round(19*TS),h=m.lines.length*lh+12,y=MM.y+MM.h+12,bw=Math.min(VW-40,m.w+40);
  ctx.globalAlpha=Math.min(1,m.k*2);
- ctx.fillStyle='rgba(255,255,255,.94)';ctx.fillRect((VW-bw)/2,y,bw,h);ctx.fillStyle='#C30A14';ctx.fillRect((VW-bw)/2,y,5,h);
- ctx.fillStyle='#000';for(let i=0;i<m.lines.length;i++)ctx.fillText(m.lines[i],VW/2,y+6+lh*(i+.78));
+ ctx.fillStyle='#fff';ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.fillRect((VW-bw)/2,y,bw,h);ctx.strokeRect((VW-bw)/2,y,bw,h);ctx.fillStyle=RED;ctx.fillRect((VW-bw)/2,y,6,h);
+ ctx.fillStyle=INK;for(let i=0;i<m.lines.length;i++)ctx.fillText(m.lines[i],VW/2,y+6+lh*(i+.78));
  ctx.globalAlpha=1;
 }
 // big text right after the end of a level; the overlay with stats and buttons follows
 function banner(){
  if(!G.over)return;
  const k=Math.min(1,(G.endT||0)/.35),f=Math.round((26+30*k)*Math.min(TS,1.6));
- ctx.globalAlpha=Math.min(1,k*1.5);ctx.font='bold '+f+'px sans-serif';ctx.textAlign='center';
- ctx.fillStyle='rgba(255,255,255,.75)';ctx.fillRect(0,VH/2-f*.9,VW,f*1.4);
- ctx.fillStyle=G.win?'#C30A14':'#333';ctx.fillText(G.win?'OVERWINNING!':'NEDERLAAG',VW/2,VH/2+f*.2);
+ ctx.globalAlpha=Math.min(1,k*1.5);ctx.font='700 '+f+'px '+HEAD;ctx.textAlign='center';
+ ctx.fillStyle='rgba(244,240,232,.85)';ctx.fillRect(0,VH/2-f*.9,VW,f*1.4);
+ ctx.fillStyle=G.win?RED:INK;ctx.fillText(G.win?'OVERWINNING!':'NEDERLAAG',VW/2,VH/2+f*.2);
  ctx.globalAlpha=1;
 }
 // DOM texts only change when their values change. #info is shown on the field when the top bar has no room for it
@@ -189,7 +221,7 @@ function loop(n){
   if(camV){cam+=camV*dt;camV*=Math.exp(-5*dt);if(Math.abs(camV)<10)camV=0}
   clampCam();
  }
- const paused=OV.style.display=='block';
+ const paused=PZ||OV.style.display=='block';
  if(G){if(!paused)for(let i=0;i<speed;i++)update(dt);if(G.over)G.endT=(G.endT||0)+dt;
   draw();if((uit+=dt)>.25){uit=0;if(!G.over)refresh()}}
  requestAnimationFrame(loop);

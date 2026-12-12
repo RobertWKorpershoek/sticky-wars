@@ -11,21 +11,34 @@ Open `index.html` in een browser, op de computer, tablet of telefoon. Er is geen
 - Scrollen: sleep met de muis over het speelveld, gebruik de pijltjes of A/D, of houd de muis aan de rand van het speelveld
 - Klik op de minimap (linksboven in het speelveld) om ernaartoe te springen
 - Alle knoppen staan onder het speelveld. Het speelveld schaalt mee met het venster, ook in de hoogte, zodat de knoppen in beeld blijven
+- Sneltoetsen: **1-5** units kopen, **Q** Pijlenregen, **spatie** pauze, **X** snelheid
 
 **Op de telefoon en tablet**
 
 - Veeg horizontaal over het speelveld om te scrollen (met wat naloop). Verticaal vegen scrollt gewoon de pagina; inzoomen op het speelveld kan niet, zodat je niet per ongeluk zoomt
 - Tik op de minimap om te springen
 - Op de telefoon staan de knoppen in tabbladen: **Units**, **Groepen**, **Bouwen** en **Onderzoek**; op een tablet staan ze onder elkaar. Alle knoppen zijn minstens 44 px hoog
-- Bovenaan zijn **x1/x2** de snelheid en de luidspreker het geluid aan/uit
+- Bovenaan: 🏹 is de Pijlenregen (met aftelling), ⏸ pauze, **x1/x2** de snelheid, de luidspreker het geluid aan/uit en ☰ het menu
 - Liggend is het speelveld op de telefoon groter: de knoppen staan dan rechts
 
 **Algemeen**
 
 - Groepen: zet een unittype (of **Alle units**) op **Hold** om bij je torens te verdedigen, of op **Attack** om op te rukken
-- **Snelheid x1/x2** versnelt het spel; het menu pauzeert het spel
+- **Pijlenregen** (🏹, toets Q): 32 schade aan alle vijanden die in beeld zijn (meer met de upgrade Sterkere units). Daarna 45 s wachten; de eerste keer kan na 15 s
+- **Pauze** (⏸, spatie) zet het spel stil; het menu pauzeert het spel ook
+- **Snelheid x1/x2** versnelt het spel
 - **Geluid aan/uit**: korte geluidseffecten die de browser zelf maakt (geen geluidsbestanden). Het geluid start pas na je eerste klik of tik. De keuze wordt onthouden
 - Level, golf en aftelling staan in de balk boven het speelveld. Is daar geen ruimte voor (telefoon, smal venster), dan staan ze rechtsboven in het speelveld
+
+## Als app op je telefoon (ook offline)
+
+Sticky Wars is een installeerbare webapp (`manifest.webmanifest`, `sw.js`, `icons/`). Na het eerste bezoek met internet staat alles in de cache van de telefoon, ook de lettertypen (`fonts/`), dus daarna werkt het spel zonder internet.
+
+1. Zet de map online via https (bijvoorbeeld GitHub Pages, Netlify Drop, Cloudflare Pages of Vercel; alles is statisch, geen build). Een service worker werkt niet vanaf een bestand (`file://`).
+2. Open de link op je telefoon en installeer: Chrome → menu → *App installeren*, Safari → delen → *Zet op beginscherm*.
+3. Open de app één keer met internet; daarna kan het offline.
+
+Updates: de app toont direct de versie uit de cache en haalt op de achtergrond de nieuwe bestanden op; bij de volgende keer openen zie je de nieuwe versie. Voeg je bestanden toe of haal je er een weg, pas dan de lijst `CORE` aan en verhoog `VERSION` in `sw.js`.
 
 ## Inhoud
 
@@ -71,11 +84,13 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 ## Bestanden
 
-- `index.html`: opmaak, ook voor telefoon (tabbladen, liggende indeling)
+- `index.html`: opmaak in papier-en-inkt-stijl, ook voor telefoon (tabbladen, liggende indeling)
 - `game.js`: data (units, levels, onderzoek, upgrades), spelregels, opslag en knoppen
 - `view.js`: tekenen op het canvas (scherp op high-DPI-schermen), camera, muis/touch/toetsen en de game loop
 - `sound.js`: geluidseffecten met WebAudio
 - `sim2.js`, `simlib.js`: balanssimulator
+- `sw.js`, `manifest.webmanifest`, `icons/`: installeerbare app met offline-cache
+- `fonts/`: Space Grotesk en Inter (SIL Open Font License, zie de licentiebestanden), zelf gehost zodat ze offline werken
 
 ## Balans testen
 
