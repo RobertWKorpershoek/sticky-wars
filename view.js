@@ -95,7 +95,7 @@ function castle(x,w,h,col,dark,flash,label,p){
 }
 function bases(){
  castle(PB-60,100,120,RED,RED2,G.pbf>0,`Jouw basis · ${Math.max(0,Math.ceil(G.pb))}`,G.pb/G.pbMax);
- castle(EB-40,100,130,'#3B352D',INK,G.ebf>0,`Vijand · ${Math.max(0,Math.ceil(G.eb))}`,G.eb/G.ebMax);
+ castle(EB-40,100,130,'#3B352D',INK,G.ebf>0,G.L.endless?'Vijand · onverwoestbaar':`Vijand · ${Math.max(0,Math.ceil(G.eb))}`,G.eb/G.ebMax);
 }
 const BLAB={barracks:'B',range:'R',library:'L',market:'M'};
 function buildings(){
@@ -209,7 +209,7 @@ function hud(){
  if(k!==HUD.k||nc){HUD.k=k;$('kv').textContent=n?k+'K':'Knowledge '+k}
  if(ki!==HUD.ki||nc){HUD.ki=ki;$('kr').textContent=n?` +${ki.toFixed(1)}/s`:` (+${ki.toFixed(1)}/s)`}
  if(wt!==HUD.wt||G.wave!==HUD.w||G.li!==HUD.li||nc||HUD.chk){HUD.wt=wt;HUD.w=G.wave;HUD.li=G.li;HUD.chk=0;
-  const el=$('info');el.textContent=`Level ${G.li+1} | Golf ${G.wave} | volgende in ${wt}s`;HUD.short=`Level ${G.li+1} · golf ${G.wave} · ${wt}s`;
+  const lv=G.L.endless?'Eindeloos':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | Golf ${G.wave} | volgende in ${wt}s`;HUD.short=`${lv} · golf ${G.wave} · ${wt}s`;
   HUD.onField=!(el.clientWidth>0&&el.scrollWidth<=el.clientWidth+1);el.style.visibility=HUD.onField?'hidden':''}
  HUD.n=n;
 }

@@ -77,6 +77,10 @@ Sterren leveren upgradepunten op: 3 sterren zijn evenveel punten als in de kolom
 
 Basis-HP alleen zou niet werken als maatstaf: in de simulator eindigt bijna elke gewonnen level met een volle basis. De tijd onderscheidt wel: sterke runs winnen in 2-4 minuten, moeizame in 5-10.
 
+**Eerste stappen**: zolang je level 1 nog niet hebt gewonnen, verschijnen in level 1 tips één voor één, op het moment dat ze nuttig zijn: een Market kopen, units kopen, Hold en Attack, torens, onderzoek, de Pijlenregen en aanvallen.
+
+**Eindeloos** (na level 9): de vijandelijke basis valt niet; je overleeft zoveel mogelijk golven. De golven worden steeds groter, met Reuzen en Katapulten, en de 4 vijandtorens slaan elke golf 15% harder, zodat kamperen bij de vijandelijke basis niet blijft werken. Je record (hoogste golf) staat in het menu. In de simulator haalt `tech` met alle upgrades golf 25 tot 55 (6 tot 15 minuten).
+
 **Vijandtorens**: voor de vijandelijke basis staan 1 of 2 torens (bereik 220, schade 9 plus 5% per level). Zo kun je de basis niet meer in de eerste minuut onder de voet lopen met een berg Swordsmen van je startgeld.
 
 **Economie**: passief inkomen is 7 goud/s plus 3 per Market. Geld per kill is 70% van de bountywaarde van de vijand, zodat wie het eerste gevecht wint minder snel alles wint.
@@ -95,12 +99,12 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 | Goedkopere units | -5% |
 | Goedkopere gebouwen | -10% |
 | Sterkere units | +8% schade (ook torens en Pijlenregen) |
-| Geld per kill | +12% |
+| Geld per kill | +10% |
 | Taaiere units | +8% HP |
 
 **Opslag**
 
-- `stickywars`: punten, gehaalde levels, sterren per level, upgrades, je beste tijd per level en het saveformaat `v`. Saves van vorige versies blijven werken: ontbrekende velden krijgen een standaardwaarde, onbekende velden blijven bewaard, en een kapotte save begint gewoon opnieuw. Gewonnen levels uit een oude save tellen als 3 sterren (die punten had je al gekregen). Een save zonder `v:2` (van voor de oplopende rangkosten) krijgt eenmalig al zijn uitgegeven punten terug en de upgrades worden leeggemaakt, zodat je opnieuw kiest tegen de nieuwe prijzen
+- `stickywars`: punten, gehaalde levels, sterren per level, je record in Eindeloos (`endless`), upgrades, je beste tijd per level en het saveformaat `v`. Saves van vorige versies blijven werken: ontbrekende velden krijgen een standaardwaarde, onbekende velden blijven bewaard, en een kapotte save begint gewoon opnieuw. Gewonnen levels uit een oude save tellen als 3 sterren (die punten had je al gekregen). Een save zonder `v:2` (van voor de oplopende rangkosten) krijgt eenmalig al zijn uitgegeven punten terug en de upgrades worden leeggemaakt, zodat je opnieuw kiest tegen de nieuwe prijzen
 - `stickywars-geluid`: `1` = geluid aan, `0` = uit. Staat los van de voortgang, dus **Reset** verandert het geluid niet
 
 ## Bestanden
@@ -115,7 +119,7 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 ## Balans testen
 
-`sim2.js` speelt alle levels zonder browser met drie bots en toont per level het winpercentage en de gemiddelde tijd van de winsten. De runs worden over alle processorkernen verdeeld.
+`sim2.js` speelt alle levels zonder browser (Eindeloos niet: die loopt door tot je verliest) met drie bots en toont per level het winpercentage en de gemiddelde tijd van de winsten. De runs worden over alle processorkernen verdeeld.
 
 - `idle` doet niets
 - `simple` bouwt markets en torens en koopt alleen Swordsmen en Archers
@@ -158,16 +162,16 @@ Resultaat (N=20 per level, winpercentage en gemiddelde tijd van de winsten):
 
 ```
 zonder upgrades
-simple  L1 100% ~3.3m | L2 100% ~3.4m | L3 100% ~3.4m | L4 5% ~3.7m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 100% ~3.6m | L3 100% ~3.7m | L4 80% ~5.5m | L5 5% ~6.9m | L6 0% | L7 0% | L8 0% | L9 0%
+simple  L1 100% ~3.3m | L2 100% ~3.4m | L3 100% ~3.4m | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 100% ~3.6m | L3 100% ~3.7m | L4 80% ~5.2m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
 
 half
-simple  L1 100% ~3.3m | L2 100% ~3.3m | L3 100% ~3m | L4 40% ~3.6m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 100% ~3.5m | L3 100% ~3.2m | L4 100% ~4.4m | L5 90% ~6.9m | L6 25% ~5.7m | L7 30% ~5.9m | L8 30% ~4.6m | L9 15% ~5.3m
+simple  L1 100% ~3.3m | L2 100% ~3.3m | L3 100% ~3m | L4 35% ~3.3m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 100% ~3.5m | L3 100% ~3.2m | L4 100% ~4.6m | L5 80% ~5.8m | L6 25% ~7.5m | L7 25% ~5.5m | L8 20% ~6.5m | L9 10% ~4.8m
 
 prof
-simple  L1 100% ~3.3m | L2 100% ~3.3m | L3 100% ~2.6m | L4 100% ~2.6m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 100% ~3.5m | L3 100% ~2.7m | L4 100% ~2.8m | L5 100% ~3m | L6 90% ~4.1m | L7 100% ~3.1m | L8 95% ~4.9m | L9 80% ~5.2m
+simple  L1 100% ~3.3m | L2 100% ~3.3m | L3 100% ~2.6m | L4 95% ~2.6m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 100% ~3.5m | L3 100% ~2.7m | L4 100% ~2.9m | L5 100% ~3.2m | L6 90% ~4.4m | L7 85% ~3.4m | L8 95% ~4.9m | L9 78% ~4.6m
 ```
 
 `idle` verliest in alle drie de gevallen alles.
