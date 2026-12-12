@@ -137,5 +137,14 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 <script src="sound.js"></script>
 <script src="game.js"></script>
 <script src="view.js"></script>
-<script>if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js")</script>
+<script>
+// service worker: check for a new sw.js on every start and when the app comes back to the foreground.
+// When a new version takes over, reload once so you play it straight away (not in the middle of a level)
+if("serviceWorker" in navigator&&location.protocol.startsWith("http")){
+ const had=!!navigator.serviceWorker.controller;let done=false;
+ navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{
+  r.update();document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")r.update()})});
+ navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had&&!done&&!(typeof G!="undefined"&&G&&!G.over&&G.t>5)){done=true;location.reload()}});
+}
+</script>
 </body></html>
