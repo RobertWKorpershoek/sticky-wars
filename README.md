@@ -59,19 +59,23 @@ Updates: de app toont direct de versie uit de cache en haalt op de achtergrond d
 
 **Levels**
 
-| Level | Tijd | Vijand-basis | Startgeld | Vijandtorens | Punten (eerste winst) | Nieuw |
-|---|---|---|---|---|---|---|
-| 1 | ~4 min | 800 | 100 | 1 | 3 | |
-| 2 | ~4 min | 1100 | 100 | 1 | 5 | vijandelijke Archers |
-| 3 | ~4 min | 1400 | 150 | 1 | 7 | |
-| 4 | ~4 min | 1800 | 200 | 1 | 9 | vijandelijke Spearmen |
-| 5 | ~5 min | 2400 | 250 | 1 | 11 | vijandelijke Mages |
-| 6 | ~6 min | 3200 | 250 | 1 | 13 | |
-| 7 | ~6 min | 3800 | 300 | 1 | 15 | elke 4e golf een Reus |
-| 8 | ~7 min | 4400 | 300 | 2 | 17 | elke 3e golf een Katapult, elke 6e golf een Reus |
-| 9 | ~7 min | 5200 | 350 | 2 | 19 | Eindstrijd: elke 4e golf een Reus en een Katapult |
+| Level | ★★★ binnen | ★★ binnen | Vijand-basis | Startgeld | Vijandtorens | Punten (3 sterren) | Nieuw |
+|---|---|---|---|---|---|---|---|
+| 1 | 4:30 | 7:00 | 800 | 100 | 1 | 3 |  |
+| 2 | 4:30 | 7:00 | 1100 | 100 | 1 | 5 | vijandelijke Archers |
+| 3 | 3:30 | 5:30 | 1400 | 150 | 1 | 7 |  |
+| 4 | 3:30 | 5:30 | 1800 | 200 | 1 | 9 | vijandelijke Spearmen |
+| 5 | 4:00 | 6:30 | 2400 | 250 | 1 | 11 | vijandelijke Mages |
+| 6 | 4:30 | 7:30 | 3200 | 250 | 1 | 13 |  |
+| 7 | 4:00 | 6:30 | 3800 | 300 | 1 | 15 | elke 4e golf een Reus |
+| 8 | 7:00 | 11:00 | 4400 | 300 | 2 | 17 | elke 3e golf een Katapult, elke 6e golf een Reus |
+| 9 | 7:00 | 11:00 | 5200 | 350 | 2 | 19 | Eindstrijd: elke 4e golf een Reus en een Katapult |
 
-Een level dat je al eerder hebt gewonnen, levert bij opnieuw winnen 1 punt op. De tijden zijn die van een speler met de upgrades die hij op dat moment ongeveer heeft.
+**Sterren**: elke gewonnen level levert 1 tot 3 sterren op. 3 sterren als je binnen de eerste tijd wint, 2 binnen de tweede, anders 1. Zakt je basis onder de helft van zijn HP, dan kost dat 1 ster (je houdt er altijd minstens 1). De sterren staan in het menu en op het overwinningsscherm.
+
+Sterren leveren upgradepunten op: 3 sterren zijn evenveel punten als in de kolom hierboven (3 + 2 per level), 1 of 2 sterren een derde of twee derde daarvan (afgerond). Speel je een level opnieuw, dan krijg je alleen punten voor sterren die je nog niet had. Alle sterren samen leveren 99 punten op; alle upgrades kosten er 72. Wie veel levels met 1 ster haalt, moet dus terug om alles te kunnen kopen, en eindeloos farmen kan niet.
+
+Basis-HP alleen zou niet werken als maatstaf: in de simulator eindigt bijna elke gewonnen level met een volle basis. De tijd onderscheidt wel: sterke runs winnen in 2-4 minuten, moeizame in 5-10.
 
 **Vijandtorens**: voor de vijandelijke basis staan 1 of 2 torens (bereik 220, schade 9 plus 5% per level). Zo kun je de basis niet meer in de eerste minuut onder de voet lopen met een berg Swordsmen van je startgeld.
 
@@ -81,7 +85,7 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 **Onderzoek**: naast het bestaande onderzoek is er een tweede rang die pas verschijnt als de eerste klaar is: Militair II (+20% schade, 110 K, na Militair), Economie II (+20% inkomen, 100 K, na Economie) en Pantser (+20% HP, ook voor units die al op het veld staan, 90 K, na Militair). Zo heeft Knowledge ook laat in een level nog nut.
 
-**Permanente upgrades**: 8 upgrades van 5 rangen. Een rang kost 1, 1, 2, 2 en 3 punten (9 per upgrade, 72 voor alles). Alle levels één keer winnen levert 99 punten op, dus je kunt pas rond level 8 alles maxen. Respec geeft precies terug wat je betaald hebt.
+**Permanente upgrades**: 8 upgrades van 5 rangen. Een rang kost 1, 1, 2, 2 en 3 punten (9 per upgrade, 72 voor alles). Alle levels met 3 sterren levert 99 punten op, dus je kunt op zijn vroegst rond level 8 alles maxen. Respec geeft precies terug wat je betaald hebt.
 
 | Upgrade | Per rang |
 |---|---|
@@ -96,7 +100,7 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 **Opslag**
 
-- `stickywars`: punten, gehaalde levels, upgrades, je beste tijd per level en het saveformaat `v`. Saves van vorige versies blijven werken: ontbrekende velden krijgen een standaardwaarde, onbekende velden blijven bewaard, en een kapotte save begint gewoon opnieuw. Een save zonder `v:2` (van voor de oplopende rangkosten) krijgt eenmalig al zijn uitgegeven punten terug en de upgrades worden leeggemaakt, zodat je opnieuw kiest tegen de nieuwe prijzen
+- `stickywars`: punten, gehaalde levels, sterren per level, upgrades, je beste tijd per level en het saveformaat `v`. Saves van vorige versies blijven werken: ontbrekende velden krijgen een standaardwaarde, onbekende velden blijven bewaard, en een kapotte save begint gewoon opnieuw. Gewonnen levels uit een oude save tellen als 3 sterren (die punten had je al gekregen). Een save zonder `v:2` (van voor de oplopende rangkosten) krijgt eenmalig al zijn uitgegeven punten terug en de upgrades worden leeggemaakt, zodat je opnieuw kiest tegen de nieuwe prijzen
 - `stickywars-geluid`: `1` = geluid aan, `0` = uit. Staat los van de voortgang, dus **Reset** verandert het geluid niet
 
 ## Bestanden
@@ -119,8 +123,10 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 Upgrades geef je mee als JSON, of als profiel:
 
-- `prof`: per level de upgrades die je hebt na één keer winnen van alle eerdere levels (level 1: 0 punten, level 5: 24, level 9: 80), rond verdeeld over de upgrades
-- `half`: hetzelfde met de helft van die punten
+- `prof`: per level de upgrades die je hebt na het winnen van alle eerdere levels met 3 sterren (level 1: 0 punten, level 5: 24, level 9: 80), rond verdeeld over de upgrades
+- `half`: hetzelfde met de helft van die punten (ongeveer: alle eerdere levels met 1 of 2 sterren)
+
+Met `prof` haalt `tech` op levels 1-5 bijna altijd 3 sterren en op 6-9 meestal (65-75%); met `half` vooral 1 of 2 sterren.
 
 ```
 node sim2.js                                   # zonder upgrades
