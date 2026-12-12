@@ -13,7 +13,7 @@ const base=`
  if(want&&G.gold>=bcost(want))buyB(want);
  EXTRA
  const saving=want&&my>=2||SAVE;
- if(!saving)for(const t of UNITS)while(G.gold>=ucost(t)&&my<80)buyU(t);
+ if(!saving)for(const t of UNITS)while(G.gold>=ucost(t)&&army()<CAP)buyU(t);
  const m=(my>=6+G.wave*1.5||ATTACK)?'attack':'hold';for(const t in G.mode)G.mode[t]=m;`;
 const o1="[['market',1],['tower',1],['market',2],['tower',2],['barracks',1],['tower',3],['tower',4]]";
 const o2="[['market',1],['library',1],['tower',1],['market',2],['tower',2],['barracks',1],['range',1],['tower',3],['tower',4]]";
@@ -47,12 +47,22 @@ const smart=`
  const monks=G.u.filter(u=>u.team==0&&u.t=='monk').length,needMonk=G.r.monk&&monks<Math.floor(my/6);
  if(needMonk&&G.gold>=ucost('monk'))buyU('monk');
  const saving=want&&my>=(hold?6:2)||needMonk&&my>=4;
- if(!saving)for(const t of ['mage','spear','archer','sword'].filter(t=>!UT[t].need||G.r[UT[t].need]))while(G.gold>=ucost(t)&&my<80)buyU(t);
+ if(!saving)for(const t of ['mage','spear','archer','sword'].filter(t=>!UT[t].need||G.r[UT[t].need]))while(G.gold>=ucost(t)&&army()<CAP)buyU(t);
  const cat=G.u.some(u=>u.team==1&&u.t=='cat'&&u.x<HOLD+450)&&my>=4;
  const m=!hold&&(my>=thr||push)||cat?'attack':'hold';for(const t in G.mode)G.mode[t]=m;
  const cl=!!(L.sp&&L.sp.cat);
  for(const k of['eco','def','mil','spear',...(cl?['twr']:[]),'monk','mage','twr','mil2','eco2','arm'])if(!G.r[k]){if(G.kn>=rcost(k))buyR(k);break}`;
 bots.smart=smart;
+// spam: what a player found works everywhere: a couple of Markets, then as many Barracks and Archery Ranges as it
+// can afford, units from what is left, and attack with a big army. Should not beat smart
+bots.spam=`
+ const L=G.L,my=G.u.filter(u=>u.team==0).length;
+ if(G.b.market<2&&!L.noInc){if(G.gold>=bcost('market'))buyB('market')}
+ else if(G.b.tower<1){if(G.gold>=bcost('tower'))buyB('tower')}
+ else{const k=bcost('barracks')<=bcost('range')?'barracks':'range';if(G.gold>=bcost(k))buyB(k);
+  if(G.gold>bcost(k)+150)for(const t of['spear','archer','sword'].filter(t=>!UT[t].need||G.r[UT[t].need]))while(G.gold>=ucost(t)+bcost(k)&&army()<CAP)buyU(t)}
+ const m=my>=(L.survive?999:14+G.wave)?'attack':'hold';for(const t in G.mode)G.mode[t]=m;
+ for(const k of['eco','mil','spear','def','mil2','arm'])if(!G.r[k]){if(G.kn>=rcost(k))buyR(k);break}`;
 // spend the points of the first wins of all earlier levels (3+2i each) round-robin; ranks cost 1-1-2-2-3
 const RANK=[1,1,2,2,3],ORD=['dmg','hp','bty','inc','cu','gold','kn','cb'];
 function profile(li,f){let p=Math.floor(li*(li+2)*f);const m={};let go=true;

@@ -209,9 +209,9 @@ function hud(){
  if(gi!==HUD.gi||nc){HUD.gi=gi;$('gr').textContent=n?` +${gi.toFixed(1)}/s`:` (+${gi.toFixed(1)}/s)`}
  if(k!==HUD.k||nc){HUD.k=k;$('kv').textContent=n?k+'K':'Knowledge '+k}
  if(ki!==HUD.ki||nc){HUD.ki=ki;$('kr').textContent=n?` +${ki.toFixed(1)}/s`:` (+${ki.toFixed(1)}/s)`}
- const tw=twistTxt();
- if(wt!==HUD.wt||G.wave!==HUD.w||G.li!==HUD.li||tw!==HUD.tw||nc||HUD.chk){HUD.wt=wt;HUD.w=G.wave;HUD.li=G.li;HUD.tw=tw;HUD.chk=0;
-  const lv=G.L.endless?'Eindeloos':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | Golf ${G.wave} | volgende in ${wt}s${tw?' | '+tw:''}`;HUD.short=`${lv} · golf ${G.wave} · ${wt}s${tw?' · '+tw:''}`;
+ const tw=twistTxt(),ar=army();
+ if(wt!==HUD.wt||G.wave!==HUD.w||G.li!==HUD.li||tw!==HUD.tw||ar!==HUD.ar||nc||HUD.chk){HUD.wt=wt;HUD.w=G.wave;HUD.li=G.li;HUD.tw=tw;HUD.ar=ar;HUD.chk=0;
+  const lv=G.L.endless?'Eindeloos':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | Golf ${G.wave} | volgende in ${wt}s${tw?' | '+tw:''} | leger ${ar}/${CAP}`;HUD.short=`${lv} · golf ${G.wave} · ${wt}s${tw?' · '+tw:''} · ⚔${ar}/${CAP}`;
   HUD.onField=!(el.clientWidth>0&&el.scrollWidth<=el.clientWidth+1);el.style.visibility=HUD.onField?'hidden':''}
  HUD.n=n;
 }

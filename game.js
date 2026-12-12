@@ -41,10 +41,10 @@ const LEVELS=[
  {name:'Wapenwedloop',iv:16,n:4,g:.42,types:T4,sp:{giant:4},hp:1.3,base:3800,gold:250,par:[300,450],
   incM:.5,knM:2.5,resM:.5,
   tip:'Weinig goud, maar Knowledge stroomt en onderzoek is half zo duur. Win met techniek, niet met massa. Nieuw: de Reus.'},
- {name:'Tegenaanval',iv:18,n:4,g:.45,types:T4,sp:{cat:3,giant:6},et:2,hp:1.5,base:4400,gold:300,par:[420,660],
+ {name:'Tegenaanval',iv:18,n:4,g:.45,types:T4,sp:{cat:3,giant:6},et:2,hp:1.55,base:4400,gold:300,par:[420,660],
   counter:12,cx:1.8,
   tip:'Elke keer dat je de vijandelijke basis raakt, stuurt de vijand meteen een extra grote golf (hooguit elke 12 s). Breek door in één klap. Nieuw: de Katapult, die je basis van buiten je torens beschiet.'},
- {name:'Eindstrijd',iv:16,n:4,g:.37,types:T4,sp:{giant:4,cat:4},et:2,hp:1.7,base:5200,gold:400,par:[420,660],
+ {name:'Eindstrijd',iv:16,n:4,g:.37,types:T4,sp:{giant:4,cat:4},et:2,hp:1.8,base:5200,gold:400,par:[420,660],
   siege:{dur:45,iv:9,n:3},boss:{f:.4,t:420},
   tip:'Eerst een aanval, dan de Reuzenkoning: hij komt zodra de vijandelijke basis onder 40% zakt, of na 7:00. Te vroeg lok je hem uit, te laat komt hij toch. Zorg dat je klaar bent.'}
 ];
@@ -109,7 +109,12 @@ function start(li){
 }
 const cm=(k,v)=>v*(1-(k=='cb'?.1:.05)*M(k));
 const ucost=t=>Math.round(cm('cu',UT[t].cost));
-const bcost=k=>Math.round(cm('cb',BLD[k].cost)*(k=='tower'?1+.25*G.b.tower:1+.3*G.b[k]));
+// Barracks and Archery Range get 60% dearer with every one you own (they make free units, so stacking them was the
+// fastest way through every level); towers +25%, the rest +30% per building
+const PROD={barracks:1,range:1};
+const bcost=k=>Math.round(cm('cb',BLD[k].cost)*(k=='tower'?1+.25*G.b.tower:PROD[k]?Math.pow(1.6,G.b[k]):1+.3*G.b[k]));
+// army limit: you can't buy units, and Barracks/Range pause, while you have CAP units on the field
+let CAP=50;const army=()=>{let n=0;for(const u of G.u)if(u.team==0&&u.hp>0)n++;return n};
 const locked=t=>UT[t].need&&!G.r[UT[t].need];
 const resOpen=k=>!RES[k].need||G.r[RES[k].need];
 const armor=()=>G.r.arm?1.2:1;
@@ -142,7 +147,7 @@ function update(dt){
  if((G.wt-=dt)<=0)wave();
  twists(dt);
  for(const s of G.sq)if((s.at-=dt)<=0)spawn(1,s.t,s.hpm);prune(G.sq,queued);
- for(const k of['barracks','range']){const c=G.b[k];if(c){G.bt[k]+=dt*c;if(G.bt[k]>=7){G.bt[k]=0;spawn(0,k=='barracks'?'sword':'archer')}}}
+ for(const k of['barracks','range']){const c=G.b[k];if(c){G.bt[k]=Math.min(7,G.bt[k]+dt*c);if(G.bt[k]>=7&&army()<CAP){G.bt[k]=0;spawn(0,k=='barracks'?'sword':'archer')}}}
  let f=-1e9;for(const u of G.u)if(u.team==0&&!UT[u.t].heal&&u.x>f)f=u.x;G.front=f;
  for(const u of G.u)if(u.hp>0)act(u,dt);
  towers(dt);etowers(dt);shots(dt);
@@ -336,7 +341,8 @@ function ui(){
 function setB(b,txt,dis,cls){if(b.textContent!==txt)b.textContent=txt;if(b.disabled!==dis)b.disabled=dis;if(cls!=null&&b.className!==cls)b.className=cls}
 function refresh(){
  let all=null;
- for(const t of PU){const d=UT[t],lock=locked(t);setB($('u-'+t),`${d.n} (${lock?'🔒':ucost(t)+'g'})`,!!lock||G.gold<ucost(t));
+ const full=army()>=CAP;
+ for(const t of PU){const d=UT[t],lock=locked(t);setB($('u-'+t),`${d.n} (${lock?'🔒':full?'vol':ucost(t)+'g'})`,!!lock||full||G.gold<ucost(t));
   if(!lock){setB($('ma-'+t),'Attack',false,G.mode[t]=='attack'?'on':'');setB($('mh-'+t),'Hold',false,G.mode[t]=='hold'?'on':'');all=all==null||all==G.mode[t]?G.mode[t]:'mix'}}
  setB($('ma-all'),'Attack',false,all=='attack'?'on':'');setB($('mh-all'),'Hold',false,all=='hold'?'on':'');
  for(const k in BLD){const full=k=='tower'&&G.b.tower>=4,no=k=='market'&&G.L.noInc;setB($('b-'+k),`${BLD[k].n} x${G.b[k]} (${no?'🔒':full?'max':bcost(k)+'g'})`,no||full||G.gold<bcost(k))}
@@ -345,7 +351,7 @@ function refresh(){
  if(ab.disabled!==(cd>0||G.over))ab.disabled=cd>0||G.over;
 }
 function setMode(t,m){if(t=='all')for(const k in G.mode)G.mode[k]=m;else G.mode[t]=m;refresh()}
-function buyU(t){if(!locked(t)&&G.gold>=ucost(t)){G.gold-=ucost(t);spawn(0,t);refresh()}}
+function buyU(t){if(!locked(t)&&G.gold>=ucost(t)&&army()<CAP){G.gold-=ucost(t);spawn(0,t);refresh()}}
 function buyB(k){const c=bcost(k);if(G.gold>=c&&!(k=='tower'&&G.b.tower>=4)&&!(k=='market'&&G.L.noInc)){G.gold-=c;G.b[k]++;sfx('build');refresh()}}
 function buyR(k){if(!G.r[k]&&resOpen(k)&&G.kn>=rcost(k)){G.kn-=rcost(k);G.r[k]=1;if(k=='arm')for(const u of G.u)if(u.team==0){u.hp*=1.2;u.max*=1.2}sfx('build');const n=RES[k].n;say(n.startsWith('Ontgrendel ')?n.slice(11)+' ontgrendeld':'Onderzoek klaar: '+n,2.5);ui()}}
 // tabs (only visible on small screens; on desktop all panes are shown)

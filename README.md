@@ -85,6 +85,8 @@ Basis-HP alleen zou niet werken als maatstaf: in de simulator eindigt bijna elke
 
 **Eindeloos** (na level 9): de vijandelijke basis valt niet; je overleeft zoveel mogelijk golven. De golven worden steeds groter, met Reuzen en Katapulten, en de 4 vijandtorens slaan elke golf 15% harder, zodat kamperen bij de vijandelijke basis niet blijft werken. Je record (hoogste golf) staat in het menu. In de simulator haalt `tech` met alle upgrades golf 25 tot 55 (6 tot 15 minuten).
 
+**Legerlimiet en productiegebouwen**: je hebt maximaal 50 units tegelijk op het veld (rechtsboven: ⚔ 23/50). Zit je aan de limiet, dan kun je geen units kopen en pauzeren Barracks en Archery Range. Elke extra Barracks of Range is 60% duurder dan de vorige (220, 352, 563, 901 ...), in plaats van +30%. Daarvoor was massaal Barracks bouwen de snelste weg door elk level, ook het laatste: in de simulator won een bot die dat deed level 9 in 3 minuten, de slimme bot in bijna 6. Nu wint die aanpak alleen nog de levels waar hij bij past (Overval, Plunderaars).
+
 **Vijandtorens**: voor de vijandelijke basis staan 1 of 2 torens (bereik 220, schade 9 plus 5% per level). Zo kun je de basis niet meer in de eerste minuut onder de voet lopen met een berg Swordsmen van je startgeld.
 
 **Economie**: passief inkomen is 7 goud/s plus 3 per Market. Geld per kill is 70% van de bountywaarde van de vijand, zodat wie het eerste gevecht wint minder snel alles wint.
@@ -128,6 +130,7 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 - `idle` doet niets
 - `simple` bouwt markets en torens en koopt alleen Swordsmen en Archers
 - `tech` bouwt ook een library en barracks/range, doet onderzoek (ook Monnik, torenbereik en de tweede rang; torenbereik vroeg in levels met Katapulten), houdt ongeveer 1 Monnik per 6 units en valt een Katapult aan die bij je basis komt. Dit is de vaste aanpak die in elk level hetzelfde doet
+- `spam` bouwt 2 Markets en daarna zoveel mogelijk Barracks en Archery Ranges, en valt met een groot leger aan: de aanpak die vóór de legerlimiet elk level won. Hij mag `smart` niet verslaan
 - `smart` is `tech`, maar leest de twist van het level: bij een aftelklok aanvallen vóór het hoofdleger komt, bij een belegering eerst torens en units, zonder inkomen eerst Barracks en Archery Range, bij Volhouden altijd Hold, bij de Vesting eerst veel markets en dan pas met een groot leger, en bij Tegenaanval en de Reuzenkoning pas aanvallen met een groot leger
 
 Upgrades geef je mee als JSON, of als profiel:
@@ -163,26 +166,25 @@ Doel van de balans:
 - `tech` (steeds dezelfde aanpak) heeft het op de levels met een twist die een andere aanpak vraagt duidelijk zwaarder (Overval, Belegering, Plunderaars, Volhouden) of wint trager en dus met minder sterren (Vesting)
 - met de helft van de punten (`half`) zijn de latere levels zwaar, zonder upgrades zijn ze niet te winnen
 
-Resultaat (N=20 per level, zonder upgrades N=12; winpercentage en gemiddelde tijd van de winsten):
+Resultaat (prof N=16, half N=12; winpercentage en gemiddelde tijd van de winsten):
 
 ```
-zonder upgrades
-simple  L1 100% ~3.3m | L2 0% | L3 0% | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 8% ~6.4m | L3 0% | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-smart   L1 100% ~3.5m | L2 92% ~2.6m | L3 8% ~4.6m | L4 8% ~5.2m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-
 half
-simple  L1 100% ~3.3m | L2 0% | L3 10% ~4.3m | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 15% ~6.1m | L3 0% | L4 0% | L5 0% | L6 25% ~10.5m | L7 50% ~5.1m | L8 10% ~5.4m | L9 20% ~7.4m
-smart   L1 100% ~3.5m | L2 90% ~2.5m | L3 75% ~3.8m | L4 55% ~5m | L5 95% ~6m | L6 40% ~7.7m | L7 45% ~4.6m | L8 25% ~7.8m | L9 20% ~7.8m
+simple  L1 100% ~3.3m | L2 0% | L3 17% ~3.6m | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 8% ~6.1m | L3 0% | L4 0% | L5 0% | L6 50% ~11.1m | L7 50% ~5.2m | L8 0% | L9 17% ~7.3m
+smart   L1 100% ~3.5m | L2 100% ~2.5m | L3 67% ~3.7m | L4 25% ~5.4m | L5 83% ~6m | L6 83% ~7.3m | L7 42% ~3.4m | L8 8% ~7.6m | L9 0%
+spam    L1 100% ~3m | L2 42% ~3m | L3 0% | L4 67% ~5.4m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
 
 prof
-simple  L1 100% ~3.3m | L2 0% | L3 80% ~2.9m | L4 0% | L5 0% | L6 5% ~6.9m | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 65% ~5.7m | L3 55% ~2.9m | L4 15% ~7.6m | L5 30% ~6m | L6 70% ~11m | L7 75% ~3.9m | L8 95% ~5.7m | L9 90% ~5.6m
-smart   L1 100% ~3.5m | L2 100% ~2.5m | L3 95% ~3.2m | L4 90% ~4.4m | L5 100% ~6m | L6 95% ~5m | L7 70% ~4.9m | L8 90% ~6.3m | L9 75% ~5.7m
+simple  L1 100% ~3.3m | L2 0% | L3 88% ~3m | L4 6% ~0.9m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 69% ~5.7m | L3 44% ~2.9m | L4 13% ~7.2m | L5 25% ~6m | L6 88% ~9.3m | L7 88% ~3.3m | L8 88% ~5.7m | L9 75% ~5.5m
+smart   L1 100% ~3.5m | L2 100% ~2.5m | L3 100% ~3.3m | L4 81% ~4.7m | L5 100% ~6m | L6 94% ~4.8m | L7 88% ~4.8m | L8 69% ~5.1m | L9 69% ~6.3m
+spam    L1 100% ~3m | L2 100% ~3m | L3 0% | L4 100% ~3.4m | L5 0% | L6 0% | L7 56% ~3.3m | L8 0% | L9 0%
 ```
 
-`idle` verliest in alle drie de gevallen alles. Wapenwedloop, Tegenaanval en de Eindstrijd onderscheiden de bots nog weinig: `tech` doet al onderzoek en valt al met een groot leger aan. Die twists straffen vooral menselijke gewoontes af (vroeg aan de basis knagen, te vroeg de koning uitlokken), en dat meet de simulator niet.
+Zonder upgrades wint geen enkele bot meer dan level 1 en 2.
+
+`idle` verliest alles. Wapenwedloop, Tegenaanval en de Eindstrijd onderscheiden de bots nog weinig: `tech` doet al onderzoek en valt al met een groot leger aan. Die twists straffen vooral menselijke gewoontes af (vroeg aan de basis knagen, te vroeg de koning uitlokken), en dat meet de simulator niet.
 
 Met N=20 schommelen de percentages ongeveer 10 punten. Gebruik voor een besluit over één level liever N=100 (`$env:N=100; $env:LV=8`).
 
