@@ -84,6 +84,8 @@ function loadSave(){
  if(!(s.v>=2)){for(const k in s.meta)s.pts+=Math.max(0,+s.meta[k]||0);s.meta={};s.v=2}
  // stars per level (1-3). Levels won before stars existed already paid out their full points, so they count as 3 stars
  if(!s.stars||typeof s.stars!='object'){s.stars={};for(let i=0;i<s.done;i++)s.stars[i]=3}
+ // difficulty (0 Normaal, 1 Zwaar, 2 Extreem) and per level the hardest difficulty you won it on
+ s.diff=[0,1,2].includes(s.diff)?s.diff:0;if(!s.dw||typeof s.dw!='object')s.dw={};
  return s;
 }
 let save=loadSave();
@@ -119,12 +121,17 @@ const locked=t=>UT[t].need&&!G.r[UT[t].need];
 const resOpen=k=>!RES[k].need||G.r[RES[k].need];
 const armor=()=>G.r.arm?1.2:1;
 const towerRange=()=>260*(G.r.twr?1.4:1);
+// difficulty: enemy HP and damage (units and towers). Stars and points are the same on every difficulty;
+// the menu shows the hardest difficulty you won each level on
+const DIFF=[{n:'Normaal',hp:1,dmg:1},{n:'Zwaar',hp:1.25,dmg:1.1},{n:'Extreem',hp:1.55,dmg:1.25}];
+const dif=()=>DIFF[save.diff]||DIFF[0];
+function setDiff(d){save.diff=d;store();showMenu()}
 function spawn(team,t,hpm=1){
- const d=UT[t],hp=d.hp*hpm*(team?1:(1+.08*M('hp'))*armor());
+ const d=UT[t],hp=d.hp*hpm*(team?dif().hp:(1+.08*M('hp'))*armor());
  G.u.push({team,t,x:team?EB-30:PB+30,hp,max:hp,cd:0,y:Math.random()*30,dm:hpm,ph:0,ma:0,at:0,fl:0});
  if(team&&d.foe&&!G.seen[t]){G.seen[t]=1;say(WARN[t])}
 }
-function dmgOf(u){let m=u.team==0?(1+.08*M('dmg'))*milM():1+(G.li*.05);return UT[u.t].dmg*m}
+function dmgOf(u){let m=u.team==0?(1+.08*M('dmg'))*milM():(1+G.li*.05)*dif().dmg;return UT[u.t].dmg*m}
 const milM=()=>1+(G.r.mil?.2:0)+(G.r.mil2?.2:0),ecoM=()=>1+(G.r.eco?.2:0)+(G.r.eco2?.2:0);
 function income(){return G.L.noInc?0:(7+3*G.b.market)*(1+.15*M('inc'))*ecoM()*(G.L.incM||1)}
 function kincome(){return(.4+1.5*G.b.library)*(1+.15*M('kn'))*(G.r.rsc?1.3:1)*(G.L.knM||1)}
@@ -223,7 +230,7 @@ function etowers(dt){
  for(let i=0;i<G.etcd.length;i++){G.etcd[i]-=dt;if(G.etcd[i]<=0){
   const tx=etx(i);let tg=null,bd=1e9;
   for(const o of G.u)if(o.team==0&&o.hp>0){const dd=Math.abs(o.x-tx);if(dd<ETR&&dd<bd){bd=dd;tg=o}}
-  if(tg){G.etcd[i]=.8;hit(tg,9*(1+G.li*.05)*(G.L.etd||1)*(G.L.endless?1+.15*G.wave:1),1);G.pr.push({k:'arrow',x0:tx,y0:GY-62,x1:tg.x,y1:bodyY(tg),t:0,T:Math.max(.1,bd/760),arc:bd*.08,tg,team:1});sfx('arrow',tx)}}}
+  if(tg){G.etcd[i]=.8;hit(tg,9*(1+G.li*.05)*dif().dmg*(G.L.etd||1)*(G.L.endless?1+.15*G.wave:1),1);G.pr.push({k:'arrow',x0:tx,y0:GY-62,x1:tg.x,y1:bodyY(tg),t:0,T:Math.max(.1,bd/760),arc:bd*.08,tg,team:1});sfx('arrow',tx)}}}
 }
 const bodyY=u=>GY+10+u.y-16*(UT[u.t].sz||1);
 // projectiles: arrows and orbs are only visual (their damage is instant), catapult rocks damage the base on impact
@@ -285,7 +292,7 @@ function end(win){
  G.over=true;G.win=win;let pts=0;
  if(G.L.endless){G.rec=G.wave>(+save.endless||0);if(G.rec){save.endless=G.wave;store()}}
  if(win){const had=Math.max(0,Math.min(3,+save.stars[G.li]||0));G.stars=starsFor(G.L,G.t,Math.max(0,G.pb)/G.pbMax);G.had=had;
-  pts=G.stars>had?starPts(G.li,G.stars)-starPts(G.li,had):0;if(G.stars>had)save.stars[G.li]=G.stars;
+  pts=G.stars>had?starPts(G.li,G.stars)-starPts(G.li,had):0;if(G.stars>had)save.stars[G.li]=G.stars;if(save.diff>(+save.dw[G.li]||0))save.dw[G.li]=save.diff;
   save.pts+=pts;save.done=Math.max(save.done,G.li+1);
   const b=+save.best[G.li];if(!b||G.t<b)save.best[G.li]=Math.round(G.t);store()}
  sfx(win?'win':'lose');
@@ -300,7 +307,7 @@ function showEnd(win,pts){
   <div class="stats"><span>Tijd<b>${fmt(G.t)}</b></span><span>Golven<b>${G.wave}</b></span><span>Verslagen<b>${G.kills}</b></span><span>Verloren<b>${G.lost}</b></span></div>
   <p class="acts"><button class="main" onclick="start(${LEVELS.length})">Opnieuw</button><button onclick="showMenu()">Menu / upgrades</button></p>`;
   $('ov').style.display='block';return}
- $('ovin').innerHTML=`<div class="hd"><h1>${win?'Overwinning!':'Nederlaag'}</h1><span>Level ${G.li+1}</span></div>
+ $('ovin').innerHTML=`<div class="hd"><h1>${win?'Overwinning!':'Nederlaag'}</h1><span>Level ${G.li+1}${save.diff?' · '+dif().n:''}</span></div>
  ${win?`<p class="stars" aria-label="${G.stars} van 3 sterren">${starTxt(G.stars)}</p>`:''}
  <p>${win?(pts?`Je ontvangt <b>${pts} upgradepunt${pts==1?'':'en'}</b>${G.had?` (${G.stars-G.had} nieuwe ster${G.stars-G.had==1?'':'ren'})`:''}.`:`Geen nieuwe sterren, dus geen punten (je had er al ${G.had}).`)+(G.stars<3?` ${starRule(G.L)}.`:''):'Je basis is vernietigd. Pas je strategie aan (bijv. via respec) en probeer opnieuw.'}</p>
  <div class="stats"><span>Tijd<b>${fmt(G.t)}</b></span><span>Golven<b>${G.wave}</b></span><span>Verslagen<b>${G.kills}</b></span><span>Verloren<b>${G.lost}</b></span></div>
@@ -310,9 +317,11 @@ function showEnd(win,pts){
 }
 function showMenu(){
  $('ov').className='';$('ovin').className='in';$('ov').style.display='block';
- let h=`<span class="pts">Upgradepunten <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Bouw, onderzoek en breek de vijandelijke basis. Hoe sneller je wint, hoe meer sterren (★) en upgradepunten.</p><h2>Levels</h2>`;
+ let h=`<span class="pts">Upgradepunten <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Bouw, onderzoek en breek de vijandelijke basis. Hoe sneller je wint, hoe meer sterren (★) en upgradepunten.</p>
+ <h2>Moeilijkheid</h2><div class="dif">${DIFF.map((d,k)=>`<button class="${save.diff==k?'on':''}" aria-pressed="${save.diff==k}" onclick="setDiff(${k})">${d.n}</button>`).join('')}</div><p class="sub">${['Zoals bedoeld.','Vijanden 25% meer HP en 10% meer schade.','Vijanden 55% meer HP en 25% meer schade.'][save.diff]}</p>
+ <h2>Levels</h2>`;
  LEVELS.forEach((L,i)=>{const b=+save.best[i],lk=i>save.done;
-  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${+save.stars[i]||0} van 3 sterren">${starTxt(+save.stars[i]||0)}</span>${b?' '+fmt(b):''}</span>`:''}<small>${L.survive?'overleef '+fmt(L.survive):'basis '+L.base+' HP'} · ${(()=>{const n=+save.stars[i]||0,left=starPts(i,3)-starPts(i,n);return n>=3?'alle sterren':left+' punten te halen · '+(L.survive?'★★★ met basis boven 80%':'★★★ binnen '+fmt(L.par[0]))})()}${lk?' · vergrendeld':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}</span><button ${lk?'disabled':''} onclick="start(${i})">Start</button></div>`});
+  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${+save.stars[i]||0} van 3 sterren">${starTxt(+save.stars[i]||0)}</span>${+save.dw[i]?' '+DIFF[save.dw[i]].n:''}${b?' '+fmt(b):''}</span>`:''}<small>${L.survive?'overleef '+fmt(L.survive):'basis '+L.base+' HP'} · ${(()=>{const n=+save.stars[i]||0,left=starPts(i,3)-starPts(i,n);return n>=3?'alle sterren':left+' punten te halen · '+(L.survive?'★★★ met basis boven 80%':'★★★ binnen '+fmt(L.par[0]))})()}${lk?' · vergrendeld':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}</span><button ${lk?'disabled':''} onclick="start(${i})">Start</button></div>`});
  {const lk=save.done<LEVELS.length,r=+save.endless||0;
   h+=`<div class="row${lk?' lk':''}"><span><b class="num">∞</b>&nbsp; Eindeloos${r?` <span class="ok">record golf ${r}</span>`:''}<small>${lk?'Win eerst level 9 · vergrendeld':'De vijandelijke basis valt niet: overleef zoveel mogelijk golven'}</small></span><button ${lk?'disabled':''} onclick="start(${LEVELS.length})">Start</button></div>`}
  h+=`<h2>Permanente upgrades</h2><p class="sub">Elke rang kost meer: 1, 1, 2, 2 en 3 punten.</p>`;
