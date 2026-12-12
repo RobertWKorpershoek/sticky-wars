@@ -1,5 +1,7 @@
 // Balance check: runs bots over all levels N times and prints win rate and average time of the wins.
-// Usage: node sim2.js [metaJSON]
+// Usage: node sim2.js [metaJSON | prof | half]
+//  prof: per level the upgrades a player has after winning every earlier level once (L1 0 points ... L9 80);
+//  half: the same with half those points (a player who spent badly or replays nothing)
 // env: N=runs per level (default 10), LV=only this level index, DBG=1 trace per 10 s (runs serially), J=worker threads,
 //      PRE=JS run before each level starts, for what-if tests (e.g. PRE="LEVELS[6].base=3500")
 const {Worker,isMainThread,parentPort,workerData}=require('worker_threads');
@@ -21,17 +23,22 @@ const monk=`const monks=G.u.filter(u=>u.team==0&&u.t=='monk').length,needMonk=G.
 // research in a fixed order (same as the old threshold chain: eco, def, mil, spear); tower range early only against catapults
 const res=`
  const cl=!!(G.L.sp&&G.L.sp.cat);
- for(const k of['eco','def','mil','spear',...(cl?['twr']:[]),'monk','mage','twr'])if(!G.r[k]){if(G.kn>=RES[k].cost)buyR(k);break}`;
+ for(const k of['eco','def','mil','spear',...(cl?['twr']:[]),'monk','mage','twr','mil2','eco2','arm'])if(!G.r[k]){if(G.kn>=RES[k].cost)buyR(k);break}`;
 const bots={
  idle:'',
  simple:base.replace('ORDER',o1).replace('UNITS',"['sword','archer']").replace('EXTRA','').replace('SAVE','false').replace('ATTACK','false'),
  tech:base.replace('ORDER',o2).replace('UNITS',"['mage','spear','archer','sword'].filter(t=>!UT[t].need||G.r[UT[t].need])")
   .replace('EXTRA',monk).replace('SAVE','needMonk&&my>=4').replace('ATTACK',"G.u.some(u=>u.team==1&&u.t=='cat'&&u.x<HOLD+450)&&my>=4")+res,
 };
-function runJob(j,meta){let w=0,t=0;for(let i=0;i<j.k;i++){const r=run(j.li,bots[j.n],meta,1200,process.env.PRE||'');if(r.win){w++;t+=r.t}}return{w,t}}
-module.exports={bots,run};
+// spend the points of the first wins of all earlier levels (3+2i each) round-robin; ranks cost 1-1-2-2-3
+const RANK=[1,1,2,2,3],ORD=['dmg','hp','bty','inc','cu','gold','kn','cb'];
+function profile(li,f){let p=Math.floor(li*(li+2)*f);const m={};let go=true;
+ while(go){go=false;for(const k of ORD){const r=m[k]||0;if(r<5&&p>=RANK[r]){p-=RANK[r];m[k]=r+1;go=true}}}return m}
+const metaFor=(meta,li)=>meta=='prof'?profile(li,1):meta=='half'?profile(li,.5):meta;
+function runJob(j,meta){let w=0,t=0;for(let i=0;i<j.k;i++){const r=run(j.li,bots[j.n],metaFor(meta,j.li),1200,process.env.PRE||'');if(r.win){w++;t+=r.t}}return{w,t}}
+module.exports={bots,run,profile};
 if(isMainThread&&require.main===module){
- const meta=process.argv[2]?JSON.parse(process.argv[2]):{};
+ const a=process.argv[2],meta=a=='prof'||a=='half'?a:a?JSON.parse(a):{};
  const N=+(process.env.N||10),LV=process.env.LV;
  const levels=LV?[+LV]:[...Array(run.levels()).keys()];
  const out={},key=(n,li)=>n+'|'+li;

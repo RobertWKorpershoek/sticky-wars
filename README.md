@@ -49,7 +49,7 @@ Updates: de app toont direct de versie uit de cache en haalt op de achtergrond d
 | Swordsman | 50 | | goedkoop, vecht van dichtbij |
 | Archer | 80 | | schiet pijlen (bereik 170) |
 | Spearman | 160 | onderzoek | taai, harde steek |
-| Mage | 260 | onderzoek | magische bol met schade in een gebied |
+| Mage | 200 | onderzoek | magische bol met schade in een gebied |
 | **Monnik** (nieuw) | 120 | onderzoek | geneest de meest gewonde eigen unit in de buurt (12 HP per 1,2 s); blijft achter de frontlinie |
 
 **Nieuwe vijanden**
@@ -59,27 +59,44 @@ Updates: de app toont direct de versie uit de cache en haalt op de achtergrond d
 
 **Levels**
 
-| Level | Tijd | Vijand-basis | Nieuw |
-|---|---|---|---|
-| 1 | ~3 min | 800 | |
-| 2 | ~4 min | 1100 | vijandelijke Archers |
-| 3 | ~5 min | 1400 | |
-| 4 | ~6 min | 1800 | vijandelijke Spearmen |
-| 5 | ~8 min | 2400 | vijandelijke Mages |
-| 6 | ~10 min | 3200 | |
-| 7 | ~11 min | 3800 | elke 4e golf een Reus |
-| 8 | ~12 min | 4400 | elke 3e golf een Katapult, elke 6e golf een Reus |
-| 9 | ~14 min | 5200 | Eindstrijd: elke 4e golf een Reus en een Katapult |
+| Level | Tijd | Vijand-basis | Startgeld | Vijandtorens | Punten (eerste winst) | Nieuw |
+|---|---|---|---|---|---|---|
+| 1 | ~4 min | 800 | 100 | 1 | 3 | |
+| 2 | ~4 min | 1100 | 100 | 1 | 5 | vijandelijke Archers |
+| 3 | ~4 min | 1400 | 150 | 1 | 7 | |
+| 4 | ~4 min | 1800 | 200 | 1 | 9 | vijandelijke Spearmen |
+| 5 | ~5 min | 2400 | 250 | 1 | 11 | vijandelijke Mages |
+| 6 | ~6 min | 3200 | 250 | 1 | 13 | |
+| 7 | ~6 min | 3800 | 300 | 1 | 15 | elke 4e golf een Reus |
+| 8 | ~7 min | 4400 | 300 | 2 | 17 | elke 3e golf een Katapult, elke 6e golf een Reus |
+| 9 | ~7 min | 5200 | 350 | 2 | 19 | Eindstrijd: elke 4e golf een Reus en een Katapult |
+
+Een level dat je al eerder hebt gewonnen, levert bij opnieuw winnen 1 punt op. De tijden zijn die van een speler met de upgrades die hij op dat moment ongeveer heeft.
+
+**Vijandtorens**: voor de vijandelijke basis staan 1 of 2 torens (bereik 220, schade 9 plus 5% per level). Zo kun je de basis niet meer in de eerste minuut onder de voet lopen met een berg Swordsmen van je startgeld.
+
+**Economie**: passief inkomen is 7 goud/s plus 3 per Market. Geld per kill is 70% van de bountywaarde van de vijand, zodat wie het eerste gevecht wint minder snel alles wint.
 
 Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in het speelveld.
 
-**Onderzoek** (nieuw): Ontgrendel Monnik (80 K) en Torens +40% bereik (70 K).
+**Onderzoek**: naast het bestaande onderzoek is er een tweede rang die pas verschijnt als de eerste klaar is: Militair II (+20% schade, 110 K, na Militair), Economie II (+20% inkomen, 100 K, na Economie) en Pantser (+20% HP, ook voor units die al op het veld staan, 90 K, na Militair). Zo heeft Knowledge ook laat in een level nog nut.
 
-**Permanente upgrades** (nieuw): Taaiere units (+8% HP per punt, max 5).
+**Permanente upgrades**: 8 upgrades van 5 rangen. Een rang kost 1, 1, 2, 2 en 3 punten (9 per upgrade, 72 voor alles). Alle levels één keer winnen levert 99 punten op, dus je kunt pas rond level 8 alles maxen. Respec geeft precies terug wat je betaald hebt.
+
+| Upgrade | Per rang |
+|---|---|
+| Meer startgeld | +40 goud |
+| Passief inkomen | +15% |
+| Knowledge-productie | +15% |
+| Goedkopere units | -5% |
+| Goedkopere gebouwen | -10% |
+| Sterkere units | +8% schade (ook torens en Pijlenregen) |
+| Geld per kill | +12% |
+| Taaiere units | +8% HP |
 
 **Opslag**
 
-- `stickywars`: punten, gehaalde levels, upgrades en (nieuw) je beste tijd per level. Saves van de vorige versie blijven werken: ontbrekende velden krijgen een standaardwaarde, onbekende velden blijven bewaard, en een kapotte save begint gewoon opnieuw
+- `stickywars`: punten, gehaalde levels, upgrades, je beste tijd per level en het saveformaat `v`. Saves van vorige versies blijven werken: ontbrekende velden krijgen een standaardwaarde, onbekende velden blijven bewaard, en een kapotte save begint gewoon opnieuw. Een save zonder `v:2` (van voor de oplopende rangkosten) krijgt eenmalig al zijn uitgegeven punten terug en de upgrades worden leeggemaakt, zodat je opnieuw kiest tegen de nieuwe prijzen
 - `stickywars-geluid`: `1` = geluid aan, `0` = uit. Staat los van de voortgang, dus **Reset** verandert het geluid niet
 
 ## Bestanden
@@ -98,11 +115,17 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 - `idle` doet niets
 - `simple` bouwt markets en torens en koopt alleen Swordsmen en Archers
-- `tech` bouwt ook een library en barracks/range, doet onderzoek (ook Monnik en torenbereik; dat laatste vroeg in levels met Katapulten), houdt ongeveer 1 Monnik per 6 units en valt een Katapult aan die bij je basis komt
+- `tech` bouwt ook een library en barracks/range, doet onderzoek (ook Monnik, torenbereik en de tweede rang; torenbereik vroeg in levels met Katapulten), houdt ongeveer 1 Monnik per 6 units en valt een Katapult aan die bij je basis komt
+
+Upgrades geef je mee als JSON, of als profiel:
+
+- `prof`: per level de upgrades die je hebt na één keer winnen van alle eerdere levels (level 1: 0 punten, level 5: 24, level 9: 80), rond verdeeld over de upgrades
+- `half`: hetzelfde met de helft van die punten
 
 ```
 node sim2.js                                   # zonder upgrades
 node sim2.js '{"gold":5,"inc":5,"dmg":5}'      # met permanente upgrades
+node sim2.js prof                              # met de upgrades die je bij dat level ongeveer hebt
 N=20 LV=4 node sim2.js                         # 20 runs, alleen level 5
 DBG=1 N=1 LV=0 node sim2.js                    # verloop per 10 s
 PRE="LEVELS[6].base=3500" node sim2.js         # wat-als: JavaScript dat vóór elke level draait
@@ -118,20 +141,30 @@ Remove-Item Env:N, Env:LV
 
 Andere variabelen: `J` (aantal parallelle workers, standaard aantal kernen min 1).
 
-Doel van de balans: `idle` verliest alles; `simple` wint de eerste levels maar niet de zwaarste zonder upgrades; `tech` wint alle levels met gematigde upgrades (3 punten in elke upgrade) en de zwaarste levels zijn zonder upgrades niet altijd te winnen.
+Doel van de balans:
+
+- `idle` verliest alles
+- `simple` wint de eerste levels, maar met de verwachte upgrades (`prof`) niet de zwaarste
+- `tech` wint met de verwachte upgrades elk level in 80-100% van de gevallen en in 3 tot 5 minuten
+- met de helft van de punten (`half`) zijn de levels vanaf 6 zwaar (15-30%), zonder upgrades zijn ze niet te winnen
 
 Resultaat (N=20 per level, winpercentage en gemiddelde tijd van de winsten):
 
 ```
 zonder upgrades
-idle    L1 0% | L2 0% | L3 0% | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-simple  L1 100% ~3.4m | L2 100% ~3.5m | L3 100% ~3.5m | L4 35% ~4.4m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.8m | L2 100% ~3.9m | L3 100% ~3.7m | L4 100% ~4.6m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+simple  L1 100% ~3.3m | L2 100% ~3.4m | L3 100% ~3.4m | L4 5% ~3.7m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 100% ~3.6m | L3 100% ~3.7m | L4 80% ~5.5m | L5 5% ~6.9m | L6 0% | L7 0% | L8 0% | L9 0%
 
-3 punten in elke upgrade {"gold":3,"inc":3,"kn":3,"cu":3,"cb":3,"dmg":3,"bty":3,"hp":3}
-simple  L1 100% ~2m | L2 100% ~2m | L3 100% ~2.1m | L4 100% ~2.1m | L5 5% ~2.3m | L6 0% | L7 0% | L8 5% ~1.5m | L9 0%
-tech    L1 100% ~2.2m | L2 100% ~2.2m | L3 100% ~2.2m | L4 100% ~2.4m | L5 100% ~2.6m | L6 95% ~3.3m | L7 90% ~3.3m | L8 90% ~3.8m | L9 75% ~4.5m
+half
+simple  L1 100% ~3.3m | L2 100% ~3.3m | L3 100% ~3m | L4 40% ~3.6m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 100% ~3.5m | L3 100% ~3.2m | L4 100% ~4.4m | L5 90% ~6.9m | L6 25% ~5.7m | L7 30% ~5.9m | L8 30% ~4.6m | L9 15% ~5.3m
+
+prof
+simple  L1 100% ~3.3m | L2 100% ~3.3m | L3 100% ~2.6m | L4 100% ~2.6m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+tech    L1 100% ~3.5m | L2 100% ~3.5m | L3 100% ~2.7m | L4 100% ~2.8m | L5 100% ~3m | L6 90% ~4.1m | L7 100% ~3.1m | L8 95% ~4.9m | L9 80% ~5.2m
 ```
+
+`idle` verliest in alle drie de gevallen alles.
 
 Met N=20 schommelen de percentages ongeveer 10 punten. Gebruik voor een besluit over één level liever N=100 (`$env:N=100; $env:LV=8`).
 
