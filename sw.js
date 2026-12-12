@@ -1,7 +1,7 @@
 // Offline cache. Install: everything the game needs is stored, so it also starts without internet.
 // Fetch: answer from the cache straight away and refresh the cached copy in the background when online,
 // so a new version arrives on the next start. Raise VERSION when files are added or removed.
-const VERSION='sw-v3';
+const VERSION='sw-v4';
 const CORE=['./','index.html','game.js','view.js','sound.js','manifest.webmanifest',
  'icons/icon-192.png','icons/icon-512.png','icons/apple-touch-icon.png',
  'fonts/inter-latin-400-normal.woff2','fonts/inter-latin-600-normal.woff2',

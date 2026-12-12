@@ -15,15 +15,15 @@ const PU=Object.keys(UT).filter(t=>!UT[t].foe);
 const T4=['sword','archer','spear','mage'];
 // sp: special enemies, {type: every n-th wave}
 const LEVELS=[
- {name:'Eerste schermutseling',iv:20,n:1,types:['sword'],hp:1,base:800,gold:100,time:'~4 min'},
- {name:'Pijlen in de lucht',iv:19,n:2,types:['sword','archer'],hp:1.1,base:1100,gold:100,time:'~4 min',tip:'Nieuw: vijandelijke Archers.'},
- {name:'Het lange front',iv:18,n:2,types:['sword','archer'],hp:1.2,base:1400,gold:150,time:'~4 min'},
- {name:'Speren omhoog',iv:18,n:2,types:['sword','archer','spear'],hp:1.35,base:1800,gold:200,time:'~4 min',tip:'Nieuw: vijandelijke Spearmen.'},
- {name:'Magiërs',iv:17,n:3,g:.4,types:T4,hp:1.0,base:2400,gold:250,time:'~5 min',tip:'Nieuw: vijandelijke Mages.'},
- {name:'De laatste burcht',iv:16,n:4,g:.42,types:T4,hp:1.1,base:3200,gold:250,time:'~6 min'},
- {name:'De Reus',iv:16,n:4,g:.42,types:T4,sp:{giant:4},hp:1.4,base:3800,gold:300,time:'~6 min',tip:'Nieuw: de Reus. Traag, maar hij kan veel hebben en slaat hard.'},
- {name:'Stenen uit de lucht',iv:16,n:4,g:.45,types:T4,sp:{cat:3,giant:6},et:2,hp:1.7,base:4400,gold:300,time:'~7 min',tip:'Nieuw: de Katapult. Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'},
- {name:'Eindstrijd',iv:16,n:4,g:.37,types:T4,sp:{giant:4,cat:4},et:2,hp:2.2,base:5200,gold:350,time:'~7 min',tip:'Eindstrijd: Reuzen en Katapulten tegelijk.'}
+ {name:'Eerste schermutseling',iv:20,n:1,types:['sword'],hp:1,base:800,gold:100,par:[270,420]},
+ {name:'Pijlen in de lucht',iv:19,n:2,types:['sword','archer'],hp:1.1,base:1100,gold:100,par:[270,420],tip:'Nieuw: vijandelijke Archers.'},
+ {name:'Het lange front',iv:18,n:2,types:['sword','archer'],hp:1.2,base:1400,gold:150,par:[210,330]},
+ {name:'Speren omhoog',iv:18,n:2,types:['sword','archer','spear'],hp:1.35,base:1800,gold:200,par:[210,330],tip:'Nieuw: vijandelijke Spearmen.'},
+ {name:'Magiërs',iv:17,n:3,g:.4,types:T4,hp:1.0,base:2400,gold:250,par:[240,390],tip:'Nieuw: vijandelijke Mages.'},
+ {name:'De laatste burcht',iv:16,n:4,g:.42,types:T4,hp:1.1,base:3200,gold:250,par:[270,450]},
+ {name:'De Reus',iv:16,n:4,g:.42,types:T4,sp:{giant:4},hp:1.4,base:3800,gold:300,par:[240,390],tip:'Nieuw: de Reus. Traag, maar hij kan veel hebben en slaat hard.'},
+ {name:'Stenen uit de lucht',iv:16,n:4,g:.45,types:T4,sp:{cat:3,giant:6},et:2,hp:1.7,base:4400,gold:300,par:[420,660],tip:'Nieuw: de Katapult. Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'},
+ {name:'Eindstrijd',iv:16,n:4,g:.37,types:T4,sp:{giant:4,cat:4},et:2,hp:2.2,base:5200,gold:350,par:[420,660],tip:'Eindstrijd: Reuzen en Katapulten tegelijk.'}
 ];
 // The catapult stops at x<=615; towers stand at x=180/235/290/345 (range 260, with research 364), so only towers 3 and 4 reach it
 const WARN={giant:'Een Reus nadert! Traag, maar heel sterk.',cat:'Een Katapult! Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'};
@@ -57,6 +57,8 @@ function loadSave(){
  if(!s.best||typeof s.best!='object')s.best={};
  // v2: ranks cost 1-1-2-2-3 instead of 1 each. Old saves get their spent points back once and choose again
  if(!(s.v>=2)){for(const k in s.meta)s.pts+=Math.max(0,+s.meta[k]||0);s.meta={};s.v=2}
+ // stars per level (1-3). Levels won before stars existed already paid out their full points, so they count as 3 stars
+ if(!s.stars||typeof s.stars!='object'){s.stars={};for(let i=0;i<s.done;i++)s.stars[i]=3}
  return s;
 }
 let save=loadSave();
@@ -196,10 +198,19 @@ function cast(){
  sfx('arrow',cam+VW/2);refresh();
 }
 function say(s,k=4){G.msg={s,k,lines:null}}
+// stars: 3 for a win within L.par[0] seconds, 2 within L.par[1], else 1; one star less if your base kept under half its HP.
+// (Base HP alone hardly separates wins: a won level almost always ends with a full base.)
+// 3 stars pay what a first win used to (3+2 per level); a replay only pays for the stars you didn't have yet
+const starsFor=(L,t,f)=>Math.max(1,(t<=L.par[0]?3:t<=L.par[1]?2:1)-(f<.5?1:0));
+const starPts=(li,n)=>Math.round((3+2*li)*n/3);
+const starRule=L=>`★★★ binnen ${fmt(L.par[0])}, ★★ binnen ${fmt(L.par[1])}, en je basis boven de helft`;
+const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function end(win){
  G.over=true;G.win=win;let pts=0;
- if(win){pts=G.li<save.done?1:3+G.li*2;save.pts+=pts;save.done=Math.max(save.done,G.li+1);
+ if(win){const had=Math.max(0,Math.min(3,+save.stars[G.li]||0));G.stars=starsFor(G.L,G.t,Math.max(0,G.pb)/G.pbMax);G.had=had;
+  pts=G.stars>had?starPts(G.li,G.stars)-starPts(G.li,had):0;if(G.stars>had)save.stars[G.li]=G.stars;
+  save.pts+=pts;save.done=Math.max(save.done,G.li+1);
   const b=+save.best[G.li];if(!b||G.t<b)save.best[G.li]=Math.round(G.t);store()}
  sfx(win?'win':'lose');
  // the end screen waits a moment for the banner, but must not replace a menu the player opened meanwhile
@@ -209,7 +220,8 @@ function showEnd(win,pts){
  const last=G.li+1>=LEVELS.length;
  $('ov').className='end';$('ovin').className='in '+(win?'win':'lose');
  $('ovin').innerHTML=`<div class="hd"><h1>${win?'Overwinning!':'Nederlaag'}</h1><span>Level ${G.li+1}</span></div>
- <p>${win?`Je ontvangt <b>${pts} upgradepunt${pts==1?'':'en'}</b>${pts==1?' (level al eerder gewonnen; de eerste keer levert '+(3+G.li*2)+' op)':''}.`:'Je basis is vernietigd. Pas je strategie aan (bijv. via respec) en probeer opnieuw.'}</p>
+ ${win?`<p class="stars" aria-label="${G.stars} van 3 sterren">${starTxt(G.stars)}</p>`:''}
+ <p>${win?(pts?`Je ontvangt <b>${pts} upgradepunt${pts==1?'':'en'}</b>${G.had?` (${G.stars-G.had} nieuwe ster${G.stars-G.had==1?'':'ren'})`:''}.`:`Geen nieuwe sterren, dus geen punten (je had er al ${G.had}).`)+(G.stars<3?` ${starRule(G.L)}.`:''):'Je basis is vernietigd. Pas je strategie aan (bijv. via respec) en probeer opnieuw.'}</p>
  <div class="stats"><span>Tijd<b>${fmt(G.t)}</b></span><span>Golven<b>${G.wave}</b></span><span>Verslagen<b>${G.kills}</b></span><span>Verloren<b>${G.lost}</b></span></div>
  ${win&&last?'<p><b>Je hebt alle levels uitgespeeld!</b></p>':''}
  <p class="acts">${win&&!last?`<button class="main" onclick="start(${G.li+1})">Volgend level</button>`:''}<button onclick="start(${G.li})">Opnieuw</button><button onclick="showMenu()">Menu / upgrades</button></p>`;
@@ -217,9 +229,9 @@ function showEnd(win,pts){
 }
 function showMenu(){
  $('ov').className='';$('ovin').className='in';$('ov').style.display='block';
- let h=`<span class="pts">Upgradepunten <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Bouw, onderzoek en breek de vijandelijke basis.</p><h2>Levels</h2>`;
+ let h=`<span class="pts">Upgradepunten <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Bouw, onderzoek en breek de vijandelijke basis. Hoe sneller je wint, hoe meer sterren (★) en upgradepunten.</p><h2>Levels</h2>`;
  LEVELS.forEach((L,i)=>{const b=+save.best[i],lk=i>save.done;
-  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok">✓${b?' '+fmt(b):''}</span>`:''}<small>${L.time} · basis ${L.base} HP · ${i<save.done?'opnieuw winnen: 1 punt':(3+i*2)+' punten'}${lk?' · vergrendeld':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}</span><button ${lk?'disabled':''} onclick="start(${i})">Start</button></div>`});
+  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${+save.stars[i]||0} van 3 sterren">${starTxt(+save.stars[i]||0)}</span>${b?' '+fmt(b):''}</span>`:''}<small>basis ${L.base} HP · ${(()=>{const n=+save.stars[i]||0,left=starPts(i,3)-starPts(i,n);return n>=3?'alle sterren':left+' punten te halen · ★★★ binnen '+fmt(L.par[0])})()}${lk?' · vergrendeld':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}</span><button ${lk?'disabled':''} onclick="start(${i})">Start</button></div>`});
  h+=`<h2>Permanente upgrades</h2><p class="sub">Elke rang kost meer: 1, 1, 2, 2 en 3 punten.</p>`;
  for(const k in META){const mx=M(k)>=META[k][1],c=mx?0:rankCost(k);
   h+=`<div class="row"><span>${META[k][0]}</span><span class="dots" aria-label="${M(k)} van ${META[k][1]}">${'●'.repeat(M(k))+'○'.repeat(META[k][1]-M(k))}</span><button aria-label="Upgrade ${META[k][0]}" ${mx||save.pts<c?'disabled':''} onclick="up('${k}')">${mx?'max':'+ '+c+' punt'+(c==1?'':'en')}</button></div>`}
