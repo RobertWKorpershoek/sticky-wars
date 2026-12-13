@@ -53,6 +53,16 @@ const smart=`
  const cl=!!(L.sp&&L.sp.cat);
  for(const k of['eco','def','mil','spear',...(cl?['twr']:[]),'monk','mage','twr','mil2','eco2','arm'])if(!G.r[k]){if(G.kn>=rcost(k))buyR(k);break}`;
 bots.smart=smart;
+// eco: Robert's favourite: as many Markets as possible (up to 12, between a few towers), then an army; attacks with a big group
+bots.eco=`
+ const L=G.L,my=army();
+ const order=L.noInc?[['barracks',1],['tower',1],['range',1]]:[['market',2],['tower',1],['market',4],['library',1],['market',6],['tower',2],['market',8],['barracks',1],['market',10],['tower',3],['market',12]];
+ let want=null;for(const [k,n] of order)if(G.b[k]<n){want=k;break}
+ if(want&&G.gold>=bcost(want))buyB(want);
+ const saving=want&&my>=(G.wave>2?8:3);
+ if(!saving)for(const t of ['mage','spear','archer','sword'].filter(t=>!UT[t].need||G.r[UT[t].need]))while(G.gold>=ucost(t)&&army()<CAP)buyU(t);
+ const m=L.survive?'hold':(my>=Math.min(CAP-5,12+G.wave*1.5)||L.deadline&&G.t>L.deadline-70)?'attack':'hold';for(const t in G.mode)G.mode[t]=m;
+ for(const k of['eco','mil','spear','def','monk','mage','mil2','eco2','arm','twr'])if(!G.r[k]){if(G.kn>=rcost(k))buyR(k);break}`;
 // spam: what a player found works everywhere: a couple of Markets, then as many Barracks and Archery Ranges as it
 // can afford, units from what is left, and attack with a big army. Should not beat smart
 bots.spam=`
@@ -63,6 +73,11 @@ bots.spam=`
   if(G.gold>bcost(k)+150)for(const t of['spear','archer','sword'].filter(t=>!UT[t].need||G.r[UT[t].need]))while(G.gold>=ucost(t)+bcost(k)&&army()<CAP)buyU(t)}
  const m=my>=(L.survive?999:14+G.wave)?'attack':'hold';for(const t in G.mode)G.mode[t]=m;
  for(const k of['eco','mil','spear','def','mil2','arm'])if(!G.r[k]){if(G.kn>=rcost(k))buyR(k);break}`;
+// every bot (except idle and simple) buys from the Smid once its army is close to the limit
+const SMID=`\n if(army()>=CAP-3){const k=G.sm.w<=G.sm.a?'w':'a';if(G.gold>=smCost(k))buySm(k)}`;
+for(const n of['tech','smart','eco','spam'])bots[n]+=SMID;
+// the eco bot builds a Market only while it pays back within 45 s, like a player who looks at the price
+bots.eco=bots.eco.replace("let want=null;for(const [k,n] of order)if(G.b[k]<n){want=k;break}","let want=null;for(const [k,n] of order)if(G.b[k]<n&&!(k=='market'&&bcost('market')/(3*(1+.15*M('inc'))*ecoM())>45)){want=k;break}");
 // spend the points of the first wins of all earlier levels (3+2i each) round-robin; ranks cost 1-1-2-2-3
 const RANK=[1,1,2,2,3],ORD=['dmg','hp','bty','inc','cu','gold','kn','cb'];
 function profile(li,f){let p=Math.floor(li*(li+2)*f);const m={};let go=true;

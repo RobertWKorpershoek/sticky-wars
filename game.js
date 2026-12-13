@@ -101,7 +101,7 @@ const AB={dmg:32,cd:45,first:15};
 function start(li){
  const L=li>=LEVELS.length?ENDLESS:LEVELS[li];
  G={li,L,t:0,gold:L.gold+M('gold')*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
-  mode:{},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},
+  mode:{},sm:{w:0,a:0},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},
   r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,front:0,kills:0,lost:0,seen:{},
   pr:[],ft:[],dd:[],px:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0,tip:0,tipT:0};
  for(const t of PU)G.mode[t]='attack';
@@ -112,9 +112,10 @@ function start(li){
 const cm=(k,v)=>v*(1-(k=='cb'?.1:.05)*M(k));
 const ucost=t=>Math.round(cm('cu',UT[t].cost));
 // Barracks and Archery Range get 60% dearer with every one you own (they make free units, so stacking them was the
-// fastest way through every level); towers +25%, the rest +30% per building
-const PROD={barracks:1,range:1};
-const bcost=k=>Math.round(cm('cb',BLD[k].cost)*(k=='tower'?1+.25*G.b.tower:PROD[k]?Math.pow(1.6,G.b[k]):1+.3*G.b[k]));
+// fastest way through every level); Markets 45% (stacking ten or more of them won every level, also on Extreem;
+// now the first 3-4 pay back fast and every next one is a real choice against an army now); towers +25%, the rest +30%
+const PROD={barracks:1.6,range:1.6,market:1.45};
+const bcost=k=>Math.round(cm('cb',BLD[k].cost)*(k=='tower'?1+.25*G.b.tower:PROD[k]?Math.pow(PROD[k],G.b[k]):1+.3*G.b[k]));
 // army limit: you can't buy units, and Barracks/Range pause, while you have CAP units on the field
 let CAP=50;const army=()=>{let n=0;for(const u of G.u)if(u.team==0&&u.hp>0)n++;return n};
 const locked=t=>UT[t].need&&!G.r[UT[t].need];
@@ -126,12 +127,18 @@ const towerRange=()=>260*(G.r.twr?1.4:1);
 const DIFF=[{n:'Normaal',hp:1,dmg:1},{n:'Zwaar',hp:1.25,dmg:1.1},{n:'Extreem',hp:1.55,dmg:1.25}];
 const dif=()=>DIFF[save.diff]||DIFF[0];
 function setDiff(d){save.diff=d;store();showMenu()}
+// Smid: spend gold on quality when your army is at the limit. Every purchase +10% damage (w) or HP (a) for your
+// units in this level, and costs 80% more than the one before (150, 270, 486 ...). Resets every level
+const smCost=k=>Math.round(150*Math.pow(1.8,G.sm[k])),SMN={w:'Smid: wapens +10%',a:'Smid: harnas +10%'};
+function buySm(k){const c=smCost(k);if(G.gold<c)return;G.gold-=c;G.sm[k]++;
+ if(k=='a')for(const u of G.u)if(u.team==0){const f=(1+.1*G.sm.a)/(1+.1*(G.sm.a-1));u.hp*=f;u.max*=f}
+ sfx('build');refresh()}
 function spawn(team,t,hpm=1){
- const d=UT[t],hp=d.hp*hpm*(team?dif().hp:(1+.08*M('hp'))*armor());
+ const d=UT[t],hp=d.hp*hpm*(team?dif().hp:(1+.08*M('hp'))*armor()*(1+.1*G.sm.a));
  G.u.push({team,t,x:team?EB-30:PB+30,hp,max:hp,cd:0,y:Math.random()*30,dm:hpm,ph:0,ma:0,at:0,fl:0});
  if(team&&d.foe&&!G.seen[t]){G.seen[t]=1;say(WARN[t])}
 }
-function dmgOf(u){let m=u.team==0?(1+.08*M('dmg'))*milM():(1+G.li*.05)*dif().dmg;return UT[u.t].dmg*m}
+function dmgOf(u){let m=u.team==0?(1+.08*M('dmg'))*milM()*(1+.1*G.sm.w):(1+G.li*.05)*dif().dmg;return UT[u.t].dmg*m}
 const milM=()=>1+(G.r.mil?.2:0)+(G.r.mil2?.2:0),ecoM=()=>1+(G.r.eco?.2:0)+(G.r.eco2?.2:0);
 function income(){return G.L.noInc?0:(7+3*G.b.market)*(1+.15*M('inc'))*ecoM()*(G.L.incM||1)}
 function kincome(){return(.4+1.5*G.b.library)*(1+.15*M('kn'))*(G.r.rsc?1.3:1)*(G.L.knM||1)}
@@ -341,6 +348,7 @@ function ui(){
  for(const t of PU){if(locked(t))continue;h+=`<span class="grp"><span>${UT[t].n}</span><button id="ma-${t}" onclick="setMode('${t}','attack')">Attack</button><button id="mh-${t}" onclick="setMode('${t}','hold')">Hold</button></span>`}
  $('grp').innerHTML=h;
  h='';for(const k in BLD)h+=`<button id="b-${k}" title="${BLD[k].desc}" onclick="buyB('${k}')"></button>`;
+ for(const k in SMN)h+=`<button id="s-${k}" title="Voor je units in dit level" onclick="buySm('${k}')"></button>`;
  $('bld').innerHTML=h;
  h='';for(const k in RES)if(resOpen(k))h+=`<button id="r-${k}" onclick="buyR('${k}')"></button>`;
  $('res').innerHTML=h;
@@ -354,6 +362,7 @@ function refresh(){
  for(const t of PU){const d=UT[t],lock=locked(t);setB($('u-'+t),`${d.n} (${lock?'🔒':full?'vol':ucost(t)+'g'})`,!!lock||full||G.gold<ucost(t));
   if(!lock){setB($('ma-'+t),'Attack',false,G.mode[t]=='attack'?'on':'');setB($('mh-'+t),'Hold',false,G.mode[t]=='hold'?'on':'');all=all==null||all==G.mode[t]?G.mode[t]:'mix'}}
  setB($('ma-all'),'Attack',false,all=='attack'?'on':'');setB($('mh-all'),'Hold',false,all=='hold'?'on':'');
+ for(const k in SMN)setB($('s-'+k),`${SMN[k]} x${G.sm[k]} (${smCost(k)}g)`,G.gold<smCost(k));
  for(const k in BLD){const full=k=='tower'&&G.b.tower>=4,no=k=='market'&&G.L.noInc;setB($('b-'+k),`${BLD[k].n} x${G.b[k]} (${no?'🔒':full?'max':bcost(k)+'g'})`,no||full||G.gold<bcost(k))}
  for(const k in RES){if(!resOpen(k))continue;const done=!!G.r[k];setB($('r-'+k),`${RES[k].n} (${rcost(k)}K)${done?' ✓':''}`,done||G.kn<rcost(k))}
  const ab=$('ab'),cd=Math.ceil(G.ab),abt=cd>0?'🏹 '+cd+'<span class="mt">s</span>':'🏹 Q';if(ab.dataset.t!==abt){ab.dataset.t=abt;ab.innerHTML=abt}

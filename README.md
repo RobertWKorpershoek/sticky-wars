@@ -85,6 +85,10 @@ Basis-HP alleen zou niet werken als maatstaf: in de simulator eindigt bijna elke
 
 **Eindeloos** (na level 9): de vijandelijke basis valt niet; je overleeft zoveel mogelijk golven. De golven worden steeds groter, met Reuzen en Katapulten, en de 4 vijandtorens slaan elke golf 15% harder, zodat kamperen bij de vijandelijke basis niet blijft werken. Je record (hoogste golf) staat in het menu. In de simulator haalt `tech` met alle upgrades golf 25 tot 55 (6 tot 15 minuten).
 
+**Markets**: elke Market is 45% duurder dan de vorige (180, 261, 378, 549, 796, 1154 ...), in plaats van +30%. Daarvoor was zoveel mogelijk Markets kopen de sterkste aanpak: met volle upgrades verdiende een Market zich in ongeveer 12 seconden terug, en in de simulator won een bot die 10-12 Markets bouwde level 8 en 9 op Normaal altijd in ~3,5 minuut (en level 9 zelfs op Extreem). Nu verdienen de eerste 3-4 zich snel terug en is elke volgende een afweging tegen nu een leger; diezelfde bot wint level 8 en 9 nog in ~60%.
+
+**Smid** (tabblad Bouwen): als je leger aan de limiet zit, kun je goud omzetten in kwaliteit. Wapens (+10% schade) en harnas (+10% HP, ook voor units die al op het veld staan) voor je units in dit level; elke aankoop is 80% duurder dan de vorige (150, 270, 486 ...). Begint elk level opnieuw bij 0. Zo zit je niet klem met een berg goud als je te lang verdedigd hebt; aanvallen voor de golven te groot worden blijft nodig.
+
 **Legerlimiet en productiegebouwen**: je hebt maximaal 50 units tegelijk op het veld (rechtsboven: ⚔ 23/50). Zit je aan de limiet, dan kun je geen units kopen en pauzeren Barracks en Archery Range. Elke extra Barracks of Range is 60% duurder dan de vorige (220, 352, 563, 901 ...), in plaats van +30%. Daarvoor was massaal Barracks bouwen de snelste weg door elk level, ook het laatste: in de simulator won een bot die dat deed level 9 in 3 minuten, de slimme bot in bijna 6. Nu wint die aanpak alleen nog de levels waar hij bij past (Overval, Plunderaars).
 
 **Vijandtorens**: voor de vijandelijke basis staan 1 of 2 torens (bereik 220, schade 9 plus 5% per level). Zo kun je de basis niet meer in de eerste minuut onder de voet lopen met een berg Swordsmen van je startgeld.
@@ -130,7 +134,9 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 - `idle` doet niets
 - `simple` bouwt markets en torens en koopt alleen Swordsmen en Archers
 - `tech` bouwt ook een library en barracks/range, doet onderzoek (ook Monnik, torenbereik en de tweede rang; torenbereik vroeg in levels met Katapulten), houdt ongeveer 1 Monnik per 6 units en valt een Katapult aan die bij je basis komt. Dit is de vaste aanpak die in elk level hetzelfde doet
+- `eco` bouwt zoveel mogelijk Markets (zolang er een zich binnen 45 s terugverdient), daarna een leger, en valt met een grote groep aan
 - `spam` bouwt 2 Markets en daarna zoveel mogelijk Barracks en Archery Ranges, en valt met een groot leger aan: de aanpak die vóór de legerlimiet elk level won. Hij mag `smart` niet verslaan
+- `tech`, `smart`, `eco` en `spam` kopen bij de Smid zodra hun leger bijna aan de limiet zit
 - `smart` is `tech`, maar leest de twist van het level: bij een aftelklok aanvallen vóór het hoofdleger komt, bij een belegering eerst torens en units, zonder inkomen eerst Barracks en Archery Range, bij Volhouden altijd Hold, bij de Vesting eerst veel markets en dan pas met een groot leger, en bij Tegenaanval en de Reuzenkoning pas aanvallen met een groot leger
 
 Upgrades geef je mee als JSON, of als profiel:
@@ -166,21 +172,15 @@ Doel van de balans:
 - `tech` (steeds dezelfde aanpak) heeft het op de levels met een twist die een andere aanpak vraagt duidelijk zwaarder (Overval, Belegering, Plunderaars, Volhouden) of wint trager en dus met minder sterren (Vesting)
 - met de helft van de punten (`half`) zijn de latere levels zwaar, zonder upgrades zijn ze niet te winnen
 
-Resultaat (prof N=12, half N=8; winpercentage en gemiddelde tijd van de winsten). De levels zijn bewust zwaar: een goede menselijke speler speelt beter dan deze bots, dus `smart` hoeft de latere levels niet altijd te winnen.
+Resultaat op Normaal met `prof` (N=10; winpercentage en gemiddelde tijd van de winsten). De levels zijn bewust zwaar: een goede menselijke speler speelt beter dan deze bots.
 
 ```
-prof
-simple  L1 100% ~3.3m | L2 0% | L3 17% ~3.4m | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 0% | L3 25% ~3.2m | L4 0% | L5 0% | L6 8% ~5.5m | L7 67% ~3.9m | L8 58% ~5.7m | L9 25% ~5.8m
-smart   L1 100% ~3.5m | L2 100% ~2.6m | L3 75% ~3.7m | L4 83% ~4.9m | L5 100% ~6m | L6 67% ~5.5m | L7 42% ~3.3m | L8 58% ~5.4m | L9 25% ~7m
-spam    L1 100% ~3m | L2 17% ~3m | L3 0% | L4 92% ~3.5m | L5 0% | L6 0% | L7 17% ~3.5m | L8 0% | L9 0%
-
-half
-simple  L1 100% ~3.3m | L2 0% | L3 0% | L4 0% | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
-tech    L1 100% ~3.5m | L2 13% ~6.2m | L3 0% | L4 0% | L5 0% | L6 0% | L7 0% | L8 13% ~7.2m | L9 0%
-smart   L1 100% ~3.5m | L2 88% ~2.6m | L3 38% ~4.7m | L4 13% ~5.5m | L5 0% | L6 25% ~7.3m | L7 13% ~3.8m | L8 0% | L9 13% ~7.8m
-spam    L1 100% ~3m | L2 0% | L3 0% | L4 50% ~4.9m | L5 0% | L6 0% | L7 0% | L8 0% | L9 0%
+smart   L1 100% ~3.5m | L2 100% ~2.5m | L3 80% ~3.5m | L4 70% ~4.8m | L5 60% ~6m | L6 70% ~6.3m | L7 60% ~4.5m | L8 90% ~4.4m | L9 80% ~5.5m
+eco     L1 100% ~3.8m | L2 0% | L3 0% | L4 80% ~3.4m | L5 50% ~6m | L6 10% ~16.2m | L7 40% ~3.4m | L8 60% ~5.4m | L9 60% ~4.9m
+tech    L1 100% ~3.5m | L2 0% | L3 0% | L4 0% | L5 0% | L6 60% ~10.3m | L7 80% ~3.6m | L8 80% ~5.2m | L9 100% ~5.3m
 ```
+
+Op Extreem wint geen enkele bot meer dan af en toe een level (de bots spelen zwakker dan een mens; Extreem is wel uit te spelen).
 
 Zonder upgrades wint geen enkele bot meer dan level 1 en 2.
 
