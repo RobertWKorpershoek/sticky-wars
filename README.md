@@ -54,16 +54,18 @@ Updates: de app toont direct de versie uit de cache en haalt op de achtergrond d
 | **Schilddrager** (nieuw) | 100 | onderzoek | vangt klappen op en houdt pijlen tegen (Archers doen 40% schade, torens en Pijlenregen 70%) |
 | **Ruiter** (nieuw) | 150 | onderzoek | snel; breekt door de voorste rij naar Archers, Mages, Monniken en Katapulten binnen 170 px (niet op Hold) |
 
-**Counters**: elke unit is ergens goed tegen. Dit geldt voor jou en voor de vijand.
+**Nieuwe units per level**: je begint met alleen de Swordsman. Elk volgend level brengt er één bij: Archer (2), Schilddrager (3), Spearman (4), Mage (5), Ruiter (6) en Monnik (7). De eerste keer zie je een kaart met een klein echt gevecht en één zin. In dat level is de unit meteen te koop, daarna ontgrendel je hem met onderzoek. Units die je nog niet kent, zie je niet.
+
+**Counters** (voor wie aan het spel werkt; het spel zelf legt ze bewust niet uit):
 
 | Unit | Sterk tegen | Schade |
 |---|---|---|
 | Spearman | Ruiter | x2 |
 | Ruiter | Archer, Monnik / Mage, Katapult | x2 / x3 |
 | Archer | Spearman | x1,5 |
-| Mage | Schilddrager (en groepen, door zijn gebiedsschade); tegen Ruiters maar x0,5 | x1,6 |
+| Mage | Schilddrager; tegen Ruiters maar x0,5 | x1,6 |
 
-Vanaf level 3 bestaat elke golf voor minstens 60% uit één soort. Onderin het veld staat een golf van tevoren welke dat is en wat ertegen helpt, bijvoorbeeld *Volgende golf: Ruiters → Spearman*. Een rode `x2` boven een vijand laat zien dat je counter werkt. De getallen staan in `VS` en `ANTI` in `game.js`. Schild en Ruiter ontgrendel je samen met één onderzoek (60 K).
+De speler ontdekt dit via de introductiekaarten (`MEET`), een rode vonk bij een rake klap, een tikje op het schild als een pijl afketst, en na een nederlaag een hint (`HINT`). Vanaf level 2 bestaat elke golf voor minstens 60% uit één soort; vanaf level 3 staat onderin welk figuur eraan komt (*Op komst*). De getallen staan in `VS`.
 
 **Nieuwe vijanden**
 
@@ -189,20 +191,19 @@ Doel van de balans:
 - `tech` (steeds dezelfde aanpak) heeft het op de levels met een twist die een andere aanpak vraagt duidelijk zwaarder (Overval, Belegering, Plunderaars, Volhouden) of wint trager en dus met minder sterren (Vesting)
 - met de helft van de punten (`half`) zijn de latere levels zwaar, zonder upgrades zijn ze niet te winnen
 
-Resultaat op Normaal met `prof` (N=16, `tech` N=20 op level 5-9; winpercentage en gemiddelde tijd van de winsten). De levels zijn bewust zwaar: een goede menselijke speler speelt beter dan deze bots.
+Resultaat op Normaal met `prof` (N=12, level 5 N=16; winpercentage en gemiddelde tijd van de winsten). De levels zijn bewust zwaar: een goede menselijke speler speelt beter dan deze bots.
 
 ```
-smart   L1 100% ~3.5m | L2 100% ~2.6m | L3 75% ~4.4m | L4 88% ~4.8m | L5 44% ~6m | L6 88% ~4.6m | L7 81% ~3.9m | L8 88% ~4m | L9 69% ~5.2m
-tech    L5 0% | L6 50% ~6.8m | L7 50% ~4.2m | L8 40% ~5.6m | L9 60% ~5.5m
-eco     L1 100% ~3.8m | L2 0% | L3 0% | L4 100% ~3m | L5 13% ~6m | L6 13% ~6.4m | L7 6% ~3.9m | L8 25% ~5.7m | L9 63% ~5.1m
-spam    L1 100% ~3.1m | L2 0% | L3 0% | L4 100% ~3.6m | L5 0% | L6 19% ~4.3m | L7 0% | L8 0% | L9 0%
+smart   L1 100% ~3.3m | L2 92% ~2.6m | L3 67% ~4.3m | L4 67% ~4.6m | L5 94% ~6m | L6 92% ~5.4m | L7 83% ~3.3m | L8 92% ~4.9m | L9 83% ~5.4m
+tech    L1 100% ~3.3m | L2 83% ~5.4m | L3 8% ~3.7m | L4 0% | L5 0% | L6 8% ~8.3m | L7 0% | L8 42% ~4.8m | L9 58% ~6.1m
+spam    L1 100% ~3.1m | L2 0% | L3 0% | L4 100% ~3.5m | L5 0% | L6 17% ~4.3m | L7 8% ~3.7m | L8 0% | L9 0%
 ```
 
 Op Extreem wint geen enkele bot meer dan af en toe een level (de bots spelen zwakker dan een mens; Extreem is wel uit te spelen).
 
 Zonder upgrades wint geen enkele bot meer dan level 1 en 2.
 
-`idle` verliest alles. Door de counters wint `smart` in level 6-8 nu duidelijk vaker dan `tech`, die altijd hetzelfde leger koopt. In de Eindstrijd is het verschil klein.
+`idle` verliest alles. Door de counters wint `smart` vanaf level 3 duidelijk vaker dan `tech`, die altijd hetzelfde leger koopt. In de Eindstrijd is het verschil klein.
 
 Met N=20 schommelen de percentages ongeveer 10 punten. Gebruik voor een besluit over één level liever N=100 (`$env:N=100; $env:LV=8`).
 

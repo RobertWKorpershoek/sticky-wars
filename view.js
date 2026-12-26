@@ -1,5 +1,6 @@
 // Sticky Wars: canvas drawing (sharp on high-DPI screens), camera, mouse/touch/keyboard input and the main loop.
-const cv=$('c'),ctx=cv.getContext('2d'),OV=$('ov');
+const cv=$('c'),OV=$('ov');
+let ctx=cv.getContext('2d'); // the demo on an introduction card borrows it for a moment
 let SC=1,TS=1,keys={},mx=-1,drag=null;
 const MM={x:12,y:12,w:200,h:14},FS={ft:'',msg:'',info:'',lab:''},HUD={};
 // paper-and-ink palette
@@ -109,12 +110,12 @@ function buildings(){
 let ox=0,oy=0,sx=1,sy=1;
 const mv=(x,y)=>ctx.moveTo(ox+sx*x,oy+sy*y),ln=(x,y)=>ctx.lineTo(ox+sx*x,oy+sy*y);
 const circ=(x,y,r)=>{ctx.moveTo(ox+sx*x+r*sy,oy+sy*y);ctx.arc(ox+sx*x,oy+sy*y,r*sy,0,7)};
-function place(x,y,t,team){const s=UT[t].sz||1;ox=x;oy=GY+10+y;sx=s*(team?-1:1);sy=s;ctx.lineWidth=2.6*s;ctx.lineCap='round';ctx.lineJoin='round'}
+function place(x,y,t,team,z=1){const s=(UT[t].sz||1)*z;ox=x;oy=GY+10+y;sx=s*(team?-1:1);sy=s;ctx.lineWidth=2.6*s;ctx.lineCap='round';ctx.lineJoin='round'}
 // player units are red, enemies ink; the catapult keeps its wood colour
 const ucol=(t,team)=>t=='cat'?'#7a5230':team?INK:RED;
-function unit(u){
+function unit(u,z){
  const a=u.at,col=u.fl>0?'#E8A200':ucol(u.t,u.team),t=u.t;
- place(u.x,u.y,t,u.team);ctx.strokeStyle=col;ctx.fillStyle=col;
+ place(u.x,u.y,t,u.team,z);ctx.strokeStyle=col;ctx.fillStyle=col;
  if(t=='cat')return catapult(a);
  if(t=='rider')return rider(u,a);
  const sw=Math.sin(u.ph)*5*u.ma,b=-Math.abs(Math.sin(u.ph))*1.5*u.ma;
@@ -178,6 +179,10 @@ function projectiles(){
 function effects(){
  ctx.strokeStyle='#8a7766';ctx.lineWidth=2;
  for(const o of G.px){ctx.globalAlpha=o.k/.4;ctx.beginPath();ctx.arc(o.x,o.y,6+30*(1-o.k/.4),Math.PI,2*Math.PI);ctx.stroke()}
+ for(const o of G.bx){const p=1-o.k/.3,y=GY+10+o.y,n=o.b?7:3,r0=o.b?5+7*p:2+3*p,r1=o.b?11+12*p:6+5*p;
+  ctx.globalAlpha=1-p*p;ctx.strokeStyle=o.b?RED:INK;ctx.lineWidth=o.b?2.6:2;ctx.beginPath();
+  for(let i=0;i<n;i++){const a=o.b?i*2*Math.PI/n:-2.4+i*.8;ctx.moveTo(o.x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(o.x+Math.cos(a)*r1,y+Math.sin(a)*r1)}ctx.stroke()}
+ ctx.globalAlpha=1;
  // Pijlenregen: a curtain of red arrows over the screen where it was cast
  if(G.rain>0){const p=1-G.rain/.9;ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.beginPath();
   for(let x=G.rx+10;x<G.rx+VW;x+=26){const yy=-20+p*(GY+10),o=(x*7)%30;ctx.moveTo(x-6,yy-o-18);ctx.lineTo(x,yy-o)}ctx.stroke()}
@@ -199,13 +204,27 @@ function infoLines(){
   HUD.lines=ctx.measureText(s).width<=VW-20-MM.x-MM.w?[s]:[HUD.s1,HUD.s2]}
  return HUD.lines;
 }
-// what the next wave mostly is, bottom centre of the field, so you can still build the counter
+// scouts: the figure that leads the next wave, bottom centre of the field. What to do about it is up to the player
 function nextWave(){
- if(G.over)return;const s=nextTxt();if(!s)return;
- ctx.font=FS.info;ctx.textAlign='center';
- if(HUD.nt!==s||HUD.nf!==FS.info){HUD.nt=s;HUD.nf=FS.info;HUD.nw=ctx.measureText(s).width+20}
- const h=20*TS,y=VH-h-6;ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect((VW-HUD.nw)/2,y,HUD.nw,h);
- ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.strokeRect((VW-HUD.nw)/2,y,HUD.nw,h);ctx.fillStyle=INK;ctx.fillText(s,VW/2,y+h*.7);
+ if(G.over||G.L.types.length<3)return;
+ const s='Op komst',k=Math.min(TS,1.7),h=34*k;ctx.font=FS.info;ctx.textAlign='left';
+ if(HUD.nf!==FS.info){HUD.nf=FS.info;HUD.nw=ctx.measureText(s).width}
+ const w=HUD.nw+20+46*k,x=(VW-w)/2,y=VH-h-5;
+ ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x,y,w,h);ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h);
+ ctx.fillStyle=INK;ctx.fillText(s,x+10,y+h/2+4*TS);
+ unit({t:G.nx,team:1,x:x+HUD.nw+14+24*k,y:y+h-4-GY-10,ph:0,ma:0,at:0,fl:0},.8*k);
+}
+// the fight on an introduction card
+function drawDemo(){
+ const c=$('demo');if(!c||!DEMO.g)return;
+ const w=c.clientWidth||360,d=Math.min(3,window.devicePixelRatio||1),bw=Math.round(w*d),bh=Math.round(w*.42*d);
+ if(c.width!=bw||c.height!=bh){c.width=bw;c.height=bh}
+ const real=G,rc=ctx,z=bw/400;G=DEMO.g;ctx=c.getContext('2d');
+ ctx.setTransform(z,0,0,z,0,0);ctx.fillStyle=PAPER;ctx.fillRect(0,0,400,168);ctx.fillStyle=SAND;ctx.fillRect(0,112,400,56);ctx.fillStyle=INK;ctx.fillRect(0,112,400,2);
+ ctx.setTransform(z*1.15,0,0,z*1.15,(200-1200*1.15)*z,(112-GY*1.15)*z);
+ const cc=cam;cam=720; // hpBars only draws what is near the camera
+ for(const o of G.dd)corpse(o);ctx.globalAlpha=1;for(const u of G.u)unit(u);hpBars();projectiles();effects();
+ cam=cc;ctx=rc;G=real;
 }
 function wrap(s,w){const out=[];let line='';for(const word of s.split(' ')){const t=line?line+' '+word:word;if(line&&ctx.measureText(t).width>w){out.push(line);line=word}else line=t}out.push(line);return out}
 function message(){
@@ -252,6 +271,7 @@ function loop(n){
   clampCam();
  }
  const paused=PZ||OV.style.display=='block';
+ if(DEMO&&OV.style.display=='block'){demoStep(dt);drawDemo()}
  if(G){if(!paused)for(let i=0;i<speed;i++)update(dt);if(G.over)G.endT=(G.endT||0)+dt;
   draw();if((uit+=dt)>.25){uit=0;if(!G.over)refresh()}}
  requestAnimationFrame(loop);

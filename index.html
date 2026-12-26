@@ -49,7 +49,6 @@ button.on,button.main{background:var(--red);border-color:var(--red);color:#fff}
 .grp>span{font-size:13px;font-weight:600;margin-right:2px}
 .grp button{padding:3px 8px;font-size:13px}
 #tabs{display:none}
-.vs{flex-basis:100%;margin:2px 0 0;font-size:12px;color:var(--mute)}
 .help{font-size:12px;color:var(--mute)}
 #ov{position:fixed;inset:0;background:rgba(22,19,15,.82);display:none;overflow:auto;-webkit-overflow-scrolling:touch;z-index:5}
 #ov.end{background:rgba(22,19,15,.35)}
@@ -72,7 +71,9 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 .in.lose .hd{background:var(--ink)}
 .in .hd h1{color:#fff;font-size:34px;margin:0}
 .in.win>p,.in.lose>p{padding:0 16px}
-#ov .in.lose>.tip{margin:0 16px;padding:10px 12px;background:#fff;border:2px solid var(--ink);border-radius:8px;text-align:left}
+#demo{display:block;width:100%;aspect-ratio:400/168;border-bottom:3px solid var(--ink)}
+.meet .hd span{font-weight:600}
+#ov .in.meet>.tip,#ov .in.lose>.tip{margin:0 16px;padding:10px 12px;background:#fff;border:2px solid var(--ink);border-radius:8px;text-align:left}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px;margin:12px 0}
 .stats span{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 2px;font-size:12px;color:var(--mute)}
 .stats b{display:block;font-size:18px;color:var(--ink);font-family:'Space Grotesk',Inter,sans-serif}
@@ -121,6 +122,7 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
  #ov .in.win,#ov .in.lose{margin-top:4px;padding-bottom:10px}
  .in .hd{padding:6px}.in .hd h1{font-size:26px}
  .in .hd~p{margin:8px 0}.stats{margin:8px 0}
+ #ov .in.meet{max-width:640px;margin-top:4px}.meet #demo{width:min(100%,330px);margin:0 auto;border:0}.meet>p{margin:6px 0!important}#ov .in.meet>.tip{margin:6px 16px!important}
  .pane .btns{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
  #grp{grid-template-columns:1fr}
 }
@@ -131,7 +133,7 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 <span class="tb"><button id="ab" title="Pijlenregen: schade aan alle vijanden in beeld (toets Q)" aria-label="Pijlenregen"></button><button id="pz" title="Pauze (spatie)" aria-label="Pauze"></button><button id="spd" title="Snelheid (toets X)"></button><button id="snd" title="Geluid aan/uit" aria-label="Geluid aan/uit"></button><button id="menu" aria-label="Menu"><span class="mi">☰ </span>Menu</button></span></div>
 <div id="stage"><canvas id="c" width="960" height="420" aria-label="Slagveld"></canvas></div>
 <div class="bar" id="tabs"><button id="t-buy" class="on" onclick="tab('buy')">Units</button><button id="t-grp" onclick="tab('grp')">Groepen</button><button id="t-bld" onclick="tab('bld')">Bouwen</button><button id="t-res" onclick="tab('res')">Onderzoek</button></div>
-<div class="bar pane on" id="p-buy"><span class="lbl">Units kopen</span><div class="btns" id="buy"></div><p class="vs"><b>Speer</b> verslaat Ruiter · <b>Ruiter</b> verslaat Archer en Mage · <b>Archer</b> verslaat Speer · <b>Mage</b> verslaat Schild · <b>Schild</b> houdt pijlen tegen</p></div>
+<div class="bar pane on" id="p-buy"><span class="lbl">Units kopen</span><div class="btns" id="buy"></div></div>
 <div class="bar pane" id="p-grp"><span class="lbl">Groepen</span><div class="btns" id="grp"></div></div>
 <div class="bar pane" id="p-bld"><span class="lbl">Bouwen</span><div class="btns" id="bld"></div></div>
 <div class="bar pane" id="p-res"><span class="lbl">Onderzoek</span><div class="btns" id="res"></div></div>
