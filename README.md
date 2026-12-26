@@ -124,6 +124,8 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 - `view.js`: tekenen op het canvas (scherp op high-DPI-schermen), camera, muis/touch/toetsen en de game loop
 - `sound.js`: geluidseffecten met WebAudio
 - `sim2.js`, `simlib.js`: balanssimulator
+- `.claude/skills/verify/`: controles die Claude (of jij) na elke wijziging draait, zie `SKILL.md` daar
+- `docs/DESIGN.md`: uitgangspunten van het spel; `docs/VERBETERLOG.md`: ideeën en wat er al geprobeerd is
 - `sw.js`, `manifest.webmanifest`, `icons/`: installeerbare app met offline-cache
 - `fonts/`: Space Grotesk en Inter (SIL Open Font License, zie de licentiebestanden), zelf gehost zodat ze offline werken
 
@@ -189,6 +191,8 @@ Zonder upgrades wint geen enkele bot meer dan level 1 en 2.
 Met N=20 schommelen de percentages ongeveer 10 punten. Gebruik voor een besluit over één level liever N=100 (`$env:N=100; $env:LV=8`).
 
 ## Testen in de browser
+
+Snel alles controleren: `node .claude/skills/verify/check.js` (de basis hieronder, op drie schermen, plus offline starten). De balans vergelijken met `master`: `node .claude/skills/verify/balance.js`.
 
 De telefoonversie is getest met Playwright in Chromium, vanuit een tijdelijke map buiten de repo (Playwright hoort niet in de repo):
 
