@@ -28,7 +28,7 @@ const vs=(a,t)=>VS[a]&&VS[a][t]||1;
 // MEET: [line, demo fight]. demo: [team, unit, x, hp multiplier] around x=0, played by the normal rules
 const MEET={
  archer:['Houdt van afstand. Letterlijk. Zet wel iemand voor hem neer, want van dichtbij is hij nergens.',[[0,'archer',-70,1],[0,'archer',-95,1],[0,'archer',-120,1],[1,'sword',150,.6],[1,'sword',185,.6],[1,'sword',220,.6]]],
- shield:['Niet snel en niet sterk. Maar pijlen? Daar komt hij zijn bed voor uit.',[[0,'shield',-40,1],[1,'archer',110,.4],[1,'archer',132,.4],[1,'archer',154,.4]]],
+ shield:['Niet snel en niet sterk. Maar pijlen? Daar komt hij zijn bed voor uit.',[[0,'shield',-40,1],[1,'archer',110,.17],[1,'archer',132,.17],[1,'archer',154,.17]]],
  spear:['Zijn speer is langer dan jouw geduld. Wie hem wil slaan, moet eerst langs de punt.',[[0,'spear',-80,1],[1,'sword',80,.8],[1,'sword',115,.8],[1,'sword',150,.8]]],
  mage:['Eén knal, veel slachtoffers. Achter een schild kruipen helpt niet.',[[0,'mage',-90,1],[0,'mage',-115,1],[1,'shield',95,.55],[1,'shield',108,.55],[1,'shield',121,.55]]],
  rider:['Rijdt dwars door de voorste rij, recht op de schutters af. Nergens bang voor, behalve voor puntige stokken.',[[0,'rider',-150,1.6],[1,'shield',-10,1],[1,'mage',90,.9],[1,'archer',120,.6]]],
