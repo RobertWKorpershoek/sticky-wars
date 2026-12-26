@@ -96,6 +96,10 @@ Sterren leveren upgradepunten op: 3 sterren zijn evenveel punten als in de kolom
 
 Basis-HP alleen zou niet werken als maatstaf: in de simulator eindigt bijna elke gewonnen level met een volle basis. De tijd onderscheidt wel: sterke runs winnen in 2-4 minuten, moeizame in 5-10.
 
+**Hold is een opstelling**: vechters vooraan, Ruiters ernaast, Archers en Mages erachter en Monniken achteraan. Komt een vijand binnen 190 px van de linie, dan valt iedereen aan en blijven de schutters achter de voorste vechter. Is het veld leeg, dan gaat iedereen terug naar zijn plek. De plekken staan in `RANK_X`.
+
+**Golven**: de soorten komen uit een geschudde zak. De volgorde is elk potje anders, maar elke soort komt één keer per ronde en de eerste twee golven zijn licht. Een potje verlies je dus niet door een reeks zware golven.
+
 **Nederlaag**: het scherm noemt de belangrijkste oorzaak (belegering, hoofdleger, Katapulten, te weinig torens, ongebruikt goud ...) en geeft één tip die bij dat level past. Heeft de vijandelijke basis nog 30% of minder, dan zie je dat je dichtbij was. De regels staan in `lossWhy()` in `game.js`.
 
 **Eerste stappen**: zolang je level 1 nog niet hebt gewonnen, verschijnen in level 1 tips één voor één, op het moment dat ze nuttig zijn: een Market kopen, units kopen, Hold en Attack, torens, onderzoek, de Pijlenregen en aanvallen.
@@ -191,12 +195,11 @@ Doel van de balans:
 - `tech` (steeds dezelfde aanpak) heeft het op de levels met een twist die een andere aanpak vraagt duidelijk zwaarder (Overval, Belegering, Plunderaars, Volhouden) of wint trager en dus met minder sterren (Vesting)
 - met de helft van de punten (`half`) zijn de latere levels zwaar, zonder upgrades zijn ze niet te winnen
 
-Resultaat op Normaal met `prof` (N=12, level 5 N=16; winpercentage en gemiddelde tijd van de winsten). De levels zijn bewust zwaar: een goede menselijke speler speelt beter dan deze bots.
+Resultaat op Normaal met `prof` (N=24; winpercentage en gemiddelde tijd van de winsten). De levels zijn bewust zwaar: een goede menselijke speler speelt beter dan deze bots.
 
 ```
-smart   L1 100% ~3.3m | L2 92% ~2.6m | L3 67% ~4.3m | L4 67% ~4.6m | L5 94% ~6m | L6 92% ~5.4m | L7 83% ~3.3m | L8 92% ~4.9m | L9 83% ~5.4m
-tech    L1 100% ~3.3m | L2 83% ~5.4m | L3 8% ~3.7m | L4 0% | L5 0% | L6 8% ~8.3m | L7 0% | L8 42% ~4.8m | L9 58% ~6.1m
-spam    L1 100% ~3.1m | L2 0% | L3 0% | L4 100% ~3.5m | L5 0% | L6 17% ~4.3m | L7 8% ~3.7m | L8 0% | L9 0%
+smart  L1 100% 3.4m | L2 79% 2.7m | L3 88% 4.5m | L4 83% 4.6m | L5 46% 6.0m | L6 92% 5.5m | L7 79% 3.7m | L8 88% 4.2m | L9 75% 6.0m
+tech   L1 100% 3.4m | L2 100% 5.2m | L3 13% 3.5m | L4 0%  | L5 13% 6.0m | L6 13% 5.3m | L7 17% 4.8m | L8 58% 6.5m | L9 71% 6.1m
 ```
 
 Op Extreem wint geen enkele bot meer dan af en toe een level (de bots spelen zwakker dan een mens; Extreem is wel uit te spelen).

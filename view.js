@@ -204,12 +204,12 @@ function infoLines(){
   HUD.lines=ctx.measureText(s).width<=VW-20-MM.x-MM.w?[s]:[HUD.s1,HUD.s2]}
  return HUD.lines;
 }
-// scouts: the figure that leads the next wave, bottom centre of the field. What to do about it is up to the player
+// scouts: the figure that leads the next wave, top right, under the level text. What to do about it is up to the player
 function nextWave(){
  if(G.over||G.L.types.length<3)return;
  const s='Op komst',k=Math.min(TS,1.7),h=34*k;ctx.font=FS.info;ctx.textAlign='left';
  if(HUD.nf!==FS.info){HUD.nf=FS.info;HUD.nw=ctx.measureText(s).width}
- const w=HUD.nw+20+46*k,x=(VW-w)/2,y=VH-h-5;
+ const w=HUD.nw+20+46*k,x=VW-w-10,y=MM.y+MM.h+8+(HUD.onField?(infoLines().length-1)*15*TS:0);
  ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x,y,w,h);ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h);
  ctx.fillStyle=INK;ctx.fillText(s,x+10,y+h/2+4*TS);
  unit({t:G.nx,team:1,x:x+HUD.nw+14+24*k,y:y+h-4-GY-10,ph:0,ma:0,at:0,fl:0},.8*k);

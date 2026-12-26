@@ -80,6 +80,18 @@ async function browser(){
    showMenu();$('ov').style.display='none';return bad});
   T('introductie van nieuwe units',!intro.length,intro.join(', '));
   T('ruiter breekt door naar een Mage',await p.evaluate(()=>{start(5);const put=(m,t,x)=>{spawn(m,t,9);const u=G.u[G.u.length-1];u.x=x;return u};const r=put(0,'rider',1000);put(1,'shield',1060);const g=put(1,'mage',1130),h=g.hp;for(let i=0;i<60;i++)act(r,.05);return g.hp<h}));
+  // Hold: ranks from back to front, everybody helps when an enemy comes near, and goes back afterwards
+  const form=await p.evaluate(()=>{const bad=[];start(7);setMode('all','hold');G.wt=1e4;G.eb=1e9;
+   for(const t of['archer','sword','monk','mage','shield','rider','spear'])spawn(0,t,3);
+   const run=n=>{for(let i=0;i<n;i++)update(.05)},x=t=>G.u.find(u=>!u.team&&u.t==t).x,rows=()=>x('monk')<x('mage')&&x('mage')<x('archer')&&x('archer')<x('rider')&&x('rider')<Math.min(x('sword'),x('shield'),x('spear'));
+   run(300);if(!rows())bad.push('volgorde klopt niet');const old=x('sword');
+   spawn(1,'sword',30);const e=G.u[G.u.length-1];e.x=HOLD+500;run(5);if(Math.abs(x('sword')-old)>12)bad.push('valt te vroeg aan');
+   e.x=HOLD+185;const hp=e.hp;run(45);if(x('sword')<old+30&&e.x>old+60)bad.push('valt niet aan');if(!(e.hp<hp))bad.push('raakt de vijand niet');
+   if(x('archer')>x('sword')||x('monk')>x('archer'))bad.push('schutters lopen voorop');
+   e.hp=0;run(200);if(!rows()||Math.abs(x('sword')-old)>12)bad.push('gaat niet terug');return bad});
+  T('opstelling bij Hold',!form.length,form.join(', '));
+  T('golven: elke soort één keer per ronde',await p.evaluate(()=>{for(let i=0;i<40;i++){start(7);const s=[G.nx];for(let k=1;k<12;k++){pickNext();s.push(G.nx)}
+   if(new Set(s.slice(0,6)).size!=6||new Set(s.slice(6)).size!=6||s.some((t,k)=>k&&t==s[k-1])||['mage','spear','rider'].includes(s[0]))return false}return true}));
   T('schild houdt pijlen tegen',await p.evaluate(()=>vs('archer','shield')<.5&&vs('spear','rider')==2&&vs('sword','archer')==1));
   // win and lose, and is the win saved?
   await p.evaluate(()=>{localStorage.removeItem(SKEY);save=loadSave();start(0);G.eb=0;update(.05)}); // the runs above may have won a level

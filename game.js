@@ -52,18 +52,18 @@ const LEVELS=[
  {name:'Plunderaars',iv:18,n:2,types:['sword','archer','spear'],hp:1.1,base:1800,gold:500,par:[300,420],
   noInc:1,bty:1.3,
   tip:'Geen passief inkomen en geen Markets: goud verdien je alleen met kills. Barracks en Archery Range maken gratis units.'},
- {name:'Volhouden',iv:17,n:3,g:1.1,types:T5,hp:1.95,base:1e9,gold:250,par:[0,0],
+ {name:'Volhouden',iv:17,n:3,g:1.1,types:T5,hp:1.65,base:1e9,gold:250,par:[0,0],
   survive:360,
   tip:'De vijandelijke basis valt niet: overleef 6 minuten. Sterren voor de HP die je basis overhoudt.'},
- {name:'Vesting',iv:28,n:5,g:.5,types:T6,hp:2.25,base:3500,gold:250,et:4,etd:1.2,par:[480,660],
+ {name:'Vesting',iv:28,n:5,g:.5,types:T6,hp:2.35,base:3500,gold:250,et:4,etd:1.2,par:[480,660],
   tip:'Vier vijandtorens en een zware basis, maar weinig golven. Bouw rustig je economie op en breek dan in één keer door.'},
  {name:'Wapenwedloop',iv:16,n:4,g:.42,types:T6,sp:{giant:4},hp:2.25,base:3800,gold:250,par:[300,450],
   incM:.5,knM:2.5,resM:.5,
   tip:'Weinig goud, maar Knowledge stroomt en onderzoek is half zo duur. Win met techniek, niet met massa. Pas op voor de Reus.'},
- {name:'Tegenaanval',iv:18,n:4,g:.45,types:T6,sp:{cat:3,giant:6},et:2,hp:2.5,base:4400,gold:300,par:[420,660],
+ {name:'Tegenaanval',iv:18,n:4,g:.45,types:T6,sp:{cat:3,giant:6},et:2,hp:2.75,base:4400,gold:300,par:[420,660],
   counter:12,cx:1.8,
   tip:'Elke keer dat je de vijandelijke basis raakt, stuurt de vijand meteen een extra grote golf (hooguit elke 12 s). Breek door in één klap. Nieuw: de Katapult, die je basis van buiten je torens beschiet.'},
- {name:'Eindstrijd',iv:16,n:4,g:.37,types:T6,sp:{giant:4,cat:4},et:2,hp:2.35,base:5200,gold:400,par:[420,660],
+ {name:'Eindstrijd',iv:16,n:4,g:.37,types:T6,sp:{giant:4,cat:4},et:2,hp:2.65,base:5200,gold:400,par:[420,660],
   siege:{dur:45,iv:9,n:3},boss:{f:.4,t:420},
   tip:'Eerst een aanval, dan de Reuzenkoning: hij komt zodra de vijandelijke basis onder 40% zakt, of na 7:00. Te vroeg lok je hem uit, te laat komt hij toch. Zorg dat je klaar bent.'}
 ];
@@ -124,7 +124,7 @@ const levelOf=li=>li>=LEVELS.length?ENDLESS:LEVELS[li];
 function fresh(li){
  const L=levelOf(li),g={li,L,t:0,gold:L.gold+M('gold')*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
   mode:{},sm:{w:0,a:0},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},
-  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,nx:'',front:0,kills:0,lost:0,seen:{},
+  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,nx:'',bag:[],mf:0,front:0,kills:0,lost:0,seen:{},
   pr:[],ft:[],dd:[],px:[],bx:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0,tip:0,tipT:0};
  for(const t of PU)g.mode[t]='attack';
  return g;
@@ -176,8 +176,16 @@ const rcost=k=>Math.round(RES[k].cost*(G.L.resM||1));
 function prune(a,f){let j=0;for(let i=0;i<a.length;i++)if(f(a[i]))a[j++]=a[i];a.length=j}
 const alive=u=>u.hp>0,queued=s=>s.at>0,live=o=>o.k>0,flying=p=>!p.done;
 
-// every wave has a main type (60%), chosen one wave ahead and shown to the player; never the same twice in a row
-function pickNext(){const o=G.L.types.filter(t=>t!=G.nx);G.nx=(o.length?o:G.L.types)[Math.floor(Math.random()*(o.length||1))]}
+// every wave has a main type (60%), chosen one wave ahead and shown to the player. The types come from a shuffled bag:
+// the order differs every game, but every type comes once per round, so no game is lost to a streak of strong waves.
+// The first two waves are always of the lightest types
+function pickNext(){
+ const T=G.L.types;
+ if(!G.bag.length){G.bag=[...T];for(let i=T.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[G.bag[i],G.bag[j]]=[G.bag[j],G.bag[i]]}
+  if(G.bag[0]==G.nx&&T.length>1)G.bag.push(G.bag.shift());
+  if(!G.nx&&T.length>2){const l=T.filter(t=>UT[t].bounty<=35),f=G.bag.filter(t=>l.includes(t)).slice(0,2);G.bag=[...f,...G.bag.filter(t=>!f.includes(t))]}}
+ G.nx=G.bag.shift();
+}
 function wave(x=1){
  G.wave++;G.wt=G.L.iv;
  const n=Math.floor((G.L.n+G.wave*(G.L.g||.7))*x),hpm=G.L.hp*(1+G.wave*.05);
@@ -194,7 +202,8 @@ function update(dt){
  twists(dt);
  for(const s of G.sq)if((s.at-=dt)<=0)spawn(1,s.t,s.hpm);prune(G.sq,queued);
  for(const k of['barracks','range']){const c=G.b[k];if(c){G.bt[k]=Math.min(7,G.bt[k]+dt*c);if(G.bt[k]>=7&&army()<CAP){G.bt[k]=0;spawn(0,k=='barracks'?'sword':'archer')}}}
- let f=-1e9;for(const u of G.u)if(u.team==0&&!UT[u.t].heal&&u.x>f)f=u.x;G.front=f;
+ let f=-1e9,m=-1e9,e=1e9;for(const u of G.u){const d=UT[u.t];if(u.team){if(u.x<e)e=u.x}else{if(!d.heal&&u.x>f)f=u.x;if(!d.heal&&!d.shot&&!d.prey&&u.x>m)m=u.x}}
+ G.front=f;G.mf=m;G.foeX=e; // front unit, front fighter (not a Ruiter, he runs ahead), nearest enemy
  for(const u of G.u)if(u.hp>0)act(u,dt);
  towers(dt);etowers(dt);shots(dt);
  for(const u of G.u)if(u.hp<=0)G.dd.push({x:u.x,y:u.y,t:u.t,team:u.team,k:.8});
@@ -231,6 +240,16 @@ function twistTxt(){
  if(L.boss&&!G.boss)return'koning '+fmt(Math.max(0,L.boss.t-G.t));
  return'';
 }
+// Hold is a formation: fighters in front, riders beside them, shooters behind, monks at the back. Everybody goes for an
+// enemy that comes within ZONE of the line, shooters and monks stay behind the front fighter, and all return afterwards
+const RANK_X={sword:4,shield:12,spear:-8,rider:-40,archer:-82,mage:-106,monk:-146},ZONE=190;
+const post=u=>HOLD+RANK_X[u.t]-(u.y%9); // y differs per unit, so a rank does not stand on one spot
+function holdMove(u,d,tgt,near,dt){
+ const back=d.heal||d.shot,on=G.foeX<HOLD+ZONE;let to=post(u);
+ if(on&&d.heal)to=Math.max(to,G.mf-90);
+ else if(on&&tgt&&tgt.x<HOLD+ZONE){if(near)return;to=back?Math.max(to,Math.min(tgt.x-d.rng+8,G.mf-(u.t=='mage'?52:38))):tgt.x-(d.rng-4)*Math.sign(tgt.x-u.x||1)}
+ const dx=to-u.x,st=d.spd*dt;if(Math.abs(dx)>3)u.x+=Math.sign(dx)*Math.min(st,Math.abs(dx));
+}
 function act(u,dt){
  const d=UT[u.t],dir=u.team?-1:1,rng=d.rng,ox=u.x;u.cd-=dt;
  let tgt=null,best=1e9,pat=null,lo=1,pr=null,pd=d.prey||0;
@@ -238,7 +257,7 @@ function act(u,dt){
   if(o.team!=u.team){const dist=Math.abs(o.x-u.x);if(dist<best){best=dist;tgt=o}if(dist<pd&&vs(u.t,o.t)>1){pd=dist;pr=o}}
   else if(d.heal&&o.hp<o.max&&o!=u&&Math.abs(o.x-u.x)<=rng){const r=o.hp/o.max;if(r<lo){lo=r;pat=o}}}
  // a rider breaks through to its prey behind the front line
- if(pr&&!(u.team==0&&G.mode[u.t]=='hold')){tgt=pr;best=pd}else pr=null;
+ if(pr&&(u.team||G.mode[u.t]!='hold'||pr.x<HOLD+ZONE)){tgt=pr;best=pd}else pr=null;
  const bx=u.team?PB:EB,baseD=Math.abs(bx-u.x);
  const near=!d.siege&&tgt&&best<=rng,inR=near,baseIn=baseD<=rng+25;
  const hold=u.team==0&&G.mode[u.t]=='hold';
@@ -252,7 +271,7 @@ function act(u,dt){
  }
  // monks only advance behind the front line
  const stop=near||baseIn||(d.heal&&u.team==0&&G.front<u.x+30);
- if(hold){if(!near&&u.x>HOLD)u.x-=d.spd*dt;else if(!near&&u.x<HOLD-20)u.x+=d.spd*dt}
+ if(hold)holdMove(u,d,tgt,near,dt);
  else if(!stop)u.x+=(pr?Math.sign(pr.x-u.x):dir)*d.spd*dt*(u.team==1?.9:1);
  // animation state: walk phase, walk amount, attack swing, hit flash
  const mv=u.x!=ox;if(mv)u.ph+=d.spd*dt*.12;u.ma+=((mv?1:0)-u.ma)*Math.min(1,dt*8);
