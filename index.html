@@ -19,7 +19,7 @@ h1,h2,.logo{font-family:'Space Grotesk',Inter,sans-serif}
 #wrap{max-width:1060px;margin:0 auto;padding:0 8px 8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
 #stage{border:3px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--paper);line-height:0;margin:0 auto}
 /* keep the controls on screen: the field also shrinks with the window height (aspect ratio kept, never below 640 px wide) */
-#stage{width:min(100%,max(640px,calc((100vh - 330px)*2.2857)));width:min(100%,max(640px,calc((100dvh - 330px)*2.2857)))}
+#stage{width:min(100%,max(640px,calc((100vh - 385px)*2.2857)));width:min(100%,max(640px,calc((100dvh - 385px)*2.2857)))}
 @media (pointer:coarse){#stage{width:min(100%,max(640px,calc((100vh - 400px)*2.2857)));width:min(100%,max(640px,calc((100dvh - 400px)*2.2857)))}}
 /* pan-y: a horizontal drag moves the camera, a vertical swipe still scrolls the page, no pinch zoom on the field */
 canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:pan-y;cursor:grab}
@@ -49,6 +49,7 @@ button.on,button.main{background:var(--red);border-color:var(--red);color:#fff}
 .grp>span{font-size:13px;font-weight:600;margin-right:2px}
 .grp button{padding:3px 8px;font-size:13px}
 #tabs{display:none}
+.vs{flex-basis:100%;margin:2px 0 0;font-size:12px;color:var(--mute)}
 .help{font-size:12px;color:var(--mute)}
 #ov{position:fixed;inset:0;background:rgba(22,19,15,.82);display:none;overflow:auto;-webkit-overflow-scrolling:touch;z-index:5}
 #ov.end{background:rgba(22,19,15,.35)}
@@ -130,11 +131,11 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 <span class="tb"><button id="ab" title="Pijlenregen: schade aan alle vijanden in beeld (toets Q)" aria-label="Pijlenregen"></button><button id="pz" title="Pauze (spatie)" aria-label="Pauze"></button><button id="spd" title="Snelheid (toets X)"></button><button id="snd" title="Geluid aan/uit" aria-label="Geluid aan/uit"></button><button id="menu" aria-label="Menu"><span class="mi">☰ </span>Menu</button></span></div>
 <div id="stage"><canvas id="c" width="960" height="420" aria-label="Slagveld"></canvas></div>
 <div class="bar" id="tabs"><button id="t-buy" class="on" onclick="tab('buy')">Units</button><button id="t-grp" onclick="tab('grp')">Groepen</button><button id="t-bld" onclick="tab('bld')">Bouwen</button><button id="t-res" onclick="tab('res')">Onderzoek</button></div>
-<div class="bar pane on" id="p-buy"><span class="lbl">Units kopen</span><div class="btns" id="buy"></div></div>
+<div class="bar pane on" id="p-buy"><span class="lbl">Units kopen</span><div class="btns" id="buy"></div><p class="vs"><b>Speer</b> verslaat Ruiter · <b>Ruiter</b> verslaat Archer en Mage · <b>Archer</b> verslaat Speer · <b>Mage</b> verslaat Schild · <b>Schild</b> houdt pijlen tegen</p></div>
 <div class="bar pane" id="p-grp"><span class="lbl">Groepen</span><div class="btns" id="grp"></div></div>
 <div class="bar pane" id="p-bld"><span class="lbl">Bouwen</span><div class="btns" id="bld"></div></div>
 <div class="bar pane" id="p-res"><span class="lbl">Onderzoek</span><div class="btns" id="res"></div></div>
-<div class="help"><span class="hm">Scrollen: sleep over het speelveld, pijltjes/A-D of muis aan de rand; klik op de minimap om te springen. Sneltoetsen: 1-5 units, Q Pijlenregen, spatie pauze, X snelheid.</span><span class="ht">Scrollen: veeg over het speelveld; tik op de minimap om te springen.</span> Units starten in Attack; zet een groep op Hold om te verdedigen.</div>
+<div class="help"><span class="hm">Scrollen: sleep over het speelveld, pijltjes/A-D of muis aan de rand; klik op de minimap om te springen. Sneltoetsen: 1-7 units, Q Pijlenregen, spatie pauze, X snelheid.</span><span class="ht">Scrollen: veeg over het speelveld; tik op de minimap om te springen.</span> Units starten in Attack; zet een groep op Hold om te verdedigen.</div>
 <div class="rot">Veeg over het speelveld om te scrollen. Tip: draai je telefoon voor een groter speelveld.</div>
 </div>
 <div id="ov"><div class="in" id="ovin"></div></div>

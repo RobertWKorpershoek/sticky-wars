@@ -11,7 +11,7 @@ Open `index.html` in een browser, op de computer, tablet of telefoon. Er is geen
 - Scrollen: sleep met de muis over het speelveld, gebruik de pijltjes of A/D, of houd de muis aan de rand van het speelveld
 - Klik op de minimap (linksboven in het speelveld) om ernaartoe te springen
 - Alle knoppen staan onder het speelveld. Het speelveld schaalt mee met het venster, ook in de hoogte, zodat de knoppen in beeld blijven
-- Sneltoetsen: **1-5** units kopen, **Q** Pijlenregen, **spatie** pauze, **X** snelheid
+- Sneltoetsen: **1-7** units kopen, **Q** Pijlenregen, **spatie** pauze, **X** snelheid
 
 **Op de telefoon en tablet**
 
@@ -51,6 +51,19 @@ Updates: de app toont direct de versie uit de cache en haalt op de achtergrond d
 | Spearman | 160 | onderzoek | taai, harde steek |
 | Mage | 200 | onderzoek | magische bol met schade in een gebied |
 | **Monnik** (nieuw) | 120 | onderzoek | geneest de meest gewonde eigen unit in de buurt (12 HP per 1,2 s); blijft achter de frontlinie |
+| **Schilddrager** (nieuw) | 100 | onderzoek | vangt klappen op en houdt pijlen tegen (Archers doen 40% schade, torens en Pijlenregen 70%) |
+| **Ruiter** (nieuw) | 150 | onderzoek | snel; breekt door de voorste rij naar Archers, Mages, Monniken en Katapulten binnen 170 px (niet op Hold) |
+
+**Counters**: elke unit is ergens goed tegen. Dit geldt voor jou en voor de vijand.
+
+| Unit | Sterk tegen | Schade |
+|---|---|---|
+| Spearman | Ruiter | x2 |
+| Ruiter | Archer, Monnik / Mage, Katapult | x2 / x3 |
+| Archer | Spearman | x1,5 |
+| Mage | Schilddrager (en groepen, door zijn gebiedsschade); tegen Ruiters maar x0,5 | x1,6 |
+
+Vanaf level 3 bestaat elke golf voor minstens 60% uit één soort. Onderin het veld staat een golf van tevoren welke dat is en wat ertegen helpt, bijvoorbeeld *Volgende golf: Ruiters → Spearman*. Een rode `x2` boven een vijand laat zien dat je counter werkt. De getallen staan in `VS` en `ANTI` in `game.js`. Schild en Ruiter ontgrendel je samen met één onderzoek (60 K).
 
 **Nieuwe vijanden**
 
@@ -65,10 +78,10 @@ Elk level na het eerste heeft een eigen twist, zodat niet steeds dezelfde aanpak
 |---|---|---|---|---|---|---|---|---|---|
 | 1 | Eerste schermutseling | geen (met tips) | 4:30 | 7:00 | 800 | 100 | 1 | 3 | |
 | 2 | Overval | na 3:00 komt het hoofdleger (28 units, 2,4x HP): breek de basis voor die tijd | 3:00 | 4:30 | 1100 | 150 | 1 | 5 | Archer |
-| 3 | Belegering | de eerste 90 s elke 7 s 4 vijanden: eerst verdedigen, dan bouwen | 4:00 | 6:00 | 1400 | 300 | 1 | 7 | |
+| 3 | Belegering | de eerste 90 s elke 7 s 4 vijanden: eerst verdedigen, dan bouwen | 4:00 | 6:00 | 1400 | 300 | 1 | 7 | Schilddrager |
 | 4 | Plunderaars | geen passief inkomen en geen Markets; kill-geld is 130% van de bounty | 5:00 | 7:00 | 1800 | 500 | 1 | 9 | Spearman |
 | 5 | Volhouden | de vijandelijke basis valt niet: overleef 6:00 tegen snel groeiende golven | basis ≥80% | basis ≥40% | – | 250 | 1 | 11 | Mage |
-| 6 | Vesting | 4 vijandtorens (1,2x schade), weinig golven (elke 28 s): rustig opbouwen, dan doorbreken | 8:00 | 11:00 | 3500 | 250 | 4 | 13 | |
+| 6 | Vesting | 4 vijandtorens (1,2x schade), weinig golven (elke 28 s): rustig opbouwen, dan doorbreken | 8:00 | 11:00 | 3500 | 250 | 4 | 13 | Ruiter |
 | 7 | Wapenwedloop | half inkomen, 2,5x Knowledge, onderzoek half zo duur | 5:00 | 7:30 | 3800 | 250 | 1 | 15 | Reus |
 | 8 | Tegenaanval | elke treffer op de vijandelijke basis stuurt een extra golf van 1,8x de grootte (hooguit elke 12 s) | 7:00 | 11:00 | 4400 | 300 | 2 | 17 | Katapult |
 | 9 | Eindstrijd | 45 s belegering, daarna de Reuzenkoning (2200 HP): hij komt zodra de basis onder 40% zakt, of na 7:00 | 7:00 | 11:00 | 5200 | 400 | 2 | 19 | Reuzenkoning |
@@ -141,7 +154,7 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 - `eco` bouwt zoveel mogelijk Markets (zolang er een zich binnen 45 s terugverdient), daarna een leger, en valt met een grote groep aan
 - `spam` bouwt 2 Markets en daarna zoveel mogelijk Barracks en Archery Ranges, en valt met een groot leger aan: de aanpak die vóór de legerlimiet elk level won. Hij mag `smart` niet verslaan
 - `tech`, `smart`, `eco` en `spam` kopen bij de Smid zodra hun leger bijna aan de limiet zit
-- `smart` is `tech`, maar leest de twist van het level: bij een aftelklok aanvallen vóór het hoofdleger komt, bij een belegering eerst torens en units, zonder inkomen eerst Barracks en Archery Range, bij Volhouden altijd Hold, bij de Vesting eerst veel markets en dan pas met een groot leger, en bij Tegenaanval en de Reuzenkoning pas aanvallen met een groot leger
+- `smart` is `tech`, maar leest de twist van het level: bij een aftelklok aanvallen vóór het hoofdleger komt, bij een belegering eerst torens en units, zonder inkomen eerst Barracks en Archery Range, bij Volhouden altijd Hold, bij de Vesting eerst veel markets en dan pas met een groot leger, bij Tegenaanval en de Reuzenkoning pas aanvallen met een groot leger, en hij koopt wat werkt tegen de vijanden op het veld en de aangekondigde golf
 
 Upgrades geef je mee als JSON, of als profiel:
 
@@ -176,19 +189,20 @@ Doel van de balans:
 - `tech` (steeds dezelfde aanpak) heeft het op de levels met een twist die een andere aanpak vraagt duidelijk zwaarder (Overval, Belegering, Plunderaars, Volhouden) of wint trager en dus met minder sterren (Vesting)
 - met de helft van de punten (`half`) zijn de latere levels zwaar, zonder upgrades zijn ze niet te winnen
 
-Resultaat op Normaal met `prof` (N=10; winpercentage en gemiddelde tijd van de winsten). De levels zijn bewust zwaar: een goede menselijke speler speelt beter dan deze bots.
+Resultaat op Normaal met `prof` (N=16, `tech` N=20 op level 5-9; winpercentage en gemiddelde tijd van de winsten). De levels zijn bewust zwaar: een goede menselijke speler speelt beter dan deze bots.
 
 ```
-smart   L1 100% ~3.5m | L2 100% ~2.5m | L3 80% ~3.5m | L4 70% ~4.8m | L5 60% ~6m | L6 70% ~6.3m | L7 60% ~4.5m | L8 90% ~4.4m | L9 80% ~5.5m
-eco     L1 100% ~3.8m | L2 0% | L3 0% | L4 80% ~3.4m | L5 50% ~6m | L6 10% ~16.2m | L7 40% ~3.4m | L8 60% ~5.4m | L9 60% ~4.9m
-tech    L1 100% ~3.5m | L2 0% | L3 0% | L4 0% | L5 0% | L6 60% ~10.3m | L7 80% ~3.6m | L8 80% ~5.2m | L9 100% ~5.3m
+smart   L1 100% ~3.5m | L2 100% ~2.6m | L3 75% ~4.4m | L4 88% ~4.8m | L5 44% ~6m | L6 88% ~4.6m | L7 81% ~3.9m | L8 88% ~4m | L9 69% ~5.2m
+tech    L5 0% | L6 50% ~6.8m | L7 50% ~4.2m | L8 40% ~5.6m | L9 60% ~5.5m
+eco     L1 100% ~3.8m | L2 0% | L3 0% | L4 100% ~3m | L5 13% ~6m | L6 13% ~6.4m | L7 6% ~3.9m | L8 25% ~5.7m | L9 63% ~5.1m
+spam    L1 100% ~3.1m | L2 0% | L3 0% | L4 100% ~3.6m | L5 0% | L6 19% ~4.3m | L7 0% | L8 0% | L9 0%
 ```
 
 Op Extreem wint geen enkele bot meer dan af en toe een level (de bots spelen zwakker dan een mens; Extreem is wel uit te spelen).
 
 Zonder upgrades wint geen enkele bot meer dan level 1 en 2.
 
-`idle` verliest alles. Wapenwedloop, Tegenaanval en de Eindstrijd onderscheiden de bots nog weinig: `tech` doet al onderzoek en valt al met een groot leger aan. Die twists straffen vooral menselijke gewoontes af (vroeg aan de basis knagen, te vroeg de koning uitlokken), en dat meet de simulator niet.
+`idle` verliest alles. Door de counters wint `smart` in level 6-8 nu duidelijk vaker dan `tech`, die altijd hetzelfde leger koopt. In de Eindstrijd is het verschil klein.
 
 Met N=20 schommelen de percentages ongeveer 10 punten. Gebruik voor een besluit over één level liever N=100 (`$env:N=100; $env:LV=8`).
 

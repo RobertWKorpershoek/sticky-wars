@@ -68,8 +68,13 @@ async function browser(){
   const hits=await p.evaluate(()=>{const out=[];for(let i=0;i<=LEVELS.length;i++){start(i);G.wave=48;HUD.chk=1;draw();draw();if(!HUD.onField)continue;
    if(infoLines().some(l=>VW-10-ctx.measureText(l).width<MM.x+MM.w+6))out.push(i<LEVELS.length?i+1:'Eindeloos')}return out});
   T('leveltekst vrij van de minimap',!hits.length,'level '+hits.join(', '));
+  // counters: the announced wave comes, a rider breaks through the front line, and a shield stops arrows
+  T('aangekondigde golf klopt',await p.evaluate(()=>{for(let i=0;i<30;i++){start(5);const nx=G.nx;wave();const c=G.sq.filter(s=>s.t==nx).length;if(c<Math.ceil(G.sq.length*.5)||G.nx==nx||!nextTxt())return false}return true}));
+  T('ruiter breekt door naar een Mage',await p.evaluate(()=>{start(5);const put=(m,t,x)=>{spawn(m,t,9);const u=G.u[G.u.length-1];u.x=x;return u};const r=put(0,'rider',1000);put(1,'shield',1060);const g=put(1,'mage',1130),h=g.hp;for(let i=0;i<60;i++)act(r,.05);return g.hp<h}));
+  T('schild houdt pijlen tegen',await p.evaluate(()=>vs('archer','shield')<.5&&vs('spear','rider')==2&&vs('sword','archer')==1));
   // win and lose, and is the win saved?
-  await p.evaluate(()=>{start(0);G.eb=0;update(.05)});await p.waitForSelector('#ovin.win');await shot('3-gewonnen');
+  await p.evaluate(()=>{localStorage.removeItem(SKEY);save=loadSave();start(0);G.eb=0;update(.05)}); // the runs above may have won a level
+await p.waitForSelector('#ovin.win');await shot('3-gewonnen');
   await p.evaluate(()=>{start(1);G.pb=0;update(.05)});await p.waitForSelector('#ovin.lose .tip');await shot('4-verloren');
   await p.reload();T('voortgang bewaard na herladen',await p.evaluate(()=>save.done===1&&save.pts===3&&+save.stars[0]===3));
   if(name=='desktop')for(const [what,s] of[['kapotte','{oeps'],['lege','{}'],['oude','{"pts":2,"done":3,"meta":{"gold":1}}']]){

@@ -75,7 +75,7 @@ function draw(){
  ctx.setTransform(SC,0,0,SC,0,0); // screen coordinates
  minimap();
  if(HUD.onField){const l=infoLines();ctx.textAlign='right';ctx.fillStyle=INK;for(let i=0;i<l.length;i++)ctx.fillText(l[i],VW-10,MM.y+MM.h+i*15*TS)}
- message();banner();
+ nextWave();message();banner();
  if(PZ&&!G.over){ctx.fillStyle='rgba(22,19,15,.45)';ctx.fillRect(0,0,VW,VH);ctx.fillStyle=PAPER;ctx.font='700 '+Math.round(40*Math.min(TS,1.6))+'px '+HEAD;ctx.textAlign='center';ctx.fillText('PAUZE',VW/2,VH/2+12)}
  hud();
 }
@@ -116,23 +116,34 @@ function unit(u){
  const a=u.at,col=u.fl>0?'#E8A200':ucol(u.t,u.team),t=u.t;
  place(u.x,u.y,t,u.team);ctx.strokeStyle=col;ctx.fillStyle=col;
  if(t=='cat')return catapult(a);
+ if(t=='rider')return rider(u,a);
  const sw=Math.sin(u.ph)*5*u.ma,b=-Math.abs(Math.sin(u.ph))*1.5*u.ma;
  let ang=.46,reach=11; // arm angle (rad) and length; attacks swing or thrust the arm
- if(t=='sword'||t=='giant'||t=='king')ang=.46-2*a;else if(t=='spear'){ang=.25;reach=11+7*Math.sin(Math.PI*a)}
+ if(t=='sword'||t=='shield'||t=='giant'||t=='king')ang=.46-2*a;else if(t=='spear'){ang=.25;reach=11+7*Math.sin(Math.PI*a)}
  else if(t=='archer')ang=.1;else ang=.46-1.1*a;
  const hx=Math.cos(ang)*reach,hy=b-22+Math.sin(ang)*reach;
  ctx.beginPath();
  mv(-4+sw,0);ln(0,b-10);ln(4-sw,0);mv(0,b-10);ln(0,b-25);mv(0,b-22);ln(hx,hy);
- if(t=='sword'){const w=ang-1.4;mv(hx,hy);ln(hx+Math.cos(w)*13,hy+Math.sin(w)*13)}
+ if(t=='sword'||t=='shield'){const w=ang-1.4;mv(hx,hy);ln(hx+Math.cos(w)*13,hy+Math.sin(w)*13)}
  else if(t=='spear'){mv(hx-8,hy+3);ln(hx+17,hy-6)}
  else if(t=='archer'){mv(hx+2.9,hy-7.5);ctx.arc(ox+sx*hx,oy+sy*hy,8*sy,sx>0?-1.2:Math.PI+1.2,sx>0?1.2:Math.PI-1.2,sx<0);ln(hx-1-3*(1-a),hy);ln(hx+2.9,hy-7.5)}
  else if(t=='mage'||t=='monk'){mv(hx,hy+7);ln(hx+2,hy-11)}
  ctx.stroke();
  ctx.beginPath();circ(0,b-30,5);
  ctx.fillStyle=PAPER;ctx.fill();ctx.stroke();
+ if(t=='shield'){ctx.lineWidth=2;ctx.beginPath();mv(7,b-27);ln(13,b-25);ln(13,b-8);ln(7,b-5);ctx.closePath();ctx.fillStyle=u.team?'#8a7f70':GOLD;ctx.fill();ctx.stroke()}
  if(t=='king'){ctx.fillStyle='#E8A200';ctx.beginPath();mv(-5,b-34);ln(-5,b-40);ln(-2,b-37);ln(0,b-41);ln(2,b-37);ln(5,b-40);ln(5,b-34);ctx.closePath();ctx.fill();ctx.strokeStyle=col}
  if(t=='giant'||t=='king'){const w=ang-1.2;ctx.strokeStyle=u.fl>0?'#E8A200':'#6b4a2b';ctx.lineWidth=6;ctx.beginPath();mv(hx,hy);ln(hx+Math.cos(w)*15,hy+Math.sin(w)*15);ctx.stroke()}
  else if(t=='mage'||t=='monk'){ctx.fillStyle=t=='mage'?MIND:'#7BD389';ctx.lineWidth=1.5;ctx.beginPath();circ(hx+2,hy-13,3.5+3*a);ctx.fill();ctx.stroke()}
+}
+// horse with a rider and a lance; the lance thrusts on an attack
+function rider(u,a){
+ const g=Math.sin(u.ph*1.4)*6*u.ma,b=-Math.abs(Math.sin(u.ph*1.4))*2*u.ma,l=8*Math.sin(Math.PI*a);
+ ctx.beginPath();
+ mv(-11,b-14);ln(9,b-14);ln(15,b-23);ln(21,b-20);mv(-11,b-14);ln(-17,b-8);
+ mv(-10,b-14);ln(-12+g,0);mv(-7,b-14);ln(-6-g,0);mv(6,b-14);ln(5+g,0);mv(9,b-14);ln(12-g,0);
+ mv(-1,b-15);ln(0,b-29);mv(0,b-26);ln(8,b-23);mv(-6+l,b-25);ln(28+l,b-21);
+ ctx.stroke();ctx.beginPath();circ(1,b-34,4.5);ctx.fillStyle=PAPER;ctx.fill();ctx.stroke();
 }
 function catapult(a){
  const ang=-2.5+1.5*a,ex=-2+Math.cos(ang)*20,ey=-20+Math.sin(ang)*20; // throwing arm: back when loaded, forward after a shot
@@ -147,7 +158,7 @@ function corpse(c){
 }
 function hpBars(){
  for(const u of G.u)if(u.hp<u.max&&u.x>cam-60&&u.x<cam+VW+60){
-  const s=UT[u.t].sz||1,x=u.x-10*s,y=GY+10+u.y-(u.t=='cat'?36:44*s),w=20*s;
+  const s=UT[u.t].sz||1,x=u.x-10*s,y=GY+10+u.y-(u.t=='cat'?36:u.t=='rider'?48:44*s),w=20*s;
   ctx.fillStyle='#fff';ctx.fillRect(x-1,y-1,w+2,5);ctx.fillStyle=u.team?INK:RED;ctx.fillRect(x,y,w*Math.max(0,u.hp/u.max),3)}
 }
 function projectiles(){
@@ -187,6 +198,14 @@ function infoLines(){
  if(HUD.lt!==s||HUD.lf!==FS.info){HUD.lt=s;HUD.lf=FS.info;
   HUD.lines=ctx.measureText(s).width<=VW-20-MM.x-MM.w?[s]:[HUD.s1,HUD.s2]}
  return HUD.lines;
+}
+// what the next wave mostly is, bottom centre of the field, so you can still build the counter
+function nextWave(){
+ if(G.over)return;const s=nextTxt();if(!s)return;
+ ctx.font=FS.info;ctx.textAlign='center';
+ if(HUD.nt!==s||HUD.nf!==FS.info){HUD.nt=s;HUD.nf=FS.info;HUD.nw=ctx.measureText(s).width+20}
+ const h=20*TS,y=VH-h-6;ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect((VW-HUD.nw)/2,y,HUD.nw,h);
+ ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.strokeRect((VW-HUD.nw)/2,y,HUD.nw,h);ctx.fillStyle=INK;ctx.fillText(s,VW/2,y+h*.7);
 }
 function wrap(s,w){const out=[];let line='';for(const word of s.split(' ')){const t=line?line+' '+word:word;if(line&&ctx.measureText(t).width>w){out.push(line);line=word}else line=t}out.push(line);return out}
 function message(){

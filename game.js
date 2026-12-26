@@ -7,14 +7,24 @@ const UT={
  spear:{n:'Spearman',cost:160,hp:140,dmg:16,rng:44,cd:.9,spd:55,col:'#C30A14',bounty:45,need:'spear'},
  mage:{n:'Mage',cost:200,hp:55,dmg:30,rng:165,cd:1.8,spd:45,col:'#82c',bounty:60,need:'mage',splash:40,shot:'orb'},
  monk:{n:'Monnik',cost:120,hp:50,heal:12,rng:110,cd:1.2,spd:50,col:'#b07d00',bounty:30,need:'monk'},
+ shield:{n:'Schilddrager',cost:100,hp:170,dmg:7,rng:24,cd:.9,spd:50,col:'#444',bounty:35,need:'shield'},
+ rider:{n:'Ruiter',cost:150,hp:100,dmg:12,rng:28,cd:.8,spd:105,col:'#444',bounty:45,need:'shield',prey:170},
  // enemy-only units (foe): never in the buy bar. siege: ignores units, only bombards the base (from outside tower range)
  giant:{n:'Reus',hp:400,dmg:30,rng:32,cd:1.8,spd:30,col:'#333',bounty:150,foe:1,sz:1.6,splash:20},
  cat:{n:'Katapult',hp:140,dmg:24,rng:500,cd:4.5,spd:24,col:'#7a5230',bounty:100,foe:1,siege:2.5,shot:'rock'},
  // boss of level 9 (L.boss)
  king:{n:'Reuzenkoning',hp:2200,dmg:55,rng:40,cd:1.6,spd:26,col:'#333',bounty:500,foe:1,sz:2.3,splash:45}
 };
-const PU=Object.keys(UT).filter(t=>!UT[t].foe);
-const T4=['sword','archer','spear','mage'];
+const PU=Object.keys(UT).filter(t=>!UT[t].foe); // same order as the keys 1-7
+const T4=['sword','archer','spear','mage'],T5=[...T4,'shield'],T6=[...T5,'rider'];
+// Counters: damage multiplier of attacker against target. Spear > rider > archer > spear; rider > mage > shield > archer.
+// 'tower' is every tower and the Pijlenregen. A shield stops arrows, not magic
+const VS={spear:{rider:2},rider:{archer:2,mage:3,monk:2,cat:3},mage:{shield:1.6,rider:.5},archer:{shield:.4,spear:1.5},tower:{shield:.7}};
+const vs=(a,t)=>VS[a]&&VS[a][t]||1;
+// what to build against an enemy type (shown with the next wave)
+const ANTI={sword:'mage',archer:'shield',spear:'archer',mage:'rider',shield:'mage',rider:'spear'};
+// plural names for the next-wave line
+const PL={sword:'Swordsmen',archer:'Archers',spear:'Spearmen',mage:'Mages',shield:'Schilddragers',rider:'Ruiters'};
 // sp: special enemies, {type: every n-th wave}
 // Every level after the first has a twist that asks for a different plan (shown in the menu and at the start):
 //  deadline: seconds until the enemy main army (army) arrives       siege: {dur,iv,n} enemies every iv s for dur s at the start
@@ -27,29 +37,29 @@ const LEVELS=[
  {name:'Overval',iv:19,n:2,types:['sword','archer'],hp:1.3,base:1100,gold:150,par:[180,270],
   deadline:180,army:{n:28,types:['sword','archer'],hpm:2.4},
   tip:'Over 3:00 komt het vijandelijke hoofdleger, en dat is bijna niet te stoppen. Breek de basis voor die tijd. Nieuw: vijandelijke Archers.'},
- {name:'Belegering',iv:18,n:2,types:['sword','archer'],hp:1.4,base:1400,gold:300,par:[240,360],
-  siege:{dur:90,iv:7,n:4},
-  tip:'Je begint midden in een aanval: 90 seconden lang elke 7 seconden vijanden. Eerst verdedigen (torens, units), pas daarna bouwen.'},
+ {name:'Belegering',iv:18,n:2,types:['sword','archer','shield'],hp:1.4,base:1400,gold:300,par:[240,360],
+  siege:{dur:90,iv:7,n:4,types:['sword','archer']},
+  tip:'Je begint midden in een aanval: 90 seconden lang elke 7 seconden vijanden. Eerst verdedigen (torens, units), pas daarna bouwen. Nieuw: Schilddragers, die pijlen tegenhouden.'},
  {name:'Plunderaars',iv:18,n:2,types:['sword','archer','spear'],hp:1.1,base:1800,gold:500,par:[300,420],
   noInc:1,bty:1.3,
   tip:'Geen passief inkomen en geen Markets: goud verdien je alleen met kills. Barracks en Archery Range maken gratis units. Nieuw: vijandelijke Spearmen.'},
- {name:'Volhouden',iv:17,n:3,g:1.1,types:T4,hp:2.0,base:1e9,gold:250,par:[0,0],
+ {name:'Volhouden',iv:17,n:3,g:1.1,types:T5,hp:1.7,base:1e9,gold:250,par:[0,0],
   survive:360,
   tip:'De vijandelijke basis valt niet: overleef 6 minuten. Sterren voor de HP die je basis overhoudt. Nieuw: vijandelijke Mages.'},
- {name:'Vesting',iv:28,n:5,g:.5,types:T4,hp:1.75,base:3500,gold:250,et:4,etd:1.2,par:[480,660],
-  tip:'Vier vijandtorens en een zware basis, maar weinig golven. Bouw rustig je economie op en breek dan in één keer door.'},
- {name:'Wapenwedloop',iv:16,n:4,g:.42,types:T4,sp:{giant:4},hp:1.8,base:3800,gold:250,par:[300,450],
+ {name:'Vesting',iv:28,n:5,g:.5,types:T6,hp:2.25,base:3500,gold:250,et:4,etd:1.2,par:[480,660],
+  tip:'Vier vijandtorens en een zware basis, maar weinig golven. Bouw rustig je economie op en breek dan in één keer door. Nieuw: Ruiters, snel en gevaarlijk voor je Archers en Mages.'},
+ {name:'Wapenwedloop',iv:16,n:4,g:.42,types:T6,sp:{giant:4},hp:2.25,base:3800,gold:250,par:[300,450],
   incM:.5,knM:2.5,resM:.5,
   tip:'Weinig goud, maar Knowledge stroomt en onderzoek is half zo duur. Win met techniek, niet met massa. Nieuw: de Reus.'},
- {name:'Tegenaanval',iv:18,n:4,g:.45,types:T4,sp:{cat:3,giant:6},et:2,hp:1.95,base:4400,gold:300,par:[420,660],
+ {name:'Tegenaanval',iv:18,n:4,g:.45,types:T6,sp:{cat:3,giant:6},et:2,hp:2.5,base:4400,gold:300,par:[420,660],
   counter:12,cx:1.8,
   tip:'Elke keer dat je de vijandelijke basis raakt, stuurt de vijand meteen een extra grote golf (hooguit elke 12 s). Breek door in één klap. Nieuw: de Katapult, die je basis van buiten je torens beschiet.'},
- {name:'Eindstrijd',iv:16,n:4,g:.37,types:T4,sp:{giant:4,cat:4},et:2,hp:1.95,base:5200,gold:400,par:[420,660],
+ {name:'Eindstrijd',iv:16,n:4,g:.37,types:T6,sp:{giant:4,cat:4},et:2,hp:2.35,base:5200,gold:400,par:[420,660],
   siege:{dur:45,iv:9,n:3},boss:{f:.4,t:420},
   tip:'Eerst een aanval, dan de Reuzenkoning: hij komt zodra de vijandelijke basis onder 40% zakt, of na 7:00. Te vroeg lok je hem uit, te laat komt hij toch. Zorg dat je klaar bent.'}
 ];
 // endless mode (after level 9): the enemy base cannot fall, survive as many waves as you can. Record in save.endless
-const ENDLESS={name:'Eindeloos',endless:1,iv:15,n:4,g:.5,types:T4,sp:{giant:4,cat:5},et:4,hp:1.7,base:1e9,gold:350};
+const ENDLESS={name:'Eindeloos',endless:1,iv:15,n:4,g:.5,types:T6,sp:{giant:4,cat:5},et:4,hp:1.7,base:1e9,gold:350};
 // The catapult stops at x<=615; towers stand at x=180/235/290/345 (range 260, with research 364), so only towers 3 and 4 reach it
 const WARN={king:'De Reuzenkoning! Versla hem en breek de basis.',giant:'Een Reus nadert! Traag, maar heel sterk.',cat:'Een Katapult! Hij beschiet je basis van buiten het bereik van je torens: val hem aan, of bouw minstens 3 torens en onderzoek Torens +40% bereik.'};
 // permanent upgrades: 5 ranks each, the next rank costs RANK[current rank] points (1-1-2-2-3 = 9 per upgrade, 72 in total)
@@ -68,6 +78,7 @@ const BLD={
 const RES={
  eco:{n:'Economie +20%',cost:40},mil:{n:'Militair +20% dmg',cost:50},rsc:{n:'Research +30% Knowledge',cost:40},
  def:{n:'Torens +30% dmg',cost:45},spear:{n:'Ontgrendel Spearman',cost:60},mage:{n:'Ontgrendel Mage',cost:120},
+ shield:{n:'Ontgrendel Schild en Ruiter',cost:60},
  monk:{n:'Ontgrendel Monnik',cost:80},twr:{n:'Torens +40% bereik',cost:70},
  // second tier: only shown once the research in need is done, so Knowledge keeps a use late in a level
  mil2:{n:'Militair II +20% dmg',cost:110,need:'mil'},eco2:{n:'Economie II +20%',cost:100,need:'eco'},arm:{n:'Pantser +20% HP',cost:90,need:'mil'}
@@ -102,10 +113,10 @@ function start(li){
  const L=li>=LEVELS.length?ENDLESS:LEVELS[li];
  G={li,L,t:0,gold:L.gold+M('gold')*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
   mode:{},sm:{w:0,a:0},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},
-  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},cn:0,front:0,kills:0,lost:0,seen:{},
+  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},cn:0,vt:0,nx:'',front:0,kills:0,lost:0,seen:{},
   pr:[],ft:[],dd:[],px:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0,tip:0,tipT:0};
  for(const t of PU)G.mode[t]='attack';
- cam=0;camV=0;PZ=false;$('ov').style.display='none';ui();labels();
+ pickNext();cam=0;camV=0;PZ=false;$('ov').style.display='none';ui();labels();
  if(L.tip)say(L.tip,8);
  if(L.endless)say('Eindeloos: de vijandelijke basis valt niet. Overleef zoveel mogelijk golven. Record: '+(+save.endless||0)+' golven.',6);
 }
@@ -147,10 +158,15 @@ const rcost=k=>Math.round(RES[k].cost*(G.L.resM||1));
 function prune(a,f){let j=0;for(let i=0;i<a.length;i++)if(f(a[i]))a[j++]=a[i];a.length=j}
 const alive=u=>u.hp>0,queued=s=>s.at>0,live=o=>o.k>0,flying=p=>!p.done;
 
+// every wave has a main type (60%), chosen one wave ahead and shown to the player; never the same twice in a row
+function pickNext(){const o=G.L.types.filter(t=>t!=G.nx);G.nx=(o.length?o:G.L.types)[Math.floor(Math.random()*(o.length||1))]}
+// the line on the field: what comes next, and the unit that beats it (with a lock while you can't buy it)
+const nextTxt=()=>{if(G.L.types.length<3)return'';let a=ANTI[G.nx];if(a=='mage'&&G.nx=='sword'&&locked(a))a='spear';return`Volgende golf: ${PL[G.nx]} → ${UT[a].n}${locked(a)?' 🔒':''}`};
 function wave(x=1){
  G.wave++;G.wt=G.L.iv;
  const n=Math.floor((G.L.n+G.wave*(G.L.g||.7))*x),hpm=G.L.hp*(1+G.wave*.05);
- for(let i=0;i<n;i++)G.sq.push({at:i*.5,t:G.L.types[Math.floor(Math.random()*G.L.types.length)],hpm});
+ for(let i=0;i<n;i++)G.sq.push({at:i*.5,t:i<Math.ceil(n*.6)?G.nx:G.L.types[Math.floor(Math.random()*G.L.types.length)],hpm});
+ pickNext();
  let k=n;const sp=G.L.sp||{};
  for(const t in sp)if(G.wave%sp[t]==0)for(let i=0;i<1+Math.floor(G.wave/(4*sp[t]));i++)G.sq.push({at:.5*k++,t,hpm});
 }
@@ -177,8 +193,8 @@ function update(dt){
 }
 function twists(dt){
  const L=G.L;G.ccd-=dt;
- if(L.siege&&G.t<L.siege.dur&&(G.st-=dt)<=0){G.st=L.siege.iv;
-  for(let i=0;i<L.siege.n;i++)G.sq.push({at:i*.5,t:L.types[Math.floor(Math.random()*L.types.length)],hpm:L.hp})}
+ if(L.siege&&G.t<L.siege.dur&&(G.st-=dt)<=0){G.st=L.siege.iv;const st=L.siege.types||L.types;
+  for(let i=0;i<L.siege.n;i++)G.sq.push({at:i*.5,t:st[Math.floor(Math.random()*st.length)],hpm:L.hp})}
  if(L.deadline){const left=L.deadline-G.t;
   if(G.warn==0&&left<=60){G.warn=1;say('Nog 1 minuut tot het vijandelijke hoofdleger komt!',3)}
   else if(G.warn==1&&left<=15){G.warn=2;say('Het hoofdleger komt eraan!',3)}
@@ -200,10 +216,12 @@ function twistTxt(){
 }
 function act(u,dt){
  const d=UT[u.t],dir=u.team?-1:1,rng=d.rng,ox=u.x;u.cd-=dt;
- let tgt=null,best=1e9,pat=null,lo=1;
+ let tgt=null,best=1e9,pat=null,lo=1,pr=null,pd=d.prey||0;
  for(const o of G.u){if(o.hp<=0)continue;
-  if(o.team!=u.team){const dist=Math.abs(o.x-u.x);if(dist<best){best=dist;tgt=o}}
+  if(o.team!=u.team){const dist=Math.abs(o.x-u.x);if(dist<best){best=dist;tgt=o}if(dist<pd&&vs(u.t,o.t)>1){pd=dist;pr=o}}
   else if(d.heal&&o.hp<o.max&&o!=u&&Math.abs(o.x-u.x)<=rng){const r=o.hp/o.max;if(r<lo){lo=r;pat=o}}}
+ // a rider breaks through to its prey behind the front line
+ if(pr&&!(u.team==0&&G.mode[u.t]=='hold')){tgt=pr;best=pd}else pr=null;
  const bx=u.team?PB:EB,baseD=Math.abs(bx-u.x);
  const near=!d.siege&&tgt&&best<=rng,inR=near,baseIn=baseD<=rng+25;
  const hold=u.team==0&&G.mode[u.t]=='hold';
@@ -211,14 +229,14 @@ function act(u,dt){
  else if(u.cd<=0&&(inR||baseIn)){
   u.cd=d.cd;u.at=1;const dm=dmgOf(u);
   if(d.siege)shoot(u,bx,null,dm,1);
-  else if(inR){hit(tgt,dm,d.shot);if(d.splash)for(const o of G.u)if(o!=tgt&&o.team!=u.team&&Math.abs(o.x-tgt.x)<d.splash)hit(o,dm*.6,d.shot);
+  else if(inR){{const m=vs(u.t,tgt.t);hit(tgt,dm*m,d.shot);bonus(u,tgt,m)}if(d.splash)for(const o of G.u)if(o!=tgt&&o.team!=u.team&&Math.abs(o.x-tgt.x)<d.splash)hit(o,dm*.6*vs(u.t,o.t),d.shot);
    if(d.shot)shoot(u,tgt.x,tgt);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
   else{if(u.team)pbHit(dm,u.t);else ebHit(dm);if(d.shot)shoot(u,bx,null,0,1);else baseHit(u.team);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
  }
  // monks only advance behind the front line
  const stop=near||baseIn||(d.heal&&u.team==0&&G.front<u.x+30);
  if(hold){if(!near&&u.x>HOLD)u.x-=d.spd*dt;else if(!near&&u.x<HOLD-20)u.x+=d.spd*dt}
- else if(!stop)u.x+=dir*d.spd*dt*(u.team==1?.9:1);
+ else if(!stop)u.x+=(pr?Math.sign(pr.x-u.x):dir)*d.spd*dt*(u.team==1?.9:1);
  // animation state: walk phase, walk amount, attack swing, hit flash
  const mv=u.x!=ox;if(mv)u.ph+=d.spd*dt*.12;u.ma+=((mv?1:0)-u.ma)*Math.min(1,dt*8);
  if(u.at>0)u.at=Math.max(0,u.at-dt*(d.siege?1.2:4));if(u.fl>0)u.fl-=dt;
@@ -228,7 +246,7 @@ function towers(dt){
  for(let i=0;i<G.b.tower;i++){G.tcd[i]-=dt;if(G.tcd[i]<=0){
   const tx=PB+90+i*55;let tg=null,bd=1e9;
   for(const o of G.u)if(o.team==1&&o.hp>0){const dd=Math.abs(o.x-tx);if(dd<R&&dd<bd){bd=dd;tg=o}}
-  if(tg){G.tcd[i]=.8;hit(tg,9*(G.r.def?1.3:1)*(1+.08*M('dmg')),1);G.pr.push({k:'arrow',x0:tx,y0:GY-62,x1:tg.x,y1:bodyY(tg),t:0,T:Math.max(.1,bd/760),arc:bd*.08,tg,team:0});sfx('arrow',tx)}}}
+  if(tg){G.tcd[i]=.8;hit(tg,vs('tower',tg.t)*9*(G.r.def?1.3:1)*(1+.08*M('dmg')),1);G.pr.push({k:'arrow',x0:tx,y0:GY-62,x1:tg.x,y1:bodyY(tg),t:0,T:Math.max(.1,bd/760),arc:bd*.08,tg,team:0});sfx('arrow',tx)}}}
 }
 // enemy towers (L.et, default 1): stand in front of the enemy base, so an early rush on the base gets shot at.
 // In endless mode they hit harder every wave, so camping at the enemy base stops working
@@ -237,7 +255,7 @@ function etowers(dt){
  for(let i=0;i<G.etcd.length;i++){G.etcd[i]-=dt;if(G.etcd[i]<=0){
   const tx=etx(i);let tg=null,bd=1e9;
   for(const o of G.u)if(o.team==0&&o.hp>0){const dd=Math.abs(o.x-tx);if(dd<ETR&&dd<bd){bd=dd;tg=o}}
-  if(tg){G.etcd[i]=.8;hit(tg,9*(1+G.li*.05)*dif().dmg*(G.L.etd||1)*(G.L.endless?1+.15*G.wave:1),1);G.pr.push({k:'arrow',x0:tx,y0:GY-62,x1:tg.x,y1:bodyY(tg),t:0,T:Math.max(.1,bd/760),arc:bd*.08,tg,team:1});sfx('arrow',tx)}}}
+  if(tg){G.etcd[i]=.8;hit(tg,vs('tower',tg.t)*9*(1+G.li*.05)*dif().dmg*(G.L.etd||1)*(G.L.endless?1+.15*G.wave:1),1);G.pr.push({k:'arrow',x0:tx,y0:GY-62,x1:tg.x,y1:bodyY(tg),t:0,T:Math.max(.1,bd/760),arc:bd*.08,tg,team:1});sfx('arrow',tx)}}}
 }
 const bodyY=u=>GY+10+u.y-16*(UT[u.t].sz||1);
 // projectiles: arrows and orbs are only visual (their damage is instant), catapult rocks damage the base on impact
@@ -260,6 +278,8 @@ function ebHit(dm){G.eb-=dm;if(G.L.counter&&G.ccd<=0&&!G.over){G.ccd=G.L.counter
 // damage to your base, counted per enemy type so the defeat screen can tell what broke it
 function pbHit(dm,t){G.pb-=dm;G.by[t]=(G.by[t]||0)+dm}
 function baseHit(team){if(team)G.pbf=.12;else G.ebf=.12}
+// shows now and then that a counter works, for your own units (at most twice a second)
+function bonus(u,o,m){if(u.team||m<=1||G.t<G.vt)return;G.vt=G.t+.5;G.ft.push({x:o.x,y:o.y-14,s:'x'+m,c:'#C30A14',k:.8})}
 function hit(o,dm,ranged){
  o.hp-=dm;if(!ranged)o.fl=.12;
  if(o.hp<=0&&!o.dead){o.dead=1;
@@ -269,7 +289,7 @@ function hit(o,dm,ranged){
 function cast(){
  if(!G||G.over||G.ab>0)return;
  G.ab=AB.cd;G.rain=.9;G.rx=cam;const dm=AB.dmg*(1+.08*M('dmg'));
- for(const o of G.u)if(o.team==1&&o.hp>0&&o.x>=cam-20&&o.x<=cam+VW+20){hit(o,dm,1);o.fl=.12}
+ for(const o of G.u)if(o.team==1&&o.hp>0&&o.x>=cam-20&&o.x<=cam+VW+20){hit(o,dm*vs('tower',o.t),1);o.fl=.12}
  sfx('arrow',cam+VW/2);refresh();
 }
 function say(s,k=4){G.msg={s,k,lines:null}}
@@ -361,9 +381,10 @@ function showMenu(){
 function up(k){if(M(k)>=META[k][1]||save.pts<rankCost(k))return;save.pts-=rankCost(k);save.meta[k]=M(k)+1;store();showMenu()}
 function respec(){for(const k in META)for(let i=0;i<M(k);i++)save.pts+=RANK[i];save.meta={};store();showMenu()}
 
+const GOOD={archer:'Sterk tegen Spearmen. ',spear:'Sterk tegen Ruiters. ',rider:'Sterk tegen Archers, Mages en Katapulten. ',shield:'Houdt pijlen tegen. ',mage:'Sterk tegen Schilddragers. '};
 // UI: ui() rebuilds the buttons (only when the set changes); refresh() only updates state, so clicks are never lost
 function ui(){
- let h='';PU.forEach((t,i)=>{const d=UT[t];h+=`<button id="u-${t}" title="HP ${d.hp}, ${d.heal?'heelt '+d.heal:'schade '+d.dmg}, bereik ${d.rng} · toets ${i+1}" onclick="buyU('${t}')"></button>`});
+ let h='';PU.forEach((t,i)=>{const d=UT[t];h+=`<button id="u-${t}" title="${GOOD[t]||''}HP ${d.hp}, ${d.heal?'heelt '+d.heal:'schade '+d.dmg}, bereik ${d.rng} · toets ${i+1}" onclick="buyU('${t}')"></button>`});
  $('buy').innerHTML=h;
  h=`<span class="grp"><span>Alle units</span><button id="ma-all" onclick="setMode('all','attack')">Attack</button><button id="mh-all" onclick="setMode('all','hold')">Hold</button></span>`;
  for(const t of PU){if(locked(t))continue;h+=`<span class="grp"><span>${UT[t].n}</span><button id="ma-${t}" onclick="setMode('${t}','attack')">Attack</button><button id="mh-${t}" onclick="setMode('${t}','hold')">Hold</button></span>`}

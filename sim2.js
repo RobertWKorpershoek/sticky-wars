@@ -47,11 +47,16 @@ const smart=`
  const monks=G.u.filter(u=>u.team==0&&u.t=='monk').length,needMonk=G.r.monk&&monks<Math.floor(my/6);
  if(needMonk&&G.gold>=ucost('monk'))buyU('monk');
  const saving=want&&my>=(hold?6:2)||needMonk&&my>=4;
- if(!saving)for(const t of ['mage','spear','archer','sword'].filter(t=>!UT[t].need||G.r[UT[t].need]))while(G.gold>=ucost(t)&&army()<CAP)buyU(t);
+ // buys what beats the enemies on the field plus the announced wave, in proportion to what it already has
+ if(!saving){const c={};for(const u of G.u)if(u.team&&ANTI[u.t])c[ANTI[u.t]]=(c[ANTI[u.t]]||0)+1;if(L.types.length>2)c[ANTI[G.nx]]=(c[ANTI[G.nx]]||0)+4;
+  for(const t in c)if(locked(t))delete c[t];else c[t]/=1+G.u.filter(u=>!u.team&&u.t==t).length;
+  const a=Object.keys(c).sort((x,y)=>c[y]-c[x])[0];
+  if(a)while(G.gold>=ucost(a)&&army()<CAP)buyU(a);
+  else for(const t of ['mage','spear','archer','sword'].filter(t=>!UT[t].need||G.r[UT[t].need]))while(G.gold>=ucost(t)&&army()<CAP)buyU(t)}
  const cat=G.u.some(u=>u.team==1&&u.t=='cat'&&u.x<HOLD+450)&&my>=4;
  const m=!hold&&(my>=thr||push)||cat?'attack':'hold';for(const t in G.mode)G.mode[t]=m;
  const cl=!!(L.sp&&L.sp.cat);
- for(const k of['eco','def','mil','spear',...(cl?['twr']:[]),'monk','mage','twr','mil2','eco2','arm'])if(!G.r[k]){if(G.kn>=rcost(k))buyR(k);break}`;
+ for(const k of['eco','def','mil','spear',...(L.types.includes('rider')?['shield']:[]),...(cl?['twr']:[]),'mage','monk',...(L.types.includes('shield')?['shield']:[]),'twr','mil2','eco2','arm'])if(!G.r[k]){if(G.kn>=rcost(k))buyR(k);break}`;
 bots.smart=smart;
 // eco: Robert's favourite: as many Markets as possible (up to 12, between a few towers), then an army; attacks with a big group
 bots.eco=`
