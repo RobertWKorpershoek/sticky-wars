@@ -74,7 +74,7 @@ function draw(){
  hpBars();projectiles();effects();
  ctx.setTransform(SC,0,0,SC,0,0); // screen coordinates
  minimap();
- if(HUD.onField){ctx.font=FS.info;ctx.textAlign='right';ctx.fillStyle=INK;ctx.fillText(HUD.short||'',VW-10,MM.y+MM.h)}
+ if(HUD.onField){const l=infoLines();ctx.textAlign='right';ctx.fillStyle=INK;for(let i=0;i<l.length;i++)ctx.fillText(l[i],VW-10,MM.y+MM.h+i*15*TS)}
  message();banner();
  if(PZ&&!G.over){ctx.fillStyle='rgba(22,19,15,.45)';ctx.fillRect(0,0,VW,VH);ctx.fillStyle=PAPER;ctx.font='700 '+Math.round(40*Math.min(TS,1.6))+'px '+HEAD;ctx.textAlign='center';ctx.fillText('PAUZE',VW/2,VH/2+12)}
  hud();
@@ -181,12 +181,20 @@ function minimap(){
  ctx.fillStyle=INK;for(const u of G.u)if(u.team)ctx.fillRect(MM.x+u.x*k,MM.y+3,2.5,MM.h-6);
  ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.strokeRect(MM.x+cam*k,MM.y,VW*k,MM.h);
 }
+// level text on the field: one line next to the minimap, or two when it would run into it (upright phones)
+function infoLines(){
+ const s=HUD.short||'';ctx.font=FS.info;
+ if(HUD.lt!==s||HUD.lf!==FS.info){HUD.lt=s;HUD.lf=FS.info;
+  HUD.lines=ctx.measureText(s).width<=VW-20-MM.x-MM.w?[s]:[HUD.s1,HUD.s2]}
+ return HUD.lines;
+}
 function wrap(s,w){const out=[];let line='';for(const word of s.split(' ')){const t=line?line+' '+word:word;if(line&&ctx.measureText(t).width>w){out.push(line);line=word}else line=t}out.push(line);return out}
 function message(){
  const m=G.msg;if(!m)return;
+ const y=MM.y+MM.h+12+(HUD.onField?(infoLines().length-1)*15*TS:0);
  ctx.font=FS.msg;ctx.textAlign='center';
  if(!m.lines){m.lines=wrap(m.s,VW-100);m.w=0;for(const l of m.lines)m.w=Math.max(m.w,ctx.measureText(l).width)}
- const lh=Math.round(19*TS),h=m.lines.length*lh+12,y=MM.y+MM.h+12,bw=Math.min(VW-40,m.w+40);
+ const lh=Math.round(19*TS),h=m.lines.length*lh+12,bw=Math.min(VW-40,m.w+40);
  ctx.globalAlpha=Math.min(1,m.k*2);
  ctx.fillStyle='#fff';ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.fillRect((VW-bw)/2,y,bw,h);ctx.strokeRect((VW-bw)/2,y,bw,h);ctx.fillStyle=RED;ctx.fillRect((VW-bw)/2,y,6,h);
  ctx.fillStyle=INK;for(let i=0;i<m.lines.length;i++)ctx.fillText(m.lines[i],VW/2,y+6+lh*(i+.78));
@@ -211,7 +219,7 @@ function hud(){
  if(ki!==HUD.ki||nc){HUD.ki=ki;$('kr').textContent=n?` +${ki.toFixed(1)}/s`:` (+${ki.toFixed(1)}/s)`}
  const tw=twistTxt(),ar=army();
  if(wt!==HUD.wt||G.wave!==HUD.w||G.li!==HUD.li||tw!==HUD.tw||ar!==HUD.ar||nc||HUD.chk){HUD.wt=wt;HUD.w=G.wave;HUD.li=G.li;HUD.tw=tw;HUD.ar=ar;HUD.chk=0;
-  const lv=G.L.endless?'Eindeloos':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | Golf ${G.wave} | volgende in ${wt}s${tw?' | '+tw:''} | leger ${ar}/${CAP}`;HUD.short=`${lv} · golf ${G.wave} · ${wt}s${tw?' · '+tw:''} · ⚔${ar}/${CAP}`;
+  const lv=G.L.endless?'Eindeloos':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | Golf ${G.wave} | volgende in ${wt}s${tw?' | '+tw:''} | leger ${ar}/${CAP}`;HUD.s1=`${lv} · golf ${G.wave} · ${wt}s`;HUD.s2=`${tw?tw+' · ':''}⚔${ar}/${CAP}`;HUD.short=HUD.s1+' · '+HUD.s2;
   HUD.onField=!(el.clientWidth>0&&el.scrollWidth<=el.clientWidth+1);el.style.visibility=HUD.onField?'hidden':''}
  HUD.n=n;
 }
