@@ -102,7 +102,7 @@ function start(li){
  const L=li>=LEVELS.length?ENDLESS:LEVELS[li];
  G={li,L,t:0,gold:L.gold+M('gold')*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
   mode:{},sm:{w:0,a:0},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},
-  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,front:0,kills:0,lost:0,seen:{},
+  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},cn:0,front:0,kills:0,lost:0,seen:{},
   pr:[],ft:[],dd:[],px:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0,tip:0,tipT:0};
  for(const t of PU)G.mode[t]='attack';
  cam=0;camV=0;PZ=false;$('ov').style.display='none';ui();labels();
@@ -213,7 +213,7 @@ function act(u,dt){
   if(d.siege)shoot(u,bx,null,dm,1);
   else if(inR){hit(tgt,dm,d.shot);if(d.splash)for(const o of G.u)if(o!=tgt&&o.team!=u.team&&Math.abs(o.x-tgt.x)<d.splash)hit(o,dm*.6,d.shot);
    if(d.shot)shoot(u,tgt.x,tgt);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
-  else{if(u.team)G.pb-=dm;else ebHit(dm);if(d.shot)shoot(u,bx,null,0,1);else baseHit(u.team);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
+  else{if(u.team)pbHit(dm,u.t);else ebHit(dm);if(d.shot)shoot(u,bx,null,0,1);else baseHit(u.team);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
  }
  // monks only advance behind the front line
  const stop=near||baseIn||(d.heal&&u.team==0&&G.front<u.x+30);
@@ -250,13 +250,15 @@ function shoot(u,x1,tg,dm,base){
 function shots(dt){
  for(const p of G.pr){if((p.t+=dt)<p.T)continue;p.done=1;
   if(p.base)baseHit(p.team);
-  if(p.dm){if(p.team)G.pb-=p.dm*p.sg;else ebHit(p.dm*p.sg);G.px.push({x:p.x1,y:p.y1+20,k:.4});sfx('boom',p.x1)}
+  if(p.dm){if(p.team)pbHit(p.dm*p.sg,'cat');else ebHit(p.dm*p.sg);G.px.push({x:p.x1,y:p.y1+20,k:.4});sfx('boom',p.x1)}
   else{if(p.tg)p.tg.fl=.12;if(p.sp)for(const o of G.u)if(o.team!=p.team&&Math.abs(o.x-p.x1)<p.sp)o.fl=.12}
  }
  prune(G.pr,flying);
 }
 // damage to the enemy base; in a counter level the first hit after the cooldown sends an extra wave
-function ebHit(dm){G.eb-=dm;if(G.L.counter&&G.ccd<=0&&!G.over){G.ccd=G.L.counter;wave(G.L.cx||1);say('Tegenaanval! De vijand stuurt een extra golf.',2.5)}}
+function ebHit(dm){G.eb-=dm;if(G.L.counter&&G.ccd<=0&&!G.over){G.ccd=G.L.counter;G.cn++;wave(G.L.cx||1);say('Tegenaanval! De vijand stuurt een extra golf.',2.5)}}
+// damage to your base, counted per enemy type so the defeat screen can tell what broke it
+function pbHit(dm,t){G.pb-=dm;G.by[t]=(G.by[t]||0)+dm}
 function baseHit(team){if(team)G.pbf=.12;else G.ebf=.12}
 function hit(o,dm,ranged){
  o.hp-=dm;if(!ranged)o.fl=.12;
@@ -306,6 +308,24 @@ function end(win){
  // the end screen waits a moment for the banner, but must not replace a menu the player opened meanwhile
  const g=G;setTimeout(()=>{if(G==g&&$('ov').style.display!='block')showEnd(win,pts)},1100);
 }
+// why you lost: [what happened, one thing to try]. The first cause that fits wins, the most specific ones come first
+function lossWhy(){
+ const L=G.L,b=G.b,tot=Object.values(G.by).reduce((a,v)=>a+v,0)||1,share=t=>(G.by[t]||0)/tot;
+ if(L.siege&&G.t<L.siege.dur+25)return['Je basis viel al tijdens de belegering.','Koop eerst twee torens en units, zet alles op Hold en bouw pas daarna aan je economie.'];
+ if(L.deadline&&G.t>=L.deadline)return['Het hoofdleger kwam voordat je de vijandelijke basis had gebroken.','Bouw één Market en één Barracks, en val rond 1:40 aan met alles wat je hebt.'];
+ if(share('cat')>.35)return[`Katapulten deden ${Math.round(100*share('cat'))}% van de schade aan je basis, van buiten het bereik van je torens.`,'Stuur je units er direct op af zodra er een nadert, of bouw 3 torens en onderzoek Torens +40% bereik.'];
+ if(L.boss&&G.boss&&(share('king')>.2||G.u.some(u=>u.t=='king'&&u.hp>0)))return['De Reuzenkoning was te sterk voor je leger.','Hou de vijandelijke basis boven 40% tot je ongeveer 30 units en Militair II hebt. Duw dan in één keer door.'];
+ if(L.counter&&G.cn>=3)return[`Je aanvallen riepen ${G.cn} extra golven op.`,'Blijf op Hold tot je 25 units of meer hebt en breek dan in één klap door.'];
+ if(L.survive)return[`Je hield het ${fmt(G.t)} vol van de ${fmt(L.survive)}.`,b.tower<4?`Je had ${b.tower} van de 4 torens. Bouw ze allemaal en hou je units op Hold.`:'Hou alles op Hold, en doe onderzoek naar Torens +30% dmg en de Monnik.'];
+ if(L.noInc&&b.barracks+b.range<2)return['Zonder inkomen had je te weinig gratis units.','Begin met een Barracks en een Archery Range: die leveren units zonder dat het goud kost.'];
+ if(b.tower==0)return['Je basis had geen enkele toren.','Eén of twee Archer Towers vangen de eerste golven op terwijl je opbouwt.'];
+ if(G.gold>=600)return[`Je had nog ${Math.floor(G.gold)} goud over toen je basis viel.`,army()>=CAP-5?'Je leger zat vol: geef goud uit bij de Smid.':'Zet goud sneller om in units. Een leger dat er nu staat, wint van goud voor later.'];
+ if(L.et>=4)return['De golven braken je voordat je kon doorbreken.','Er komen hier weinig golven: gebruik de rust voor 4 of 5 Markets en val aan met 28 units of meer.'];
+ if(L.resM&&Object.keys(G.r).length<5)return[`Je deed ${Object.keys(G.r).length} onderzoeken.`,'Onderzoek is hier goedkoop: bouw vroeg een Library en haal Militair, Spearman en Pantser.'];
+ if(Object.keys(G.r).length<3)return['Je units liepen achter op die van de vijand.','Bouw een Library en onderzoek Militair en Spearman.'];
+ if(G.wave>=12)return[`Golf ${G.wave} was te groot.`,'De golven blijven groeien. Val eerder aan, zodra je een golf zonder veel verlies hebt verslagen.'];
+ return['De golven kwamen sneller dan je leger groeide.','Laat je units op Hold bij je torens vechten en val pas aan na een gewonnen golf.'];
+}
 function showEnd(win,pts){
  const last=G.li+1>=LEVELS.length;
  $('ov').className='end';$('ovin').className='in '+(win?'win':'lose');
@@ -314,9 +334,10 @@ function showEnd(win,pts){
   <div class="stats"><span>Tijd<b>${fmt(G.t)}</b></span><span>Golven<b>${G.wave}</b></span><span>Verslagen<b>${G.kills}</b></span><span>Verloren<b>${G.lost}</b></span></div>
   <p class="acts"><button class="main" onclick="start(${LEVELS.length})">Opnieuw</button><button onclick="showMenu()">Menu / upgrades</button></p>`;
   $('ov').style.display='block';return}
+ const why=win?null:lossWhy(),left=Math.ceil(100*G.eb/G.ebMax),close=!win&&!G.L.survive&&left<=30;
  $('ovin').innerHTML=`<div class="hd"><h1>${win?'Overwinning!':'Nederlaag'}</h1><span>Level ${G.li+1}${save.diff?' · '+dif().n:''}</span></div>
  ${win?`<p class="stars" aria-label="${G.stars} van 3 sterren">${starTxt(G.stars)}</p>`:''}
- <p>${win?(pts?`Je ontvangt <b>${pts} upgradepunt${pts==1?'':'en'}</b>${G.had?` (${G.stars-G.had} nieuwe ster${G.stars-G.had==1?'':'ren'})`:''}.`:`Geen nieuwe sterren, dus geen punten (je had er al ${G.had}).`)+(G.stars<3?` ${starRule(G.L)}.`:''):'Je basis is vernietigd. Pas je strategie aan (bijv. via respec) en probeer opnieuw.'}</p>
+ <p>${win?(pts?`Je ontvangt <b>${pts} upgradepunt${pts==1?'':'en'}</b>${G.had?` (${G.stars-G.had} nieuwe ster${G.stars-G.had==1?'':'ren'})`:''}.`:`Geen nieuwe sterren, dus geen punten (je had er al ${G.had}).`)+(G.stars<3?` ${starRule(G.L)}.`:''):why[0]+(close?` De vijandelijke basis had nog maar ${left}%: je was dichtbij!`:'')}</p>${win?'':`<p class="tip"><b>Probeer dit:</b> ${why[1]}</p>`}
  <div class="stats"><span>Tijd<b>${fmt(G.t)}</b></span><span>Golven<b>${G.wave}</b></span><span>Verslagen<b>${G.kills}</b></span><span>Verloren<b>${G.lost}</b></span></div>
  ${win&&last?'<p><b>Je hebt alle levels uitgespeeld!</b></p>':''}
  <p class="acts">${win&&!last?`<button class="main" onclick="start(${G.li+1})">Volgend level</button>`:''}<button onclick="start(${G.li})">Opnieuw</button><button onclick="showMenu()">Menu / upgrades</button></p>`;

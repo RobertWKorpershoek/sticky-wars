@@ -70,7 +70,7 @@ async function browser(){
   if(hits.length)console.log(`LET OP ${name} · leveltekst loopt door de minimap: level ${hits.join(', ')}`);
   // win and lose, and is the win saved?
   await p.evaluate(()=>{start(0);G.eb=0;update(.05)});await p.waitForSelector('#ovin.win');await shot('3-gewonnen');
-  await p.evaluate(()=>{start(1);G.pb=0;update(.05)});await p.waitForSelector('#ovin.lose');await shot('4-verloren');
+  await p.evaluate(()=>{start(1);G.pb=0;update(.05)});await p.waitForSelector('#ovin.lose .tip');await shot('4-verloren');
   await p.reload();T('voortgang bewaard na herladen',await p.evaluate(()=>save.done===1&&save.pts===3&&+save.stars[0]===3));
   if(name=='desktop')for(const [what,s] of[['kapotte','{oeps'],['lege','{}'],['oude','{"pts":2,"done":3,"meta":{"gold":1}}']]){
    await p.evaluate(s=>localStorage.setItem('stickywars',s),s);await p.reload();

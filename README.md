@@ -81,6 +81,8 @@ Sterren leveren upgradepunten op: 3 sterren zijn evenveel punten als in de kolom
 
 Basis-HP alleen zou niet werken als maatstaf: in de simulator eindigt bijna elke gewonnen level met een volle basis. De tijd onderscheidt wel: sterke runs winnen in 2-4 minuten, moeizame in 5-10.
 
+**Nederlaag**: het scherm noemt de belangrijkste oorzaak (belegering, hoofdleger, Katapulten, te weinig torens, ongebruikt goud ...) en geeft één tip die bij dat level past. Heeft de vijandelijke basis nog 30% of minder, dan zie je dat je dichtbij was. De regels staan in `lossWhy()` in `game.js`.
+
 **Eerste stappen**: zolang je level 1 nog niet hebt gewonnen, verschijnen in level 1 tips één voor één, op het moment dat ze nuttig zijn: een Market kopen, units kopen, Hold en Attack, torens, onderzoek, de Pijlenregen en aanvallen.
 
 **Eindeloos** (na level 9): de vijandelijke basis valt niet; je overleeft zoveel mogelijk golven. De golven worden steeds groter, met Reuzen en Katapulten, en de 4 vijandtorens slaan elke golf 15% harder, zodat kamperen bij de vijandelijke basis niet blijft werken. Je record (hoogste golf) staat in het menu. In de simulator haalt `tech` met alle upgrades golf 25 tot 55 (6 tot 15 minuten).
