@@ -87,7 +87,7 @@ async function browser(){
    run(300);if(!rows())bad.push('volgorde klopt niet');const old=x('sword');
    spawn(1,'sword',30);const e=G.u[G.u.length-1];e.x=HOLD+500;run(5);if(Math.abs(x('sword')-old)>12)bad.push('valt te vroeg aan');
    e.x=HOLD+185;const hp=e.hp;run(45);if(x('sword')<old+30&&e.x>old+60)bad.push('valt niet aan');if(!(e.hp<hp))bad.push('raakt de vijand niet');
-   if(x('archer')>x('sword')||x('monk')>x('archer'))bad.push('schutters lopen voorop');
+   if(x('archer')>Math.max(x('sword'),x('shield'),x('spear'))||x('monk')>x('archer'))bad.push('schutters lopen voorop');
    e.hp=0;run(200);if(!rows()||Math.abs(x('sword')-old)>12)bad.push('gaat niet terug');return bad});
   T('opstelling bij Hold',!form.length,form.join(', '));
   T('golven: elke soort één keer per ronde',await p.evaluate(()=>{for(let i=0;i<40;i++){start(7);const s=[G.nx];for(let k=1;k<12;k++){pickNext();s.push(G.nx)}

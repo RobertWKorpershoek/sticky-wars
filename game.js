@@ -52,7 +52,7 @@ const LEVELS=[
  {name:'Plunderaars',iv:18,n:2,types:['sword','archer','spear'],hp:1.1,base:1800,gold:500,par:[300,420],
   noInc:1,bty:1.3,
   tip:'Geen passief inkomen en geen Markets: goud verdien je alleen met kills. Barracks en Archery Range maken gratis units.'},
- {name:'Volhouden',iv:17,n:3,g:1.1,types:T5,hp:1.65,base:1e9,gold:250,par:[0,0],
+ {name:'Volhouden',iv:17,n:3,g:1.1,types:T5,hp:1.55,base:1e9,gold:250,par:[0,0],
   survive:360,
   tip:'De vijandelijke basis valt niet: overleef 6 minuten. Sterren voor de HP die je basis overhoudt.'},
  {name:'Vesting',iv:28,n:5,g:.5,types:T6,hp:2.35,base:3500,gold:250,et:4,etd:1.2,par:[480,660],
@@ -247,7 +247,7 @@ const post=u=>HOLD+RANK_X[u.t]-(u.y%9); // y differs per unit, so a rank does no
 function holdMove(u,d,tgt,near,dt){
  const back=d.heal||d.shot,on=G.foeX<HOLD+ZONE;let to=post(u);
  if(on&&d.heal)to=Math.max(to,G.mf-90);
- else if(on&&tgt&&tgt.x<HOLD+ZONE){if(near)return;to=back?Math.max(to,Math.min(tgt.x-d.rng+8,G.mf-(u.t=='mage'?52:38))):tgt.x-(d.rng-4)*Math.sign(tgt.x-u.x||1)}
+ else if(on&&tgt&&tgt.x<HOLD+ZONE){if(back)to=Math.max(to,G.mf-(u.t=='mage'?56:38));else if(near)return;else to=tgt.x-(d.rng-4)*Math.sign(tgt.x-u.x||1)}
  const dx=to-u.x,st=d.spd*dt;if(Math.abs(dx)>3)u.x+=Math.sign(dx)*Math.min(st,Math.abs(dx));
 }
 function act(u,dt){

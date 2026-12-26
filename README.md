@@ -198,8 +198,8 @@ Doel van de balans:
 Resultaat op Normaal met `prof` (N=24; winpercentage en gemiddelde tijd van de winsten). De levels zijn bewust zwaar: een goede menselijke speler speelt beter dan deze bots.
 
 ```
-smart  L1 100% 3.4m | L2 79% 2.7m | L3 88% 4.5m | L4 83% 4.6m | L5 46% 6.0m | L6 92% 5.5m | L7 79% 3.7m | L8 88% 4.2m | L9 75% 6.0m
-tech   L1 100% 3.4m | L2 100% 5.2m | L3 13% 3.5m | L4 0%  | L5 13% 6.0m | L6 13% 5.3m | L7 17% 4.8m | L8 58% 6.5m | L9 71% 6.1m
+smart  L1 100% 3.4m | L2 83% 2.7m | L3 88% 4.1m | L4 75% 4.5m | L5 79% 6.0m | L6 92% 5.2m | L7 92% 4.0m | L8 96% 5.0m | L9 83% 5.8m
+tech   L1 100% 3.4m | L2 100% 5.2m | L3 8% 4.9m | L4 0%  | L5 4% 6.0m | L6 25% 5.8m | L7 38% 5.9m | L8 50% 6.3m | L9 67% 5.9m
 ```
 
 Op Extreem wint geen enkele bot meer dan af en toe een level (de bots spelen zwakker dan een mens; Extreem is wel uit te spelen).
