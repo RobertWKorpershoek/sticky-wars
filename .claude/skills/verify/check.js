@@ -64,10 +64,10 @@ async function browser(){
    for(let k=0;k<1800&&!G.over;k++){update(.05);if(k%100==0){cam=k%1400;draw()}}
    if(![G.gold,G.kn,G.pb,G.eb,...G.u.flatMap(u=>[u.x,u.hp])].every(Number.isFinite))out.push(i+1)}return out});
   T('alle levels draaien zonder NaN',!nan.length,'level '+nan.join(', '));
-  // the level text on the field (phones) must not run into the minimap; known issue: reported, does not fail the run
-  const hits=await p.evaluate(()=>{const out=[];for(let i=0;i<=LEVELS.length;i++){start(i);G.wave=12;HUD.chk=1;draw();if(!HUD.onField)continue;
-   ctx.font=FS.info;if(VW-10-ctx.measureText(HUD.short).width<MM.x+MM.w+4)out.push(i<LEVELS.length?i+1:'Eindeloos')}return out});
-  if(hits.length)console.log(`LET OP ${name} · leveltekst loopt door de minimap: level ${hits.join(', ')}`);
+  // the level text on the field (phones) must not run into the minimap, also late in a level with big numbers
+  const hits=await p.evaluate(()=>{const out=[];for(let i=0;i<=LEVELS.length;i++){start(i);G.wave=48;HUD.chk=1;draw();draw();if(!HUD.onField)continue;
+   if(infoLines().some(l=>VW-10-ctx.measureText(l).width<MM.x+MM.w+6))out.push(i<LEVELS.length?i+1:'Eindeloos')}return out});
+  T('leveltekst vrij van de minimap',!hits.length,'level '+hits.join(', '));
   // win and lose, and is the win saved?
   await p.evaluate(()=>{start(0);G.eb=0;update(.05)});await p.waitForSelector('#ovin.win');await shot('3-gewonnen');
   await p.evaluate(()=>{start(1);G.pb=0;update(.05)});await p.waitForSelector('#ovin.lose .tip');await shot('4-verloren');
