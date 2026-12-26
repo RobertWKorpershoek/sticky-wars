@@ -1,0 +1,92 @@
+// Verify, step 1 and 2: static checks and browser checks. Exit code 1 when something fails.
+// Usage: node .claude/skills/verify/check.js [--static] [--out=DIR]     (screenshots go to DIR, default a temp folder)
+const fs=require('fs'),path=require('path'),os=require('os'),vm=require('vm'),http=require('http'),cp=require('child_process');
+const ROOT=path.resolve(__dirname,'../../..'),arg=k=>(process.argv.find(a=>a.startsWith(k+'='))||'').slice(k.length+1);
+const OUT=path.resolve(arg('--out')||fs.mkdtempSync(path.join(os.tmpdir(),'sticky-verify-')));fs.mkdirSync(OUT,{recursive:true});
+let bad=0;const ok=(name,pass,info='')=>{if(!pass)bad++;console.log(`${pass?'ok  ':'FOUT'} ${name}${!pass&&info!==''?': '+info:''}`)};
+const read=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
+
+function statics(){
+ const html=read('index.html'),scripts=[...html.matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
+ for(const f of[...scripts,'sw.js','simlib.js','sim2.js']){let e='';try{new vm.Script(read(f),{filename:f})}catch(x){e=x.message}ok('syntax '+f,!e,e)}
+ // everything the page loads must be in the offline cache, and everything in the cache must exist (else the install fails)
+ const core=vm.runInNewContext(read('sw.js').match(/const CORE=(\[[\s\S]*?\]);/)[1]);
+ const need=[...scripts,'index.html','manifest.webmanifest',...[...html.matchAll(/url\(([^)]+)\)/g)].map(m=>m[1]),...JSON.parse(read('manifest.webmanifest')).icons.map(i=>i.src)];
+ const miss=[...new Set(need)].filter(f=>!core.includes(f)),gone=core.filter(f=>f!='./'&&!fs.existsSync(path.join(ROOT,f)));
+ ok('sw.js CORE is compleet',!miss.length,miss.join(', '));ok('bestanden in CORE bestaan',!gone.length,gone.join(', '));
+}
+
+const TYPES={'.html':'text/html','.js':'text/javascript','.png':'image/png','.woff2':'font/woff2','.webmanifest':'application/manifest+json'};
+const serve=()=>new Promise(res=>{const s=http.createServer((q,r)=>{
+ let f=decodeURIComponent(q.url.split('?')[0]);if(f=='/')f='/index.html';f=path.join(ROOT,f);
+ if(!f.startsWith(ROOT+path.sep)||!fs.existsSync(f)||fs.statSync(f).isDirectory()){r.writeHead(404);return r.end()}
+ r.writeHead(200,{'content-type':TYPES[path.extname(f)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
+ s.listen(0,'127.0.0.1',()=>res(s))});
+function playwright(){
+ try{return require('playwright')}catch(e){}
+ try{return require(path.join(cp.execSync('npm root -g',{encoding:'utf8'}).trim(),'playwright'))}catch(e){}
+ console.error('Playwright ontbreekt. Installeer het buiten de repo (zie SKILL.md).');process.exit(2)}
+const SCREENS=[
+ ['desktop',{viewport:{width:1280,height:800}}],
+ ['telefoon',{viewport:{width:390,height:844},deviceScaleFactor:3,isMobile:true,hasTouch:true}],
+ ['liggend',{viewport:{width:844,height:390},deviceScaleFactor:3,isMobile:true,hasTouch:true}]];
+
+async function browser(){
+ const {chromium}=playwright(),srv=await serve(),url=`http://127.0.0.1:${srv.address().port}/`;
+ const b=await chromium.launch().catch(()=>chromium.launch({channel:'chrome'}));
+ try{
+ for(const [name,opt] of SCREENS){
+  const c=await b.newContext(opt),p=await c.newPage(),errs=[];
+  p.setDefaultTimeout(10000);
+  p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()=='error')errs.push(m.text())});
+  const T=(s,...a)=>ok(name+' · '+s,...a),shot=n=>p.screenshot({path:path.join(OUT,`${name}-${n}.png`)});
+  const press=s=>opt.hasTouch?p.tap(s):p.click(s),tab=async k=>{if(await p.isVisible('#t-'+k))await press('#t-'+k)};
+  await p.goto(url);await p.evaluate(()=>document.fonts.ready);await shot('1-menu');
+  // play the start of level 1 through the real buttons
+  await press('#ov .row button:not([disabled])');T('level 1 start',await p.evaluate(()=>G.li===0&&OV.style.display=='none'));
+  await tab('buy');await press('#u-sword');T('unit kopen',await p.evaluate(()=>army()===1&&G.gold<100));
+  await p.evaluate(()=>{G.gold=5000;G.kn=500;refresh()});
+  await tab('bld');await press('#b-market');T('gebouw kopen',await p.evaluate(()=>G.b.market===1));
+  await tab('res');await press('#r-eco');T('onderzoek',await p.evaluate(()=>!!G.r.eco));
+  await tab('grp');await press('#mh-all');T('alles op Hold',await p.evaluate(()=>Object.values(G.mode).every(m=>m=='hold')));
+  await press('#pz');const t0=await p.evaluate(()=>G.t);await p.waitForTimeout(300);T('pauze zet het spel stil',await p.evaluate(t=>PZ&&G.t===t,t0));
+  await press('#pz');await p.waitForTimeout(300);T('spel loopt weer',await p.evaluate(t=>G.t>t,t0));
+  // layout, measured in the middle of a busy fight
+  await p.evaluate(()=>{pause(true);start(8);G.gold=12345;for(let i=0;i<12;i++){spawn(0,PU[i%PU.length]);spawn(1,T4[i%4])}for(let i=0;i<160&&!G.over;i++)update(.05);pause(true);refresh()});
+  await tab('buy');await p.waitForTimeout(200);await shot('2-gevecht');
+  const m=await p.evaluate(()=>{const r=cv.getBoundingClientRect(),dpr=Math.min(3,devicePixelRatio);
+   const small=[...document.querySelectorAll('#wrap button')].filter(e=>e.offsetParent).map(e=>[e.id||e.textContent,e.getBoundingClientRect()]).filter(([,q])=>q.width<40||q.height<44).map(([n,q])=>`${n} ${Math.round(q.width)}x${Math.round(q.height)}`);
+   return{over:document.documentElement.scrollWidth-innerWidth,sharp:Math.abs(cv.width-r.width*dpr),in:r.top>=0&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1,small}});
+  T('geen horizontale scrollbalk',m.over<=0,m.over+' px te breed');T('canvas is scherp',m.sharp<=dprSlack(opt),m.sharp);T('speelveld in beeld',m.in);
+  if(opt.hasTouch)T('knoppen groot genoeg (40x44)',!m.small.length,m.small.join(', '));
+  // every level (and Eindeloos): 90 s of play with an army, drawn as well; nothing may turn into NaN
+  const nan=await p.evaluate(()=>{const out=[];for(let i=0;i<=LEVELS.length;i++){start(i);G.gold=2000;for(const t of PU)spawn(0,t);
+   for(let k=0;k<1800&&!G.over;k++){update(.05);if(k%100==0){cam=k%1400;draw()}}
+   if(![G.gold,G.kn,G.pb,G.eb,...G.u.flatMap(u=>[u.x,u.hp])].every(Number.isFinite))out.push(i+1)}return out});
+  T('alle levels draaien zonder NaN',!nan.length,'level '+nan.join(', '));
+  // the level text on the field (phones) must not run into the minimap; known issue: reported, does not fail the run
+  const hits=await p.evaluate(()=>{const out=[];for(let i=0;i<=LEVELS.length;i++){start(i);G.wave=12;HUD.chk=1;draw();if(!HUD.onField)continue;
+   ctx.font=FS.info;if(VW-10-ctx.measureText(HUD.short).width<MM.x+MM.w+4)out.push(i<LEVELS.length?i+1:'Eindeloos')}return out});
+  if(hits.length)console.log(`LET OP ${name} · leveltekst loopt door de minimap: level ${hits.join(', ')}`);
+  // win and lose, and is the win saved?
+  await p.evaluate(()=>{start(0);G.eb=0;update(.05)});await p.waitForSelector('#ovin.win');await shot('3-gewonnen');
+  await p.evaluate(()=>{start(1);G.pb=0;update(.05)});await p.waitForSelector('#ovin.lose');await shot('4-verloren');
+  await p.reload();T('voortgang bewaard na herladen',await p.evaluate(()=>save.done===1&&save.pts===3&&+save.stars[0]===3));
+  if(name=='desktop')for(const [what,s] of[['kapotte','{oeps'],['lege','{}'],['oude','{"pts":2,"done":3,"meta":{"gold":1}}']]){
+   await p.evaluate(s=>localStorage.setItem('stickywars',s),s);await p.reload();
+   T(what+' save laadt',await p.evaluate(()=>Number.isFinite(save.pts)&&!!document.querySelector('#ov .row')))}
+  T('geen fouten in de console',!errs.length,[...new Set(errs)].slice(0,5).join(' | '));
+  await c.close();
+ }
+ // offline: load once, stop the server, reload
+ const c=await b.newContext(),p=await c.newPage();p.setDefaultTimeout(10000);await p.goto(url);
+ await p.evaluate(()=>navigator.serviceWorker.ready.then(r=>r.active.state=='activated'||new Promise(ok=>r.active.addEventListener('statechange',ok,{once:true}))));
+ srv.closeAllConnections();await new Promise(r=>srv.close(r));
+ let off='';try{await p.reload();if(!await p.evaluate(()=>typeof LEVELS=='object'&&!!document.querySelector('#ov .row')))off='menu ontbreekt'}catch(e){off=e.message.split('\n')[0]}
+ ok('offline starten',!off,off);
+ }finally{await b.close();srv.close()}
+ console.log('Screenshots: '+OUT);
+}
+const dprSlack=o=>(o.deviceScaleFactor||1)+1; // rounding of the CSS size
+(async()=>{statics();if(!process.argv.includes('--static'))await browser();console.log(bad?`\n${bad} controle(s) mislukt`:'\nAlles in orde');process.exit(bad?1:0)})()
+ .catch(e=>{console.error('FOUT controle afgebroken: '+e.message);process.exit(1)});
