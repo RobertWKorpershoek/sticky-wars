@@ -131,6 +131,12 @@ async function browser(){
   T('uitleg in het eerste potje',!uitleg.length,uitleg.join(', '));
   T('elke knop zegt wat hij doet',await p.evaluate(()=>{start(8);G.r.eco=G.r.mil=1;ui();return[...document.querySelectorAll('#buy button,#bld button,#res button')].every(b=>b.querySelector('small')?.textContent.length>5&&b.firstElementChild.textContent.length>3)}));
   T('Pijlenregen legt zichzelf uit',await p.evaluate(t=>{start(0);G.ab=0;refresh();const b=$('ab');return b.classList.contains('rdy')&&b.textContent.includes('Q')==!t&&COACH.find(x=>x[0]=='rain')[4]().includes('press Q')==!t&&b.scrollWidth<=b.clientWidth+1},!!opt.hasTouch));
+  // a rider who has killed his prey turns back to the fight, and only goes for the base when nobody is near
+  T('ruiter keert om na zijn prooi',await p.evaluate(()=>{start(5);G.wt=1e5;G.sq=[];const put=(m,t,x,h)=>{spawn(m,t,h);const u=G.u[G.u.length-1];u.x=x;return u};setMode('all','hold');const s=put(0,'sword',290,90),r=put(1,'rider',150,30);for(let i=0;i<40;i++)act(r,.05);const om=r.x>200&&G.pb==1000;G.u=[r];r.x=130;for(let i=0;i<60;i++)act(r,.05);return om&&G.pb<1000}));
+  // Barracks and Range can be switched off and on again
+  T('Barracks aan en uit',await p.evaluate(()=>{start(1);G.wt=1e5;G.gold=2000;refresh();if($('o-barracks'))return false;$('b-barracks').click();const o=$('o-barracks');if(!o||o.textContent.length<20)return false;const n=()=>army(),run=()=>{for(let i=0;i<320;i++)update(.05)};o.click();run();const uit=n();$('o-barracks').click();run();draw();return uit==0&&n()==2}));
+  // towers: an archer on top, and the reach shows after building and after a tap
+  T('bereik van de torens',await p.evaluate(()=>{start(1);G.wt=1e5;G.gold=900;buyB('tower');if(!G.reach||G.reach.team!=0)return false;draw();for(let i=0;i<100;i++)update(.05);if(G.reach)return false;cam=0;tapField({x:PB+90,y:GY-40});const a=G.reach&&G.reach.team===0;cam=W-VW;tapField({x:etx(0)-cam,y:GY-40});draw();const b=G.reach.team===1;G.reach=null;tapField({x:300,y:GY-40});return a&&b&&!G.reach}));
   // the king: the slam hits who stays, misses who runs, and a stuck club means double damage
   const king=await p.evaluate(()=>{const bad=[],game=hold=>{start(8);G.wt=1e4;G.st=1e4;G.eb=G.ebMax=1e9;G.t=60;G.sq=[];G.L={...G.L,siege:null,boss:null};for(let i=0;i<8;i++)spawn(0,'sword',9);G.u.forEach(u=>u.x=900+u.y);
     spawn(1,'king',50);const k=G.u[G.u.length-1];k.x=980;let n=0;while(!(k.sl>0)&&n++<400)update(.05);if(!G.slam)bad.push('geen klap');setMode('all',hold?'hold':'attack');draw();
