@@ -123,7 +123,7 @@ function bases(){
 const BLAB={barracks:'B',range:'R',library:'L',market:'M'};
 function buildings(){
  let bx=PB+280;ctx.font='700 14px '+HEAD;ctx.textAlign='left';ctx.strokeStyle=INK;ctx.lineWidth=2;
- for(const k in BLAB)for(let i=0;i<G.b[k];i++){ctx.fillStyle=G.off[k]?SAND:GOLD;ctx.fillRect(bx,GY-26,24,26);ctx.strokeRect(bx,GY-26,24,26);ctx.fillStyle=INK;ctx.fillText(BLAB[k],bx+7,GY-8);bx+=28}
+ for(const k in BLAB)for(let i=0;i<G.b[k];i++){ctx.fillStyle=GOLD;ctx.fillRect(bx,GY-26,24,26);ctx.strokeRect(bx,GY-26,24,26);ctx.fillStyle=INK;ctx.fillText(BLAB[k],bx+7,GY-8);bx+=28}
  for(let i=0;i<G.b.tower;i++){const tx=PB+90+i*55;ctx.fillStyle=RED2;ctx.fillRect(tx-8,GY-55,16,55);ctx.strokeRect(tx-8,GY-55,16,55);ctx.fillStyle=INK;ctx.fillRect(tx-12,GY-62,24,8);guard(tx,0,G.tcd[i]);ctx.strokeStyle=INK;ctx.lineWidth=2}
  for(let i=0;i<G.etcd.length;i++){const tx=etx(i);ctx.fillStyle='#3B352D';ctx.fillRect(tx-8,GY-55,16,55);ctx.strokeRect(tx-8,GY-55,16,55);ctx.fillStyle=INK;ctx.fillRect(tx-12,GY-62,24,8);guard(tx,1,G.etcd[i]);ctx.strokeStyle=INK;ctx.lineWidth=2}
 }
