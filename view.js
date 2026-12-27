@@ -55,6 +55,7 @@ cv.addEventListener('pointermove',e=>{
  if(!drag){if(e.pointerType=='mouse')mx=pos(e).x;return} // edge scrolling only for a real mouse
  if(e.pointerId!==drag.id)return;
  if(drag.mm)return camTo(pos(e).x);
+ if(G&&G.ct)G.ct.look=0;
  cam-=(e.clientX-drag.cx)*VW/cv.getBoundingClientRect().width;clampCam();drag.cx=e.clientX;
  drag.tr.push([performance.now(),cam]);if(drag.tr.length>12)drag.tr.shift();
 });
@@ -64,7 +65,7 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')mx=-1});
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();keys[k]=1;
  if(!G||coach||OV.style.display=='block'||e.ctrlKey||e.metaKey||e.altKey)return;
  const n=+k;if(n>=1&&n<=PU.length&&!G.over)buyU(PU[n-1]);
- else if(k==' '){e.preventDefault();pause()}else if(k=='q')cast();else if(k=='x')fast();else if(k=='r')flee();
+ else if(k==' '){e.preventDefault();pause()}else if(k=='q')cast();else if(k=='x')fast();else if(k=='r')flee();else if(k=='c'){if(G.ct)pull();else sendMen()}
 });
 addEventListener('keyup',e=>{keys[(e.key||'').toLowerCase()]=0});
 addEventListener('blur',()=>{keys={};mx=-1});

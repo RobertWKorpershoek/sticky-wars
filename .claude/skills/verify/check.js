@@ -121,18 +121,24 @@ async function browser(){
    if(x('archer')>Math.max(x('sword'),x('shield'),x('spear'))||x('monk')>x('archer'))bad.push('schutters lopen voorop');
    e.hp=0;run(200);if(!rows()||Math.abs(x('sword')-old)>12)bad.push('gaat niet terug');return bad});
   T('opstelling bij Hold',!form.length,form.join(', '));
-  // catching the Giant: beaten down but not killed, tied, hauled home, kept for good; and he breaks loose when the men die
+  // catching the Giant: only in view, four of your own men, beaten down but not killed, hauled home by tapping, kept for good; and every way it fails
   const vang=await p.evaluate(()=>{const bad=[],old=[save.done,save.caught];save.done=9;save.caught={};
-   const set=()=>{start(6);G.wt=1e5;G.sq=[];G.gold=900;for(let i=0;i<10;i++)spawn(0,'sword',6);G.u.forEach(u=>u.x=900+u.y);spawn(1,'giant');const g=G.u[G.u.length-1];g.x=1000;return g},go=(f,n=3000)=>{let i=0;while(!f()&&i++<n)update(.05);return f()};
-   let g=set();draw();if($('catch').hidden)bad.push('geen knop');$('catch').click();if(!G.ct||G.gold>760)bad.push('mannen vertrekken niet');
-   if(!go(()=>G.ct&&G.ct.st=='go'))bad.push('wordt niet zwak');const h=g.hp;G.ab=0;cam=800;cast();if(g.hp<h||h<g.max*.39)bad.push('leger slaat door');
-   if(!go(()=>G.ct&&G.ct.st=='haul'))bad.push('touwen niet vast');draw();const x=g.x;for(let i=0;i<20;i++)update(.05);if(!(g.x<x))bad.push('wordt niet gesleept');
-   if(!go(()=>save.caught.giant)||!DEMO||$('ov').style.display!='block')bad.push('niet gevangen');if(G.u.some(u=>u.t=='rope'||u.team&&u.t=='giant'))bad.push('blijft staan');
+   const mk=()=>{start(6);G.wt=1e5;G.sq=[];for(let i=0;i<12;i++)spawn(0,i%3?'sword':'archer',6);G.u.forEach(u=>u.x=900+u.y);spawn(1,'giant');const g=G.u[G.u.length-1];g.x=1000;cam=700;return g},go=(f,tap=0,n=3000)=>{let i=0;while(!f()&&i++<n){if(tap&&i%7==0)pull();update(.05);G.sq=[]}return f()},st=s=>()=>G.ct&&G.ct.st==s;
+   let g=mk();cam=0;draw();if(!$('catch').hidden)bad.push('label terwijl hij niet in beeld is');cam=700;draw();if($('catch').hidden||$('catch').disabled)bad.push('geen label');
+   const r=$('catch').getBoundingClientRect(),f=$('stage').getBoundingClientRect();if(r.left<f.left-1||r.right>f.right+1||r.top<f.top-1||r.width>f.width*.5||r.height<43)bad.push('label past niet');
+   $('catch').click();if(!G.ct||G.u.filter(u=>u.t=='rope').length!=4||army()!=12)bad.push('niet vier eigen mannen');
+   if(!go(st('go')))bad.push('wordt niet zwak');const h=g.hp;G.ab=0;cast();if(g.hp<h||h<g.max*.39)bad.push('leger slaat door');
+   if(!go(st('haul')))bad.push('touwen niet vast');draw();if($('pull').hidden||!$('catch').hidden)bad.push('geen trekknop');let x=g.x;for(let i=0;i<30;i++){if(i%5==0)pull();update(.05)}if(!(g.x<x-10))bad.push('trekken helpt niet');G.sq=[];
+   if(!go(()=>save.caught.giant,1)||!DEMO||$('ov').style.display!='block')bad.push('niet gevangen');if(G.u.some(u=>u.t=='rope'||u.team&&u.t=='giant'))bad.push('mannen niet terug');
    for(let k=0;k<900&&!(DEMO.g&&DEMO.g.done>0);k++)demoStep(.03);if(!DEMO.g.u.some(u=>!u.team))bad.push('demo loopt slecht af');ready();
    if(JSON.parse(localStorage.getItem(SKEY)).caught.giant!=1)bad.push('niet bewaard');G.gold=2000;refresh();$('u-giant').click();$('u-giant').click();if(G.u.filter(u=>!u.team&&u.t=='giant').length!=1)bad.push('hooguit een');
-   draw();if(!$('catch').hidden)bad.push('knop blijft staan');start(0);if($('u-giant'))bad.push('te vroeg te koop');start(DAILY_LI);if($('u-giant'))bad.push('in de daily');
-   save.caught={};g=set();sendMen();go(()=>G.ct.st=='haul');for(const m of G.ct.men)m.hp=0;update(.05);if(G.ct||g.mark||g.tied||save.caught.giant)bad.push('breekt niet los');const y=g.hp;hit(g,10);if(g.hp>=y)bad.push('blijft onkwetsbaar');if(G.lost)bad.push('mannen tellen als verlies');
-   [save.done,save.caught]=old;store();$('ov').style.display='none';return bad});
+   start(0);if($('u-giant'))bad.push('te vroeg te koop');start(DAILY_LI);if($('u-giant'))bad.push('in de daily');
+   save.caught={};g=mk();sendMen();go(st('haul'));x=g.x;if(!go(()=>!G.ct)||!(g.x>x)||g.mark||g.tied)bad.push('loopt niet terug zonder trekken');const y=g.hp;hit(g,10);if(g.hp>=y)bad.push('blijft onkwetsbaar');
+   g=mk();sendMen();go(st('haul'));for(const m of[...G.ct.men])hit(m,1e5);update(.05);if(G.ct||save.caught.giant||G.lost!=4)bad.push('breekt niet los');
+   g=mk();G.u.splice(0,6);draw();if(!$('catch').disabled)bad.push('kan met te klein leger');
+   G.sq=[];for(let i=0;i<6;i++)spawn(0,'sword',6);G.u.forEach(u=>{if(!u.team)u.x=900});sendMen();let k=0;while(!st('haul')()&&k++<3000)update(.05);if(G.sq.filter(q=>q.t=='rider').length<6)bad.push('geen reddingsgolf');
+   for(const c of[{},{giant:1}]){save.caught=c;showCamp();if(!$('zoo'))bad.push('niet in het kamp');showMenu()}save.done=2;save.caught={};showCamp();if($('zoo'))bad.push('verklapt te vroeg');
+   [save.done,save.caught]=old;store();showMenu();$('ov').style.display='none';return bad});
   T('Giant vangen',!vang.length,vang.join(', '));
   // first game: every explanation once, the game stands still, the card and the frame are in view, and the frame fits what it explains
   const uitleg=await p.evaluate(async()=>{const bad=[],old=[save.done,save.coach],wait=ms=>new Promise(r=>setTimeout(r,ms));save.done=0;save.coach={};start(0);const seenK=[];

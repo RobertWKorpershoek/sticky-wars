@@ -16,7 +16,7 @@ const UT={
  giant:{n:'Giant',lv:6,cost:350,hp:400,dmg:30,rng:32,cd:1.8,spd:30,col:'#333',bounty:150,foe:1,sz:1.6,splash:20},
  cat:{n:'Catapult',hp:140,dmg:24,rng:500,cd:4.5,spd:24,col:'#7a5230',bounty:100,foe:1,siege:2.5,shot:'rock'},
  // the men with ropes of catch.js: they do not fight
- rope:{n:'Rope man',hp:45,dmg:0,rng:0,cd:9,spd:125,col:'#444',bounty:0,foe:1},
+ rope:{n:'Rope man',hp:60,dmg:0,rng:0,cd:9,spd:125,col:'#444',bounty:0,foe:1},
  // boss of level 9 (L.boss)
  // His trick is the slam (SLAM): he lifts his club, a red patch shows where it lands. Whoever is on Hold runs out of it.
  // If he hits nobody the club is stuck and he takes double damage until he has pulled it out
@@ -26,7 +26,7 @@ const PU=Object.keys(UT).filter(t=>!UT[t].foe); // same order as the keys 1-7
 const T4=['sword','archer','spear','mage'],T5=[...T4,'shield'],T6=[...T5,'rider'];
 // Counters: damage multiplier of attacker against target. Spear > rider > archer > spear; rider > mage > shield > archer.
 // 'tower' is every tower and the Arrow Rain. A shield stops arrows, not magic
-const VS={spear:{rider:2},rider:{archer:2,mage:3,monk:2,cat:3},mage:{shield:1.6,rider:.5},archer:{shield:.4,spear:1.5},tower:{shield:.7}};
+const VS={spear:{rider:2},rider:{rope:1.6,archer:2,mage:3,monk:2,cat:3},mage:{shield:1.6,rider:.5},archer:{shield:.4,spear:1.5},tower:{shield:.7}};
 const vs=(a,t)=>VS[a]&&VS[a][t]||1;
 const SLAM={wait:7,warn:2.4,r:125,dmg:150,stuck:5};
 // Nobody explains the counters in the game: you meet every unit on a card with a small real fight (MEET), see the next
@@ -187,7 +187,7 @@ const ucost=t=>Math.round(cm('cu',UT[t].cost)*(G.L.uc||1));
 const PROD={barracks:1.6,range:1.6,market:1.45};
 const bcost=k=>Math.round(cm('cb',BLD[k].cost)*(k=='tower'?1+.25*G.b.tower:PROD[k]?Math.pow(PROD[k],G.b[k]):1+.3*G.b[k]));
 // army limit: you can't buy units, and Barracks/Range pause, while you have CAP units on the field
-let CAP=50;const army=()=>{let n=0;for(const u of G.u)if(u.team==0&&u.hp>0&&u.t!='rope')n++;return n};
+let CAP=50;const army=()=>{let n=0;for(const u of G.u)if(u.team==0&&u.hp>0)n++;return n};
 const met=t=>UT[t].lv<=G.li&&(!G.L.only||G.L.only.includes(t)); // introduced in this level or earlier; other units stay out of sight
 const locked=t=>!met(t)||!G.L.daily&&UT[t].lv!=G.li&&UT[t].need&&!G.r[UT[t].need];
 const bldOpen=k=>(BLD[k].lv||0)<=G.li&&!(k=='tower'&&G.L.noTower)&&!(G.L.only&&(k=='barracks'&&!met('sword')||k=='range'&&!met('archer')));
@@ -314,7 +314,7 @@ function slam(u,dt){
 function act(u,dt){
  const d=UT[u.t],dir=u.team?-1:1,rng=d.rng,ox=u.x;u.cd-=dt;
  if(u.tied)return;
- if(u.t=='rope'){if(u.home&&(run(u,PB-u.x,d.spd,dt),u.x<=PB+2))u.gone=1;return}
+ if(u.t=='rope'){if(u.fl>0)u.fl-=dt;return} // catchStep() moves them
  if(u.t=='king'&&slam(u,dt)){u.ma*=.8;if(u.fl>0)u.fl-=dt;return}
  // run for it: a group on Hold leaves the red patch
  if(G.slam&&!u.team&&G.mode[u.t]=='hold'&&u.x>G.slam.a-12&&u.x<G.slam.b+12){u.x-=d.spd*1.3*(G.L.spd||1)*dt;u.ph+=d.spd*(G.L.spd||1)*dt*.16;u.ma+=(1-u.ma)*Math.min(1,dt*8);if(u.fl>0)u.fl-=dt;return}
@@ -389,7 +389,7 @@ function hit(o,dm,ranged,by){
  o.hp-=dm;if(!ranged)o.fl=.12;
  if(o.hp<=0&&!o.dead){o.dead=1;
   if(o.team==1){const g=UT[o.t].bounty*(G.L.bty||BTY)*(1+.1*P('bty'))*ecoM();G.gold+=g;G.kills++;G.ft.push({x:o.x,y:o.y,s:'+'+Math.round(g),c:'#9a6b00',k:1})}
-  else if(o.t!='rope'){G.lost++;if(by&&vs(by,o.t)>1)G.kb[by]=(G.kb[by]||0)+1}}
+  else{G.lost++;if(by&&vs(by,o.t)>1)G.kb[by]=(G.kb[by]||0)+1}}
 }
 function cast(){
  if(!G||G.over||G.ab>0)return;
