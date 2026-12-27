@@ -76,25 +76,35 @@ De speler ontdekt dit via de introductiekaarten (`MEET`), een rode vonk bij een 
 
 Elk level na het eerste heeft een eigen twist, zodat niet steeds dezelfde aanpak (markets, barracks, torens, verdedigen, dan met een groot leger aanvallen) werkt. De twist staat in het menu en verschijnt bij de start; een aftelklok staat rechtsboven in het speelveld.
 
-| Level | Naam | Twist | ★★★ binnen | ★★ binnen | Vijand-basis | Startgeld | Vijandtorens | Punten (3★) | Nieuwe vijand |
-|---|---|---|---|---|---|---|---|---|---|
-| 1 | Eerste schermutseling | geen (met tips) | 4:30 | 7:00 | 800 | 100 | 1 | 3 | |
-| 2 | Overval | na 3:00 komt het hoofdleger (28 units, 2,4x HP): breek de basis voor die tijd | 3:00 | 4:30 | 1100 | 150 | 1 | 5 | Archer |
-| 3 | Belegering | de eerste 90 s elke 7 s 4 vijanden: eerst verdedigen, dan bouwen | 4:00 | 6:00 | 1400 | 300 | 1 | 7 | Schilddrager |
-| 4 | Plunderaars | geen passief inkomen en geen Markets; kill-geld is 130% van de bounty | 5:00 | 7:00 | 1800 | 500 | 1 | 9 | Spearman |
-| 5 | Volhouden | de vijandelijke basis valt niet: overleef 6:00 tegen snel groeiende golven | basis ≥80% | basis ≥40% | – | 250 | 1 | 11 | Mage |
-| 6 | Vesting | 4 vijandtorens (1,2x schade), weinig golven (elke 28 s): rustig opbouwen, dan doorbreken | 8:00 | 11:00 | 3500 | 250 | 4 | 13 | Ruiter |
-| 7 | Wapenwedloop | half inkomen, 2,5x Knowledge, onderzoek half zo duur | 5:00 | 7:30 | 3800 | 250 | 1 | 15 | Reus |
-| 8 | Tegenaanval | elke treffer op de vijandelijke basis stuurt een extra golf van 1,8x de grootte (hooguit elke 12 s) | 7:00 | 11:00 | 4400 | 300 | 2 | 17 | Katapult |
-| 9 | Eindstrijd | 45 s belegering, daarna de Reuzenkoning (2200 HP): hij komt zodra de basis onder 40% zakt, of na 7:00 | 7:00 | 11:00 | 5200 | 400 | 2 | 19 | Reuzenkoning |
+| Level | Naam | Twist | Vijand-basis | Startgeld | Vijandtorens | Punten (alle sterren) | Nieuwe vijand |
+|---|---|---|---|---|---|---|---|
+| 1 | Eerste schermutseling | geen (met tips) | 800 | 100 | 1 | 3 | |
+| 2 | Overval | na 3:00 komt het hoofdleger (28 units, 2,4x HP): breek de basis voor die tijd | 1100 | 150 | 1 | 5 | Archer |
+| 3 | Belegering | de eerste 90 s elke 7 s 4 vijanden: eerst verdedigen, dan bouwen | 1400 | 300 | 1 | 7 | Schilddrager |
+| 4 | Plunderaars | geen passief inkomen en geen Markets; kill-geld is 130% van de bounty | 1800 | 500 | 1 | 9 | Spearman |
+| 5 | Volhouden | de vijandelijke basis valt niet: overleef 6:00 tegen snel groeiende golven | – | 250 | 1 | 11 | Mage |
+| 6 | Vesting | 4 vijandtorens (1,2x schade), weinig golven (elke 28 s): rustig opbouwen, dan doorbreken | 3500 | 250 | 4 | 13 | Ruiter |
+| 7 | Wapenwedloop | half inkomen, 2,5x Knowledge, onderzoek half zo duur | 3800 | 250 | 1 | 15 | Reus |
+| 8 | Tegenaanval | elke treffer op de vijandelijke basis stuurt een extra golf van 1,8x de grootte (hooguit elke 12 s) | 4400 | 300 | 2 | 17 | Katapult |
+| 9 | Eindstrijd | 45 s belegering, daarna de Reuzenkoning (3000 HP): hij komt zodra de basis onder 40% zakt, of na 7:00 | 5200 | 400 | 2 | 19 | Reuzenkoning |
 
-**Reuzenkoning** (level 9): een eindbaas met 2200 HP (keer de HP-factor van het level), 55 schade met splash, traag. Hij verschijnt met een golf bij de vijandelijke basis. Je moet dus klaar zijn als je de basis onder 40% duwt: te vroeg lok je hem uit voor je leger sterk genoeg is, te laat (na 7:00) komt hij toch, terwijl de golven inmiddels groter zijn. Een minuut van tevoren krijg je een waarschuwing.
+**Reuzenkoning** (level 9): een eindbaas met 3000 HP (keer de HP-factor van het level). Hij komt zodra de basis onder 40% zakt, of na 7:00. Zijn truc is de klap: hij heft zijn knots en een rode vlek laat zien waar die neerkomt (2,4 s, sneller onder de helft van zijn HP). Units op Hold rennen eruit; met de knop *Terug!* (toets R) doe je dat met je hele leger tegelijk. Raakt hij niemand, dan zit zijn knots 5 seconden vast en krijgt hij dubbele schade. Een introductiekaart laat dat zien zonder het uit te leggen. Getallen in `SLAM`.
 
-**Sterren**: elke gewonnen level levert 1 tot 3 sterren op. 3 sterren als je binnen de eerste tijd wint, 2 binnen de tweede, anders 1. Bij Volhouden tellen alleen de HP van je basis: 3 sterren vanaf 80%, 2 vanaf 40%. Zakt je basis onder de helft van zijn HP, dan kost dat 1 ster (je houdt er altijd minstens 1). De sterren staan in het menu en op het overwinningsscherm.
+**Sterren**: elk level heeft drie sterren. De eerste is voor winnen, de andere twee zijn doelen die een ander plan vragen (`goals` per level, soorten in `GOAL`). Ze hoeven niet in één potje.
 
-Sterren leveren upgradepunten op: 3 sterren zijn evenveel punten als in de kolom hierboven (3 + 2 per level), 1 of 2 sterren een derde of twee derde daarvan (afgerond). Speel je een level opnieuw, dan krijg je alleen punten voor sterren die je nog niet had. Alle sterren samen leveren 99 punten op; alle upgrades kosten er 72. Wie veel levels met 1 ster haalt, moet dus terug om alles te kunnen kopen, en eindeloos farmen kan niet.
+| Level | Tweede ster | Derde ster |
+|---|---|---|
+| 1 | binnen 3:15 | zonder Archer Tower |
+| 2 | binnen 2:30 | verlies hoogstens 10 units |
+| 3 | binnen 4:00 | hoogstens 2 Archer Towers |
+| 4 | binnen 4:10 | zonder Archer Tower |
+| 5 | basis boven 80% | hoogstens 2 Archer Towers |
+| 6 | binnen 5:00 | breek de basis binnen 0:15 na je eerste klap |
+| 7 | binnen 3:45 | koop geen Swordsman |
+| 8 | binnen 4:45 | lok hoogstens 3 extra golven uit |
+| 9 | binnen 5:45 | laat de Reuzenkoning 2 keer misslaan |
 
-Basis-HP alleen zou niet werken als maatstaf: in de simulator eindigt bijna elke gewonnen level met een volle basis. De tijd onderscheidt wel: sterke runs winnen in 2-4 minuten, moeizame in 5-10.
+Winnen levert de helft van de punten van een level op (3 + 2 per level), elk doel een kwart. Alle sterren samen zijn 99 punten; alle upgrades kosten er 72. Oude saves houden hun punten en levels; de nieuwe doelen staan daar open, behalve een tijd die al goed genoeg was.
 
 **Hold is een opstelling**: vechters vooraan, Ruiters ernaast, Archers en Mages erachter en Monniken achteraan. Komt een vijand binnen 190 px van de linie, dan valt iedereen aan en blijven de schutters achter de voorste vechter. Is het veld leeg, dan gaat iedereen terug naar zijn plek. De plekken staan in `RANK_X`.
 
@@ -135,7 +145,7 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 **Opslag**
 
-- `stickywars`: punten, gehaalde levels, sterren per level, je record in Eindeloos (`endless`), upgrades, je beste tijd per level en het saveformaat `v`. Saves van vorige versies blijven werken: ontbrekende velden krijgen een standaardwaarde, onbekende velden blijven bewaard, en een kapotte save begint gewoon opnieuw. Gewonnen levels uit een oude save tellen als 3 sterren (die punten had je al gekregen). Een save zonder `v:2` (van voor de oplopende rangkosten) krijgt eenmalig al zijn uitgegeven punten terug en de upgrades worden leeggemaakt, zodat je opnieuw kiest tegen de nieuwe prijzen
+- `stickywars`: punten, gehaalde levels, sterren per level (`goals`), uitbetaalde punten (`paid`), je record in Eindeloos (`endless`), upgrades, je beste tijd per level en het saveformaat `v`. Saves van vorige versies blijven werken: ontbrekende velden krijgen een standaardwaarde, onbekende velden blijven bewaard, en een kapotte save begint gewoon opnieuw. Oude sterren worden omgezet: je houdt de punten, de nieuwe doelen staan open. Een save zonder `v:2` (van voor de oplopende rangkosten) krijgt eenmalig al zijn uitgegeven punten terug en de upgrades worden leeggemaakt, zodat je opnieuw kiest tegen de nieuwe prijzen
 - `stickywars-geluid`: `1` = geluid aan, `0` = uit. Staat los van de voortgang, dus **Reset** verandert het geluid niet
 
 ## Bestanden
@@ -167,7 +177,7 @@ Upgrades geef je mee als JSON, of als profiel:
 - `prof`: per level de upgrades die je hebt na het winnen van alle eerdere levels met 3 sterren (level 1: 0 punten, level 5: 24, level 9: 80), rond verdeeld over de upgrades
 - `half`: hetzelfde met de helft van die punten (ongeveer: alle eerdere levels met 1 of 2 sterren)
 
-Met `prof` haalt `smart` op de meeste levels 3 sterren (levels 7-9 vaker 2).
+De bots spelen niet voor de doelen. Een mens haalt level 1-4 zonder upgrades; daarna zijn sterren nodig.
 
 ```
 node sim2.js                                   # zonder upgrades
@@ -195,18 +205,18 @@ Doel van de balans:
 - `tech` (steeds dezelfde aanpak) heeft het op de levels met een twist die een andere aanpak vraagt duidelijk zwaarder (Overval, Belegering, Plunderaars, Volhouden) of wint trager en dus met minder sterren (Vesting)
 - met de helft van de punten (`half`) zijn de latere levels zwaar, zonder upgrades zijn ze niet te winnen
 
-Resultaat op Normaal met `prof` (N=24; winpercentage en gemiddelde tijd van de winsten). De levels zijn bewust zwaar: een goede menselijke speler speelt beter dan deze bots.
+Resultaat op Normaal met `prof` (N=16; winpercentage en gemiddelde tijd van de winsten). De levels zijn bewust zwaar: een goede menselijke speler speelt beter dan deze bots.
 
 ```
-smart  L1 100% 3.4m | L2 83% 2.7m | L3 88% 4.1m | L4 75% 4.5m | L5 79% 6.0m | L6 92% 5.2m | L7 92% 4.0m | L8 96% 5.0m | L9 83% 5.8m
-tech   L1 100% 3.4m | L2 100% 5.2m | L3 8% 4.9m | L4 0%  | L5 4% 6.0m | L6 25% 5.8m | L7 38% 5.9m | L8 50% 6.3m | L9 67% 5.9m
+smart  L1 100% 3.4m | L2 75% 2.6m | L3 100% 4.1m | L4 94% 4.5m | L5 88% 6.0m | L6 100% 5.1m | L7 88% 4.0m | L8 88% 5.3m | L9 81% 5.9m
+tech   L1 100% 3.4m | L2 100% 5.2m | L3 19% 4.1m | L4 0%  | L5 13% 6.0m | L6 13% 6.7m | L7 31% 4.2m | L8 44% 6.2m | L9 69% 6.1m
 ```
 
 Op Extreem wint geen enkele bot meer dan af en toe een level (de bots spelen zwakker dan een mens; Extreem is wel uit te spelen).
 
 Zonder upgrades wint geen enkele bot meer dan level 1 en 2.
 
-`idle` verliest alles. Door de counters wint `smart` vanaf level 3 duidelijk vaker dan `tech`, die altijd hetzelfde leger koopt. In de Eindstrijd is het verschil klein.
+`idle` verliest alles. Door de counters wint `smart` vanaf level 3 duidelijk vaker dan `tech`, die altijd hetzelfde leger koopt. In de Eindstrijd scheelt vooral het ontwijken van de klap: `smart` doet dat, `tech` niet.
 
 Met N=20 schommelen de percentages ongeveer 10 punten. Gebruik voor een besluit over één level liever N=100 (`$env:N=100; $env:LV=8`).
 

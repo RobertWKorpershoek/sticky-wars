@@ -46,7 +46,7 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')mx=-1});
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();keys[k]=1;
  if(!G||OV.style.display=='block'||e.ctrlKey||e.metaKey||e.altKey)return;
  const n=+k;if(n>=1&&n<=PU.length&&!G.over)buyU(PU[n-1]);
- else if(k==' '){e.preventDefault();pause()}else if(k=='q')cast();else if(k=='x')fast();
+ else if(k==' '){e.preventDefault();pause()}else if(k=='q')cast();else if(k=='x')fast();else if(k=='r')flee();
 });
 addEventListener('keyup',e=>{keys[(e.key||'').toLowerCase()]=0});
 addEventListener('blur',()=>{keys={};mx=-1});
@@ -72,7 +72,7 @@ function draw(){
  for(const c of G.dd)if(c.x>cam-60&&c.x<cam+VW+60)corpse(c);
  ctx.globalAlpha=1;
  for(const u of G.u)if(u.x>cam-60&&u.x<cam+VW+60)unit(u);
- hpBars();projectiles();effects();
+ slamPatch();hpBars();projectiles();effects();kingBar();
  ctx.setTransform(SC,0,0,SC,0,0); // screen coordinates
  minimap();
  if(HUD.onField){const l=infoLines();ctx.textAlign='right';ctx.fillStyle=INK;for(let i=0;i<l.length;i++)ctx.fillText(l[i],VW-10,MM.y+MM.h+i*15*TS)}
@@ -120,7 +120,7 @@ function unit(u,z){
  if(t=='rider')return rider(u,a);
  const sw=Math.sin(u.ph)*5*u.ma,b=-Math.abs(Math.sin(u.ph))*1.5*u.ma;
  let ang=.46,reach=11; // arm angle (rad) and length; attacks swing or thrust the arm
- if(t=='sword'||t=='shield'||t=='giant'||t=='king')ang=.46-2*a;else if(t=='spear'){ang=.25;reach=11+7*Math.sin(Math.PI*a)}
+ if(u.sl>0)ang=-1.5-.25*Math.sin(u.sl*18);else if(u.st>1)ang=.95;else if(t=='sword'||t=='shield'||t=='giant'||t=='king')ang=.46-2*a;else if(t=='spear'){ang=.25;reach=11+7*Math.sin(Math.PI*a)}
  else if(t=='archer')ang=.1;else ang=.46-1.1*a;
  const hx=Math.cos(ang)*reach,hy=b-22+Math.sin(ang)*reach;
  ctx.beginPath();
@@ -134,7 +134,9 @@ function unit(u,z){
  ctx.fillStyle=PAPER;ctx.fill();ctx.stroke();
  if(t=='shield'){ctx.lineWidth=2;ctx.beginPath();mv(7,b-27);ln(13,b-25);ln(13,b-8);ln(7,b-5);ctx.closePath();ctx.fillStyle=u.team?'#8a7f70':GOLD;ctx.fill();ctx.stroke()}
  if(t=='king'){ctx.fillStyle='#E8A200';ctx.beginPath();mv(-5,b-34);ln(-5,b-40);ln(-2,b-37);ln(0,b-41);ln(2,b-37);ln(5,b-40);ln(5,b-34);ctx.closePath();ctx.fill();ctx.strokeStyle=col}
- if(t=='giant'||t=='king'){const w=ang-1.2;ctx.strokeStyle=u.fl>0?'#E8A200':'#6b4a2b';ctx.lineWidth=6;ctx.beginPath();mv(hx,hy);ln(hx+Math.cos(w)*15,hy+Math.sin(w)*15);ctx.stroke()}
+ if(t=='giant'||t=='king'){const w=u.st>1?.75:ang-1.2;ctx.strokeStyle=u.fl>0?'#E8A200':'#6b4a2b';ctx.lineWidth=6;ctx.beginPath();mv(hx,hy);ln(hx+Math.cos(w)*15,hy+Math.sin(w)*15);ctx.stroke();
+  // dizzy: stars around his head while the club is stuck
+  if(u.st>1){ctx.fillStyle='#E8A200';for(let i=0;i<3;i++){const q=u.st*5+i*2.1;ctx.beginPath();circ(Math.cos(q)*11,b-41+Math.sin(q)*3,2);ctx.fill()}}}
  else if(t=='mage'||t=='monk'){ctx.fillStyle=t=='mage'?MIND:'#7BD389';ctx.lineWidth=1.5;ctx.beginPath();circ(hx+2,hy-13,3.5+3*a);ctx.fill();ctx.stroke()}
 }
 // horse with a rider and a lance; the lance thrusts on an attack
@@ -157,9 +159,23 @@ function corpse(c){
  else{mv(12,-1);ln(4,-3);ln(11,-6);mv(4,-3);ln(-12,-3);mv(-7,-3);ln(-3,-10);circ(-17,-3,4)}
  ctx.stroke();
 }
+// where the club will land: a red patch that fills up
+function slamPatch(){
+ const S=G.slam;if(!S)return;const p=1-Math.max(0,S.u.sl)/S.T,m=(S.a+S.b)/2,w=(S.b-S.a)/2;
+ ctx.save();ctx.fillStyle=RED;ctx.strokeStyle=RED;ctx.lineWidth=2.5;
+ ctx.globalAlpha=.16;ctx.beginPath();ctx.ellipse(m,GY+24,w,17,0,0,7);ctx.fill();
+ ctx.globalAlpha=.3;ctx.beginPath();ctx.ellipse(m,GY+24,w*p,17*p,0,0,7);ctx.fill();
+ ctx.globalAlpha=.9;ctx.setLineDash([9,6]);ctx.beginPath();ctx.ellipse(m,GY+24,w,17,0,0,7);ctx.stroke();ctx.restore();
+}
+// the boss has his name and a big bar in view, also when he is outside it
+function kingBar(){
+ const k=G.u.find(u=>u.t=='king'),b=$('flee');
+ const on=!!k&&!G.over;if(b.hidden==on)b.hidden=!on;
+ if(!on)return;const t=Object.values(G.mode).every(m=>m=='hold')?'Val aan!':'Terug!';if(b.textContent!=t)b.textContent=t;
+}
 function hpBars(){
  for(const u of G.u)if(u.hp<u.max&&u.x>cam-60&&u.x<cam+VW+60){
-  const s=UT[u.t].sz||1,x=u.x-10*s,y=GY+10+u.y-(u.t=='cat'?36:u.t=='rider'?48:44*s),w=20*s;
+  const s=UT[u.t].sz||1,x=u.x-10*s,y=GY+10+u.y-(u.t=='king'?112:u.t=='cat'?36:u.t=='rider'?48:44*s),w=20*s;
   ctx.fillStyle='#fff';ctx.fillRect(x-1,y-1,w+2,5);ctx.fillStyle=u.team?INK:RED;ctx.fillRect(x,y,w*Math.max(0,u.hp/u.max),3)}
 }
 function projectiles(){
@@ -223,7 +239,7 @@ function drawDemo(){
  ctx.setTransform(z,0,0,z,0,0);ctx.fillStyle=PAPER;ctx.fillRect(0,0,400,168);ctx.fillStyle=SAND;ctx.fillRect(0,112,400,56);ctx.fillStyle=INK;ctx.fillRect(0,112,400,2);
  ctx.setTransform(z*1.15,0,0,z*1.15,(200-1200*1.15)*z,(112-GY*1.15)*z);
  const cc=cam;cam=720; // hpBars only draws what is near the camera
- for(const o of G.dd)corpse(o);ctx.globalAlpha=1;for(const u of G.u)unit(u);hpBars();projectiles();effects();
+ for(const o of G.dd)corpse(o);ctx.globalAlpha=1;for(const u of G.u)unit(u);slamPatch();hpBars();projectiles();effects();
  cam=cc;ctx=rc;G=real;
 }
 function wrap(s,w){const out=[];let line='';for(const word of s.split(' ')){const t=line?line+' '+word:word;if(line&&ctx.measureText(t).width>w){out.push(line);line=word}else line=t}out.push(line);return out}
