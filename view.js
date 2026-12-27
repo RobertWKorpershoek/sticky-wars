@@ -258,7 +258,7 @@ function nextWave(){
 function goalStrip(){
  if(G.over)return;
  const L=G.L,parts=[[fmt(G.t),INK]];
- if(L.goals)for(const [k,v] of L.goals){const [st,s]=LIVE[k](v);parts.push([(st<0?'☆ ':'★ ')+s,st<0?'#8a7f70':INK,st>0?'#B8860B':st<0?'#8a7f70':'#CFC6B6',k=='t'&&st>0&&v-G.t<=30])}
+ if(L.goals)for(const [k,v] of L.surv?[L.goals.find(g=>G.wave<g[1])||L.goals[2]]:L.goals){const [st,s]=LIVE[k](v);parts.push([(st<0?'☆ ':'★ ')+s,st<0?'#8a7f70':INK,st>0?'#B8860B':st<0?'#8a7f70':'#CFC6B6',k=='t'&&st>0&&v-G.t<=30])}
  else parts.push(['record wave '+(+save.endless||0),INK]);
  ctx.font=FS.info;ctx.textAlign='left';const gap=11*Math.min(TS,1.5),h=17*TS,x=10,y=VH-h-1;
  // measured with zeros, so the box does not wobble while the clock runs
@@ -314,7 +314,7 @@ function hud(){
  if(ki!==HUD.ki||nc){HUD.ki=ki;$('kr').textContent=n?` +${ki.toFixed(1)}/s`:` (+${ki.toFixed(1)}/s)`}
  const tw=twistTxt(),ar=army();
  if(wt!==HUD.wt||G.wave!==HUD.w||G.li!==HUD.li||tw!==HUD.tw||ar!==HUD.ar||nc||HUD.chk){HUD.wt=wt;HUD.w=G.wave;HUD.li=G.li;HUD.tw=tw;HUD.ar=ar;HUD.chk=0;
-  const lv=G.L.endless?'Endless':G.L.daily?'Daily':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | Wave ${G.wave} | next in ${wt}s${tw?' | '+tw:''} | army ${ar}/${CAP}`;HUD.s1=`${lv} · wave ${G.wave} · ${wt}s`;HUD.s2=`${tw?tw+' · ':''}⚔${ar}/${CAP}`;HUD.short=HUD.s1+' · '+HUD.s2;
+  const lv=G.L.daily?'Daily':G.L.endless?'Endless':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | Wave ${G.wave} | next in ${wt}s${tw?' | '+tw:''} | army ${ar}/${CAP}`;HUD.s1=`${lv} · wave ${G.wave} · ${wt}s`;HUD.s2=`${tw?tw+' · ':''}⚔${ar}/${CAP}`;HUD.short=HUD.s1+' · '+HUD.s2;
   HUD.onField=!(el.clientWidth>0&&el.scrollWidth<=el.clientWidth+1);el.style.visibility=HUD.onField?'hidden':''}
  HUD.n=n;
 }

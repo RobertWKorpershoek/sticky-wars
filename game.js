@@ -49,6 +49,7 @@ const MEET={
 // goals: the second and third star; the first is for winning. [kind, value], see GOAL. They pull in different directions,
 // so you usually need another plan for each, and they add up over several games
 const GOAL={
+ waves:[v=>`reach wave ${v}`,v=>G.wave>=v],
  t:[v=>`win within ${fmt(v)}`,v=>G.t<=v],
  tower:[v=>v?`win with at most ${v} Archer Towers`:'win without an Archer Tower',v=>G.b.tower<=v],
  lost:[v=>`lose at most ${v} units`,v=>G.lost<=v],
@@ -59,6 +60,7 @@ const GOAL={
  miss:[v=>`make the Giant King miss ${v} times`,v=>G.miss>=v]};
 // how a goal stands during the game: [1 on course, 0 not yet, -1 lost for this game, text for the strip on the field]
 const LIVE={
+ waves:v=>[G.wave>=v?1:0,`wave ${G.wave}/${v}`],
  t:v=>G.t<=v?[1,fmt(Math.ceil(v-G.t))+' left']:[-1,fmt(v)+' missed'],
  tower:v=>[G.b.tower<=v?1:-1,v?`towers ${G.b.tower}/${v}`:G.b.tower?'tower built':'no tower'],
  lost:v=>[G.lost<=v?1:-1,`lost ${G.lost}/${v}`],
@@ -153,7 +155,7 @@ let G=null,DEMO=null,cam=0,camV=0,speed=1,PZ=false;
 const AB={dmg:32,cd:45,first:15};
 
 // fresh state of a level
-const levelOf=li=>li<LEVELS.length?LEVELS[li]:li==LEVELS.length?ENDLESS:makeDaily();
+const levelOf=li=>li<LEVELS.length?LEVELS[li]:li==LEVELS.length?ENDLESS:li==DAILY_LI?makeDaily():makeSurvive();
 // upgrades that count in this game: the daily challenge gives everybody the same ones
 const P=k=>G&&G.L.daily?DCAMP:M(k),rnd=()=>G.rng?G.rng():Math.random();
 function fresh(li){
@@ -168,7 +170,7 @@ function start(li){
  camp=null; G=fresh(li);const L=G.L;CAP=L.cap||50;if(L.rain)G.ab=L.rain;DEMO=null;
  pickNext();cam=0;camV=0;PZ=false;$('ov').style.display='none';ui();labels();
  if(L.tip)say(L.tip,8);
- if(L.endless)say('Endless: the enemy base cannot fall. Survive as many waves as you can. Record: '+(+save.endless||0)+' waves.',6);
+ if(L.endless&&!L.daily)say('Endless: the enemy base cannot fall. Survive as many waves as you can. Record: '+(+save.endless||0)+' waves.',6);
 }
 const cm=(k,v)=>v*(1-(k=='cb'?.1:.05)*P(k));
 const ucost=t=>Math.round(cm('cu',UT[t].cost)*(G.L.uc||1));
@@ -224,8 +226,8 @@ function pickNext(){
  G.nx=G.bag.shift();
 }
 function wave(x=1){
- G.wave++;G.wt=G.L.iv;
- const n=Math.floor((G.L.n+G.wave*(G.L.g||.7))*x),hpm=G.L.hp*(1+G.wave*.05);
+ G.wave++;G.wt=G.L.iv;if(G.L.surv)survived();
+ const n=Math.floor((G.L.n+G.wave*(G.L.g||.7))*x),hpm=G.L.hp*(1+G.wave*.05)*(G.L.esc?1+(G.wave/G.L.esc)**2:1);
  for(let i=0;i<n;i++)G.sq.push({at:i*.5,t:i<Math.ceil(n*.6)?G.nx:G.L.types[Math.floor(rnd()*G.L.types.length)],hpm});
  pickNext();
  let k=n;const sp=G.L.sp||{};
@@ -413,7 +415,7 @@ const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function end(win){
  G.over=true;G.win=win;let pts=0;
  if(G.L.daily)dailyDone(win);
- if(G.L.endless){G.rec=G.wave>(+save.endless||0);if(G.rec){save.endless=G.wave;store()}}
+ if(G.L.endless&&!G.L.daily){G.rec=G.wave>(+save.endless||0);if(G.rec){save.endless=G.wave;store()}}
  if(win&&!G.L.daily){const old=save.goals[G.li]|0,now=goalsMet(),all=old|now,paid=+save.paid[G.li]||0;G.now=now;G.fresh=bits(all)-bits(old);G.stars=bits(now);
   pts=Math.max(0,starPts(G.li,bits(all))-paid);save.goals[G.li]=all;save.paid[G.li]=paid+pts;if(save.diff>(+save.dw[G.li]||0))save.dw[G.li]=save.diff;
   save.pts+=pts;save.done=Math.max(save.done,G.li+1);
