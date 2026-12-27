@@ -1,6 +1,7 @@
 // Sticky Wars: data, game rules and DOM UI. Drawing, camera and input: view.js. Sound: sound.js.
 const $=id=>document.getElementById(id);
-const W=2400,GY=340,PB=90,EB=2310,HOLD=PB+200,VW=960,VH=420;
+const W=2400,GY=340,PB=90,EB=2310,HOLD=PB+200,VH=420;
+let VW=960; // width of the field that is in view; view.js fits it to the screen
 // lv: the level (index) that introduces the unit, for you and for the enemy. In that level you can buy it right away,
 // later levels ask for the research in need. The order is also the order of the keys 1-7
 const UT={
@@ -135,6 +136,8 @@ function loadSave(){
   for(let i=0;i<Math.min(s.done,LEVELS.length);i++){const n=o?Math.max(0,Math.min(3,+o[i]||0)):3,g=LEVELS[i].goals;s.paid[i]=Math.round((3+2*i)*n/3);
    s.goals[i]=1|(g[0][0]=='t'&&+s.best[i]&&+s.best[i]<=g[0][1]?2:0)}
   delete s.stars}
+ // level 1 used to pay 3 points for three stars and nothing for the second one: make up the difference
+ if(s.goals[0]){const w=1+(s.goals[0]&1)+(s.goals[0]>>1&1)+(s.goals[0]>>2&1);if(w>(+s.paid[0]||0)){s.pts+=w-(+s.paid[0]||0);s.paid[0]=w}}
  // difficulty (0 Normaal, 1 Zwaar, 2 Extreem) and per level the hardest difficulty you won it on
  s.diff=[0,1,2].includes(s.diff)?s.diff:0;if(!s.dw||typeof s.dw!='object')s.dw={};
  return s;
@@ -377,8 +380,8 @@ function hit(o,dm,ranged,by){
 }
 function cast(){
  if(!G||G.over||G.ab>0)return;
- G.ab=G.L.rain||AB.cd;G.rain=.9;G.rx=cam;const dm=AB.dmg*(1+.08*P('dmg'));
- for(const o of G.u)if(o.team==1&&o.hp>0&&o.x>=cam-20&&o.x<=cam+VW+20){hit(o,dm*vs('tower',o.t),1);o.fl=.12}
+ G.ab=G.L.rain||AB.cd;G.rain=.9;G.rx=cam+VW/2-480;const dm=AB.dmg*(1+.08*P('dmg'));
+ for(const o of G.u)if(o.team==1&&o.hp>0&&o.x>=G.rx-20&&o.x<=G.rx+980){hit(o,dm*vs('tower',o.t),1);o.fl=.12}
  sfx('arrow',cam+VW/2);refresh();
 }
 function say(s,k=4){G.msg={s,k,lines:null}}
@@ -399,7 +402,8 @@ function tips(dt){
 }
 // A win pays half of the points of a level (3+2 per level), every goal a quarter. From about level 5 you need some goals
 const bits=n=>(n&1)+(n>>1&1)+(n>>2&1);
-const starPts=(li,n)=>Math.round((3+2*li)*[0,.5,.75,1][n]);
+// (level 1 has 2-3-4, because a rounded 3 points made its second star worth nothing)
+const starPts=(li,n)=>!li?n&&n+1:Math.round((3+2*li)*[0,.5,.75,1][n]);
 const goalsMet=()=>1|(G.L.goals[0]&&GOAL[G.L.goals[0][0]][1](G.L.goals[0][1])?2:0)|(GOAL[G.L.goals[1][0]][1](G.L.goals[1][1])?4:0);
 const goalTxt=(li,k)=>k?GOAL[LEVELS[li].goals[k-1][0]][0](LEVELS[li].goals[k-1][1]):'win the level';
 // the three stars of a level as a list; now: bits earned in the game that just ended

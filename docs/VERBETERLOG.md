@@ -6,6 +6,11 @@ Geheugen voor de automatische verbeterronde. Lees dit eerst, zodat je niets dubb
 
 Robert mag dit lijstje altijd aanvullen, schrappen of omgooien.
 
+0. Wensen van testspeler Sven (27-12-2026), nog niet gebouwd: Robert wil eerst zien of meer spelers hetzelfde zeggen. Bouwplaten staan op de branch `idee/feedback-sven`.
+   - Level 2 is erg zwaar voor een nieuwe speler (simulator: 3 van de 5 speelstijlen winnen het nooit)
+   - Onduidelijk wat Library, Market en Archer Tower doen; mooiere gebouwen; knoppen met tekening, kleur en animatie
+   - Research: één knop per soort die je vaker koopt, in plaats van Economy en Economy II los
+   - Staand: compactere knoppen en een groter veld; duidelijker dat sterren je leger sterker maken
 1. Grote gevechten: poppetjes lopen door elkaar, waardoor je counters slecht ziet werken. Geef ze wat ruimte.
 2. Reus en Katapult krijgen nog een tekstmelding. Geef ze ook een introductiekaart, zoals de Reuzenkoning.
 
@@ -16,10 +21,17 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 - Counters letterlijk uitleggen (regel onder de knoppen, advies bij de volgende golf): voelt als een handleiding. Ontdekken is leuker.
 - Kies 1 uit 3 bonussen tijdens een level: past meer bij een draftspel en leidt af van het slagveld.
 
+## Les
+
+- Pas niet alles aan op de eerste reactie van één speler. Fouten meteen herstellen; smaak en moeilijkheid pas als meer spelers het zeggen. Dat iemand zelf ontdekt dat Hold beter werkt, is de bedoeling.
+
 ## Gedaan
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 
+- 27-12-2026 · De onderste knop van een lijst (Monk, laatste Research) lag op Robert zijn telefoon buiten bereik. Het spel volgt nu de zichtbare hoogte en elke lijst scrolt 64 px verder door.
+- 27-12-2026 · Gekantelde telefoon met camera-uitsparing: de knoppenkolom werd half zo breed. Kolom heeft nu een vaste breedte en het veld vult de rest.
+- 27-12-2026 · De tweede ster van level 1 leverde door afronding nul punten op; nu 2, 3 en 4 punten.
 - 27-12-2026 · Dagelijkse uitdaging: elke dag een vreemde regel, voor iedereen gelijk, met een deelknop. Geeft geen punten, zodat de economie gelijk blijft. In de simulator wint op 59 van de eerste 60 dagen minstens één bot.
 - 27-12-2026 · Alle speltekst in het Engels, omdat Robert het spel deelt.
 - 27-12-2026 · Vanaf pauze kun je het level opnieuw beginnen (wens van Robert).

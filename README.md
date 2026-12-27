@@ -105,7 +105,7 @@ Elk level na het eerste heeft een eigen twist, zodat niet steeds dezelfde aanpak
 | 8 | binnen 4:45 | lok hoogstens 3 extra golven uit |
 | 9 | binnen 5:45 | laat de Reuzenkoning 2 keer misslaan |
 
-Winnen levert de helft van de punten van een level op (3 + 2 per level), elk doel een kwart. Alle sterren samen zijn 99 punten; alle upgrades kosten er 72. Oude saves houden hun punten en levels; de nieuwe doelen staan daar open, behalve een tijd die al goed genoeg was.
+Winnen levert de helft van de punten van een level op (3 + 2 per level), elk doel een kwart. Level 1 geeft 2, 3 en 4 punten voor één, twee en drie sterren, zodat elke ster iets oplevert. Alle sterren samen zijn 100 punten; alle upgrades kosten er 72. Oude saves houden hun punten en levels; de nieuwe doelen staan daar open, behalve een tijd die al goed genoeg was.
 
 **Hold is een opstelling**: vechters vooraan, Ruiters ernaast, Archers en Mages erachter en Monniken achteraan. Komt een vijand binnen 190 px van de linie, dan valt iedereen aan en blijven de schutters achter de voorste vechter. Is het veld leeg, dan gaat iedereen terug naar zijn plek. De plekken staan in `RANK_X`.
 
@@ -133,7 +133,7 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 **Onderzoek**: naast het bestaande onderzoek is er een tweede rang die pas verschijnt als de eerste klaar is: Militair II (+20% schade, 110 K, na Militair), Economie II (+20% inkomen, 100 K, na Economie) en Pantser (+20% HP, ook voor units die al op het veld staan, 90 K, na Militair). Zo heeft Knowledge ook laat in een level nog nut.
 
-**Permanente upgrades**: 8 upgrades van 5 rangen. Een rang kost 1, 1, 2, 2 en 3 punten (9 per upgrade, 72 voor alles). Alle levels met 3 sterren levert 99 punten op, dus je kunt op zijn vroegst rond level 8 alles maxen. **Alle punten terug** geeft precies terug wat je betaald hebt.
+**Permanente upgrades**: 8 upgrades van 5 rangen. Een rang kost 1, 1, 2, 2 en 3 punten (9 per upgrade, 72 voor alles). Alle levels met 3 sterren levert 100 punten op, dus je kunt op zijn vroegst rond level 8 alles maxen. **Alle punten terug** geeft precies terug wat je betaald hebt.
 
 Je koopt ze in het **legerkamp** (via het menu of het scherm na een level). Elke upgrade is daar een plek die met elke rang zichtbaar groeit: een schatkist, marktkraam, boekenhoek, wervingstent, bouwplaats, smederij, premiebord en harnasmaker.
 
