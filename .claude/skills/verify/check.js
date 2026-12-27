@@ -146,6 +146,7 @@ async function browser(){
    if(JSON.parse(localStorage.getItem(SKEY)).ach.monks!=1)bad.push('niet bewaard');save.ach={};start(SURV_LI);G.wave=25;update(.05);want('stubborn',true,Object.keys(save.ach));
    save.ach={};start(DAILY_LI);G.eb=0;update(.05);if(['stone','nomad','small'].some(k=>save.ach[k]))bad.push('telt in de daily');
    save.ach={};save.done=9;for(let i=0;i<9;i++)save.goals[i]=7;showMenu();want('stars',true,Object.keys(save.ach));showAch();const t=$('ovin').innerText;if(t.includes('Caveman')||!t.includes('Older than'))bad.push('verklapt verborgen');if($('ovin').scrollWidth>$('ovin').clientWidth+1)bad.push('te breed');
+   save.ach={};start(5);ach('rain');ach('baby');showEnd(false,0);achCard();const e=$('ovin').innerText;if(!e.includes('Beat 8 enemies')||!e.includes('Win your first level'))bad.push('einde legt niet uit');
    save.ach.caveman=1;showAch();if(!$('ovin').innerText.includes('Caveman'))bad.push('toont niet wat je hebt');if(!achText().includes(LINK))bad.push('geen link');
    start(SURV_LI);G.msg=null;spawn(1,'king');if(/break the base/.test(G.msg.s))bad.push('koning: verkeerde melding');start(8);G.msg=null;spawn(1,'king');if(!/break the base/.test(G.msg.s))bad.push('koning: melding weg');
    save=JSON.parse(old);store();$('ov').style.display='none';return bad});
