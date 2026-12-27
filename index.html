@@ -24,8 +24,8 @@ h1,h2,.logo{font-family:'Space Grotesk',Inter,sans-serif}
 /* keep the controls on screen: the field also shrinks with the window height (aspect ratio kept, never below 640 px wide) */
 #stage{width:min(100%,max(640px,calc((100vh - 385px)*2.2857)));width:min(100%,max(640px,calc((100dvh - 385px)*2.2857)))}
 @media (pointer:coarse){#stage{width:min(100%,max(640px,calc((100vh - 400px)*2.2857)));width:min(100%,max(640px,calc((100dvh - 400px)*2.2857)))}}
-/* pan-y: a horizontal drag moves the camera, a vertical swipe still scrolls the page, no pinch zoom on the field */
-canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:pan-y;cursor:grab}
+/* none: every swipe on the field is for the camera. With pan-y the browser took over slanted swipes halfway */
+canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
 .bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:8px 0}
 .btns{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1;min-width:0}
@@ -79,7 +79,7 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 #ov .in.meet>.tip,#ov .in.lose>.tip{margin:0 16px;padding:10px 12px;background:#fff;border:2px solid var(--ink);border-radius:8px;text-align:left}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px;margin:12px 0}
 .stats span{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 2px;font-size:12px;color:var(--mute)}
-.stats b{display:block;font-size:18px;color:var(--ink);font-family:'Space Grotesk',Inter,sans-serif}
+.stats small{display:block;font-size:11px}.stats b{display:block;font-size:18px;color:var(--ink);font-family:'Space Grotesk',Inter,sans-serif}
 .in .acts{justify-content:center;padding:0 16px}
 /* army camp: one canvas with a transparent button over every spot */
 #ov .in.camp{max-width:860px;padding:14px 18px}

@@ -68,6 +68,19 @@ async function browser(){
   const hits=await p.evaluate(()=>{const out=[];for(let i=0;i<=LEVELS.length;i++){start(i);G.wave=48;HUD.chk=1;draw();draw();if(!HUD.onField)continue;
    if(infoLines().some(l=>VW-10-ctx.measureText(l).width<MM.x+MM.w+6))out.push(i<LEVELS.length?i+1:'Eindeloos')}return out});
   T('leveltekst vrij van de minimap',!hits.length,'level '+hits.join(', '));
+  // clock and goals on the field: fits, and says the same as the rule that gives the star
+  const strip=await p.evaluate(()=>{const bad=[];for(let i=0;i<LEVELS.length;i++)for(const x of[0,1]){start(i);for(const [k,v] of LEVELS[i].goals){
+    if(x)Object.assign(G,{t:900,lost:99,cn:99,miss:9,hitT:100,pb:100,bought:{sword:1}}),G.b.tower=4;
+    if(k!='rush'&&(LIVE[k](v)[0]>0)!==!!GOAL[k][1](v))bad.push(i+1+' '+k);if(k=='rush'&&x&&LIVE[k](v)[0]>0)bad.push('rush')}
+    draw();if(HUD.gw>VW-20)bad.push(i+1+' te breed')}return bad});
+  T('klok en sterdoelen in beeld',!strip.length,strip.join(', '));
+  // a slanted swipe keeps moving the camera and a fast flick does not shoot away
+  if(opt.hasTouch){await p.evaluate(()=>{start(0);pause(true);cam=600;camV=0});const cd=await c.newCDPSession(p),r=await p.evaluate(()=>{const q=cv.getBoundingClientRect();return[q.left+q.width*.7,q.top+q.height*.5,q.width]});
+   const swipe=async(dx,dy,n)=>{await p.evaluate(()=>{cam=600;camV=0});await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r[0],y:r[1]}]});
+    for(let i=1;i<=n;i++){await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:r[0]+dx*i/n,y:r[1]+dy*i/n}]});await p.waitForTimeout(10)}
+    await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(900);return p.evaluate(()=>cam)};
+   const want=600+100*960/r[2],a=await swipe(-100,100,12),f=await swipe(-100,0,5);
+   T('schuin vegen scrolt door',a>=want-5,`${Math.round(a)} van ${Math.round(want)}`);T('snelle veeg schiet niet door',f>=want-5&&f<=want+260,Math.round(f-want));await p.evaluate(()=>pause(false))}
   // counters: the announced wave comes, a rider breaks through the front line, and a shield stops arrows
   T('aangekondigde golf klopt',await p.evaluate(()=>{for(let i=0;i<30;i++){start(5);const nx=G.nx;wave();const c=G.sq.filter(s=>s.t==nx).length;if(c<Math.ceil(G.sq.length*.5)||G.nx==nx)return false}return true}));
   // every level after the first introduces one unit: a card with a demo fight, once, and the unit is out of sight before that

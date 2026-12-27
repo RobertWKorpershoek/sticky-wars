@@ -24,12 +24,18 @@ if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);
 // camera: drag/swipe (pointer events: touch, pen and mouse), keyboard, mouse at the edge, minimap
 function clampCam(){if(cam<0){cam=0;camV=0}else if(cam>W-VW){cam=W-VW;camV=0}}
 function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*VW/r.width,y:(e.clientY-r.top)*VH/r.height}}
-const onMinimap=p=>p.x>=MM.x-6&&p.x<=MM.x+MM.w+6&&p.y<=MM.y+MM.h+12*TS;
+const onMinimap=p=>p.x>=MM.x-6&&p.x<=MM.x+MM.w+6&&p.y<=MM.y+MM.h+5*TS;
 function camTo(x){cam=(x-MM.x)/MM.w*W-VW/2;camV=0;clampCam()}
+// speed after a flick: the average over the last 100 ms, so one jumpy event does not launch the camera.
+// It glides on for at most a quarter of the screen; a finger that stood still first does not glide
+function glide(tr){
+ const now=performance.now(),q=tr.filter(p=>now-p[0]<100);if(q.length<2)return 0;
+ const a=q[0],b=q[q.length-1];return Math.max(-1400,Math.min(1400,(b[1]-a[1])/Math.max(.03,(b[0]-a[0])/1000)))}
 cv.addEventListener('pointerdown',e=>{
  if(e.pointerType=='mouse'&&e.button!==0)return;
+ if(drag)return; // a second finger does not take over
  const p=pos(e);camV=0;mx=-1;
- drag={id:e.pointerId,mm:onMinimap(p),cx:e.clientX,t:performance.now(),v:0};
+ drag={id:e.pointerId,mm:onMinimap(p),cx:e.clientX,tr:[]};
  if(drag.mm)camTo(p.x);
  try{cv.setPointerCapture(e.pointerId)}catch(err){}
 });
@@ -37,10 +43,10 @@ cv.addEventListener('pointermove',e=>{
  if(!drag){if(e.pointerType=='mouse')mx=pos(e).x;return} // edge scrolling only for a real mouse
  if(e.pointerId!==drag.id)return;
  if(drag.mm)return camTo(pos(e).x);
- const now=performance.now(),dx=(e.clientX-drag.cx)*VW/cv.getBoundingClientRect().width,dt=Math.max(8,now-drag.t)/1000;
- cam-=dx;clampCam();drag.v=drag.v*.5-dx/dt*.5;drag.cx=e.clientX;drag.t=now;
+ cam-=(e.clientX-drag.cx)*VW/cv.getBoundingClientRect().width;clampCam();drag.cx=e.clientX;
+ drag.tr.push([performance.now(),cam]);if(drag.tr.length>12)drag.tr.shift();
 });
-cv.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){if(!drag.mm&&performance.now()-drag.t<100)camV=Math.max(-3000,Math.min(3000,drag.v));drag=null}});
+cv.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){if(!drag.mm)camV=glide(drag.tr);drag=null}});
 cv.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)drag=null});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')mx=-1});
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();keys[k]=1;
@@ -76,7 +82,7 @@ function draw(){
  ctx.setTransform(SC,0,0,SC,0,0); // screen coordinates
  minimap();
  if(HUD.onField){const l=infoLines();ctx.textAlign='right';ctx.fillStyle=INK;for(let i=0;i<l.length;i++)ctx.fillText(l[i],VW-10,MM.y+MM.h+i*15*TS)}
- nextWave();message();banner();
+ nextWave();goalStrip();message();banner();
  if(PZ&&!G.over){ctx.fillStyle='rgba(22,19,15,.45)';ctx.fillRect(0,0,VW,VH);ctx.fillStyle=PAPER;ctx.font='700 '+Math.round(40*Math.min(TS,1.6))+'px '+HEAD;ctx.textAlign='center';ctx.fillText('PAUZE',VW/2,VH/2+12)}
  hud();
 }
@@ -230,6 +236,23 @@ function nextWave(){
  ctx.fillStyle=INK;ctx.fillText(s,x+10,y+h/2+4*TS);
  unit({t:G.nx,team:1,x:x+HUD.nw+14+24*k,y:y+h-4-GY-10,ph:0,ma:0,at:0,fl:0},.8*k);
 }
+// the clock and the goals of this level, bottom left: a gold star is still yours, a grey one is lost for this game
+function goalStrip(){
+ if(G.over)return;
+ const L=G.L,parts=[[fmt(G.t),INK]];
+ if(L.goals)for(const [k,v] of L.goals){const [st,s]=LIVE[k](v);parts.push([(st<0?'☆ ':'★ ')+s,st<0?'#8a7f70':INK,st>0?'#B8860B':st<0?'#8a7f70':'#CFC6B6',k=='t'&&st>0&&v-G.t<=30])}
+ else parts.push(['record golf '+(+save.endless||0),INK]);
+ ctx.font=FS.info;ctx.textAlign='left';const gap=11*Math.min(TS,1.5),h=17*TS,x=10,y=VH-h-1;
+ // measured with zeros, so the box does not wobble while the clock runs
+ const ws=parts.map(p=>ctx.measureText(p[0].replace(/\d/g,'0')).width),w=ws.reduce((a,b)=>a+b+gap*2,0);
+ HUD.gw=w;ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(x,y,w,h);ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h);
+ let px=x;parts.forEach(([s,c,star,hot],i)=>{
+  if(i){ctx.beginPath();ctx.moveTo(px,y);ctx.lineTo(px,y+h);ctx.stroke()}
+  if(hot){ctx.fillStyle=GOLD;ctx.fillRect(px+1,y+1,ws[i]+gap*2-2,h-2)} // the last 30 seconds
+  const ty=y+h/2+4.3*TS;ctx.fillStyle=c;ctx.fillText(s,px+gap,ty);
+  if(star&&!hot){ctx.fillStyle=star;ctx.fillText(s[0],px+gap,ty)}
+  px+=ws[i]+gap*2});
+}
 // the fight on an introduction card
 function drawDemo(){
  const c=$('demo');if(!c||!DEMO.g)return;
@@ -283,7 +306,7 @@ function loop(n){
  if(!drag){
   if(keys.arrowleft||keys.a||(mx>=0&&mx<40))cam-=600*dt;
   if(keys.arrowright||keys.d||mx>VW-40)cam+=600*dt;
-  if(camV){cam+=camV*dt;camV*=Math.exp(-5*dt);if(Math.abs(camV)<10)camV=0}
+  if(camV){cam+=camV*dt;camV*=Math.exp(-6*dt);if(Math.abs(camV)<10)camV=0}
   clampCam();
  }
  const paused=PZ||OV.style.display=='block';

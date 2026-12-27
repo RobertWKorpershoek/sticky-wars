@@ -26,6 +26,7 @@ Open `index.html` in een browser, op de computer, tablet of telefoon. Er is geen
 - Groepen: zet een unittype (of **Alle units**) op **Hold** om bij je torens te verdedigen, of op **Attack** om op te rukken
 - **Pijlenregen** (🏹, toets Q): 32 schade aan alle vijanden die in beeld zijn (meer met de upgrade Sterkere units). Daarna 45 s wachten; de eerste keer kan na 15 s
 - **Pauze** (⏸, spatie) zet het spel stil; het menu pauzeert het spel ook
+- Linksonder in het speelveld: de klok en de twee sterdoelen van het level. Goud is nog haalbaar, grijs is deze poging voorbij. Op x2 loopt de klok ook twee keer zo snel
 - **Snelheid x1/x2** versnelt het spel
 - **Geluid aan/uit**: korte geluidseffecten die de browser zelf maakt (geen geluidsbestanden). Het geluid start pas na je eerste klik of tik. De keuze wordt onthouden
 - Level, golf en aftelling staan in de balk boven het speelveld. Is daar geen ruimte voor (telefoon, smal venster), dan staan ze rechtsboven in het speelveld

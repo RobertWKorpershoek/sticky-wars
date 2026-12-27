@@ -56,6 +56,16 @@ const GOAL={
  nosword:[()=>'koop geen enkele Swordsman',()=>!G.bought.sword],
  calls:[v=>`lok hoogstens ${v} extra golven uit`,v=>G.cn<=v],
  miss:[v=>`laat de Reuzenkoning ${v} keer misslaan`,v=>G.miss>=v]};
+// how a goal stands during the game: [1 on course, 0 not yet, -1 lost for this game, text for the strip on the field]
+const LIVE={
+ t:v=>G.t<=v?[1,'nog '+fmt(Math.ceil(v-G.t))]:[-1,fmt(v)+' voorbij'],
+ tower:v=>[G.b.tower<=v?1:-1,v?`torens ${G.b.tower}/${v}`:G.b.tower?'toren gebouwd':'geen toren'],
+ lost:v=>[G.lost<=v?1:-1,`verloren ${G.lost}/${v}`],
+ base:v=>{const p=Math.max(0,Math.floor(100*G.pb/G.pbMax));return[G.pb>=G.pbMax*v/100?1:-1,`basis ${p}% (min. ${v}%)`]},
+ rush:v=>!G.hitT?[1,`breek in ${fmt(v)}`]:G.t-G.hitT<=v?[1,'nog '+fmt(Math.ceil(v-G.t+G.hitT))]:[-1,'te langzaam'],
+ nosword:()=>[G.bought.sword?-1:1,G.bought.sword?'Swordsman gekocht':'geen Swordsman'],
+ calls:v=>[G.cn<=v?1:-1,`gelokt ${G.cn}/${v}`],
+ miss:v=>[G.miss>=v?1:0,`mis ${G.miss}/${v}`]};
 const LEVELS=[
  {name:'Eerste schermutseling',iv:20,n:1,types:['sword'],hp:1,base:800,gold:100,goals:[['t',195],['tower',0]]},
  {name:'Overval',iv:19,n:2,types:['sword','archer'],hp:1.3,base:1100,gold:150,goals:[['t',150],['lost',10]],
@@ -439,7 +449,7 @@ function showEnd(win,pts){
  $('ovin').innerHTML=`<div class="hd"><h1>${win?'Overwinning!':'Nederlaag'}</h1><span>Level ${G.li+1}${save.diff?' · '+dif().n:''}</span></div>
  ${win?`<p class="stars" aria-label="${bits(save.goals[G.li])} van 3 sterren">${starTxt(bits(save.goals[G.li]))}</p>${goalList(G.li,G.now)}`:''}
  <p>${win?(pts?`Je ontvangt <b>${pts} upgradepunt${pts==1?'':'en'}</b>.`:G.fresh?'Nieuwe ster! De punten van dit level had je al.':bits(save.goals[G.li])<3?'Geen nieuwe ster deze keer. Een ander doel vraagt vaak een ander plan.':'Alle sterren van dit level zijn binnen.'):why[0]+(close?` De vijandelijke basis had nog maar ${left}%: je was dichtbij!`:'')}</p>${win?'':`<p class="tip"><b>Probeer dit:</b> ${why[1]}</p>`}
- <div class="stats"><span>Tijd<b>${fmt(G.t)}</b></span><span>Golven<b>${G.wave}</b></span><span>Verslagen<b>${G.kills}</b></span><span>Verloren<b>${G.lost}</b></span></div>
+ <div class="stats"><span>Tijd<b>${fmt(G.t)}</b>${G.L.goals[0][0]=='t'?`<small>doel ${fmt(G.L.goals[0][1])}</small>`:''}</span><span>Golven<b>${G.wave}</b></span><span>Verslagen<b>${G.kills}</b></span><span>Verloren<b>${G.lost}</b></span></div>
  ${win&&last?'<p><b>Je hebt alle levels uitgespeeld!</b></p>':''}${win&&newIn(G.li+1)=='king'?'<p>In het laatste level wacht iemand op je. Hij draagt een kroon.</p>':win&&newIn(G.li+1)?'<p>In het volgende level sluit iemand nieuws zich bij je aan.</p>':''}
  <p class="acts">${win&&!last?`<button class="main" onclick="go(${G.li+1})">Volgend level</button>`:''}<button onclick="go(${G.li})">Opnieuw</button>${buyable()?'<button onclick="showCamp()">Legerkamp</button>':'<button onclick="showMenu()">Menu</button>'}</p>`;
  $('ov').style.display='block';
@@ -478,7 +488,7 @@ function showMenu(){
  <h2>Moeilijkheid</h2><div class="dif">${DIFF.map((d,k)=>`<button class="${save.diff==k?'on':''}" aria-pressed="${save.diff==k}" onclick="setDiff(${k})">${d.n}</button>`).join('')}</div><p class="sub">${['Zoals bedoeld.','Vijanden 25% meer HP en 10% meer schade.','Vijanden 55% meer HP en 25% meer schade.'][save.diff]}</p>
  <h2>Levels</h2>`;
  LEVELS.forEach((L,i)=>{const b=+save.best[i],lk=i>save.done;
-  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${bits(save.goals[i])} van 3 sterren">${starTxt(bits(save.goals[i]))}</span>${+save.dw[i]?' '+DIFF[save.dw[i]].n:''}${b?' '+fmt(b):''}</span>`:''}<small>${L.survive?'overleef '+fmt(L.survive):'basis '+L.base+' HP'}${(()=>{const l=starPts(i,3)-(+save.paid[i]||0);return l>0?` · nog ${l} punten`:''})()}${lk?' · vergrendeld':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}${lk?'':goalList(i)}</span><button ${lk?'disabled':''} onclick="go(${i})">Start</button></div>`});
+  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${bits(save.goals[i])} van 3 sterren">${starTxt(bits(save.goals[i]))}</span>${+save.dw[i]?' '+DIFF[save.dw[i]].n:''}${b?' beste '+fmt(b):''}</span>`:''}<small>${L.survive?'overleef '+fmt(L.survive):'basis '+L.base+' HP'}${(()=>{const l=starPts(i,3)-(+save.paid[i]||0);return l>0?` · nog ${l} punten`:''})()}${lk?' · vergrendeld':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}${lk?'':goalList(i)}</span><button ${lk?'disabled':''} onclick="go(${i})">Start</button></div>`});
  {const lk=save.done<LEVELS.length,r=+save.endless||0;
   h+=`<div class="row${lk?' lk':''}"><span><b class="num">∞</b>&nbsp; Eindeloos${r?` <span class="ok">record golf ${r}</span>`:''}<small>${lk?'Win eerst level 9 · vergrendeld':'De vijandelijke basis valt niet: overleef zoveel mogelijk golven'}</small></span><button ${lk?'disabled':''} onclick="go(${LEVELS.length})">Start</button></div>`}
  h+=`<p class="acts"><button onclick="if(confirm('Alle voortgang wissen?')){localStorage.removeItem(SKEY);save=loadSave();showMenu()}">Reset</button>${G&&!G.over?'<button class="main" onclick="$(\'ov\').style.display=\'none\'">Verder spelen</button>':''}</p>`;
