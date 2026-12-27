@@ -30,6 +30,8 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 
+- 27-12-2026 · Military is nu eerst +20% HP, dan +20% dmg, op één knop; de losse Armour-knop is weg (Robert). Simulator (20 potjes per level): slim 84 -> 87%, economie 37 -> 32%, alleen units 23 -> 22%.
+- 27-12-2026 · Het spel mag hierna rusten: alleen fouten herstellen. Kan later: vóór een level een leger kiezen (Horde, Fortress, Order), als spelers uit zichzelf terugkomen.
 - 27-12-2026 · Economy II en Military II komen op de plek van Economy en Military zodra die klaar zijn (Sven, Robert vindt het ook). Kosten en werking gelijk.
 - 27-12-2026 · Na het potje staat bij een behaalde achievement ook wat je ervoor deed, ook bij een verborgen (Robert). Eerst stond er alleen de naam.
 - 27-12-2026 · Een uitdaging blijft bewaard: score en dag zitten in de link, het menu telt af tot je mag, daarna zie je of je je vriend verslagen hebt. Eerst zag een nieuwe speler alleen een grijs vak. Een iPhone opent links nooit in een app op het beginscherm, daarom kun je het bericht daar ook plakken.

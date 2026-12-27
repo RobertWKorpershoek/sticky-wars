@@ -23,7 +23,7 @@ const monk=`const monks=G.u.filter(u=>u.team==0&&u.t=='monk').length,needMonk=G.
 // research in a fixed order (same as the old threshold chain: eco, def, mil, spear); tower range early only against catapults
 const res=`
  const cl=!!(G.L.sp&&G.L.sp.cat);
- for(const k of['eco','def','mil','spear',...(cl?['twr']:[]),'monk','mage','twr','mil2','eco2','arm'])if(!G.r[k]&&resOpen(k)){if(G.kn>=rcost(k))buyR(k);break}`;
+ for(const k of['eco','def','mil','spear',...(cl?['twr']:[]),'monk','mage','twr','mil2','eco2'])if(!G.r[k]&&resOpen(k)){if(G.kn>=rcost(k))buyR(k);break}`;
 const bots={
  idle:'',
  simple:base.replace('ORDER',o1).replace('UNITS',"['sword','archer'].filter(t=>!locked(t))").replace('EXTRA','').replace('SAVE','false').replace('ATTACK','false'),
@@ -57,7 +57,7 @@ const smart=`
  const cat=G.u.some(u=>u.team==1&&u.t=='cat'&&u.x<HOLD+450)&&my>=4;
  const m=G.slam?'hold':!hold&&(my>=thr||push)||cat||G.u.some(u=>u.st>0)?'attack':'hold';for(const t in G.mode)G.mode[t]=m;
  const cl=!!(L.sp&&L.sp.cat);
- for(const k of['eco','def','mil','spear',...(L.types.includes('rider')?['shield']:[]),...(cl?['twr']:[]),'mage','monk',...(L.types.includes('shield')?['shield']:[]),'twr','mil2','eco2','arm'])if(!G.r[k]&&resOpen(k)){if(G.kn>=rcost(k))buyR(k);break}`;
+ for(const k of['eco','def','mil','spear',...(L.types.includes('rider')?['shield']:[]),...(cl?['twr']:[]),'mage','monk',...(L.types.includes('shield')?['shield']:[]),'twr','mil2','eco2'])if(!G.r[k]&&resOpen(k)){if(G.kn>=rcost(k))buyR(k);break}`;
 bots.smart=smart;
 // eco: Robert's favourite: as many Markets as possible (up to 12, between a few towers), then an army; attacks with a big group
 bots.eco=`
@@ -68,7 +68,7 @@ bots.eco=`
  const saving=want&&my>=(G.wave>2?8:3);
  if(!saving)for(const t of ['mage','spear','archer','sword'].filter(t=>!locked(t)))while(G.gold>=ucost(t)&&army()<CAP)buyU(t);
  const m=L.survive?'hold':(my>=Math.min(CAP-5,12+G.wave*1.5)||L.deadline&&G.t>L.deadline-70)?'attack':'hold';for(const t in G.mode)G.mode[t]=m;
- for(const k of['eco','mil','spear','def','monk','mage','mil2','eco2','arm','twr'])if(!G.r[k]&&resOpen(k)){if(G.kn>=rcost(k))buyR(k);break}`;
+ for(const k of['eco','mil','spear','def','monk','mage','mil2','eco2','twr'])if(!G.r[k]&&resOpen(k)){if(G.kn>=rcost(k))buyR(k);break}`;
 // spam: what a player found works everywhere: a couple of Markets, then as many Barracks and Archery Ranges as it
 // can afford, units from what is left, and attack with a big army. Should not beat smart
 bots.spam=`
@@ -78,7 +78,7 @@ bots.spam=`
  else{const k=!bldOpen('range')||bcost('barracks')<=bcost('range')?'barracks':'range';if(G.gold>=bcost(k))buyB(k);
   if(G.gold>bcost(k)+150)for(const t of['spear','archer','sword'].filter(t=>!locked(t)))while(G.gold>=ucost(t)+bcost(k)&&army()<CAP)buyU(t)}
  const m=my>=(L.survive?999:14+G.wave)?'attack':'hold';for(const t in G.mode)G.mode[t]=m;
- for(const k of['eco','mil','spear','def','mil2','arm'])if(!G.r[k]&&resOpen(k)){if(G.kn>=rcost(k))buyR(k);break}`;
+ for(const k of['eco','mil','spear','def','mil2'])if(!G.r[k]&&resOpen(k)){if(G.kn>=rcost(k))buyR(k);break}`;
 // every bot (except idle and simple) buys from the Smid once its army is close to the limit
 const SMID=`\n if(army()>=CAP-3){const k=G.sm.w<=G.sm.a?'w':'a';if(G.gold>=smCost(k))buySm(k)}`;
 for(const n of['tech','smart','eco','spam'])bots[n]+=SMID;
