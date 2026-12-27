@@ -30,6 +30,8 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 
+- 27-12-2026 · Achievements (idee van Sander): vijftien, waarvan vijf verborgen. Elk vraagt een andere speelstijl; geen haast en geen punten. Haalbaarheid met de simulator bepaald.
+- 27-12-2026 · De melding bij de Giant King zei ook in Survive en Endless dat je de basis moet breken, terwijl die niet kan vallen.
 - 27-12-2026 · Archer Tower: een Archer bovenop en het bereik op de grond (na bouwen, na een tik). Sven en Sander snapten hem allebei niet.
 - 27-12-2026 · Vijandelijke Riders keren om als hun prooi dood is. Eerst reden ze door en viel je basis terwijl je leger nog leefde (Robert, Survive).
 - 27-12-2026 · Barracks en Archery Range kunnen aan en uit.
