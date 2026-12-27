@@ -128,6 +128,7 @@ function loadSave(){
  s.pts=Math.max(0,+s.pts||0);s.done=Math.max(0,+s.done||0);
  if(!s.meta||typeof s.meta!='object')s.meta={};
  if(!s.met||typeof s.met!='object')s.met={};
+ if(!s.coach||typeof s.coach!='object')s.coach={}; // explanations you have seen, see coach.js
  if(!s.best||typeof s.best!='object')s.best={};
  // v2: ranks cost 1-1-2-2-3 instead of 1 each. Old saves get their spent points back once and choose again
  if(!(s.v>=2)){for(const k in s.meta)s.pts+=Math.max(0,+s.meta[k]||0);s.meta={};s.v=2}
@@ -169,7 +170,7 @@ function fresh(li){
  return g;
 }
 function start(li){
- camp=null; G=fresh(li);const L=G.L;CAP=L.cap||50;if(L.rain)G.ab=L.rain;DEMO=null;
+ if(coach)coachEnd(); camp=null; G=fresh(li);const L=G.L;CAP=L.cap||50;if(L.rain)G.ab=L.rain;DEMO=null;
  pickNext();cam=0;camV=0;PZ=false;$('ov').style.display='none';ui();labels();
  if(L.tip)say(L.tip,8);
  if(L.endless&&!L.daily)say('Endless: the enemy base cannot fall. Survive as many waves as you can. Record: '+(+save.endless||0)+' waves.',6);
@@ -394,10 +395,8 @@ function say(s,k=4){G.msg={s,k,lines:null}}
 const TIPS=[
  [()=>G.t>1,'Welcome! Gold comes in by itself. Buy a Market first (Build): +3 gold per second, it soon pays for itself.'],
  [()=>G.b.market>0||G.t>25,'Now buy units (Units): a Swordsman is cheap and fights up close.'],
- [()=>G.wave>0,'The first enemies are coming. Put your units on Hold (Groups) to defend near your towers, or on Attack to advance.'],
  [()=>G.t>60,'An Archer Tower (Build) defends your base by itself. You can build up to 4.'],
  [()=>G.kn>=40,'You have enough Knowledge for research (Research). Economy +20% is a good first pick; a Library gives more Knowledge.'],
- [()=>G.ab<=0,`Arrow Rain is ready! ${TOUCH?'Tap 🏹 at the top':'Click 🏹 or press Q'}: 32 damage to every enemy on screen.`],
  [()=>G.u.filter(u=>!u.team).length>=8,'That is a proper army! Put everyone on Attack and break the enemy base.']];
 function tips(dt){
  if(G.li!=0||save.done>0||G.tip>=TIPS.length)return;
@@ -509,22 +508,29 @@ function showMenu(){
  h+=`<p class="acts"><button onclick="if(confirm('Erase all progress?')){localStorage.removeItem(SKEY);save=loadSave();showMenu()}">Reset</button>${G&&!G.over?'<button class="main" onclick="$(\'ov\').style.display=\'none\'">Resume game</button>':''}</p>`;
  $('ovin').innerHTML=h;drawDoor();
 }
+// one short line on every button: what it does, never which unit beats which. ANY text here is a function when a number depends on the level
+const n1=x=>String(Math.round(x*10)/10),FIELD='also for units on the field';
+const SUB={sword:'cheap, fights up close',archer:'shoots from a distance',shield:'slow, takes a beating',spear:'long reach, tough',mage:'hits a whole group',rider:'fast, breaks through',monk:'heals, does not fight',
+ barracks:'a free Swordsman every 7 s',range:'a free Archer every 7 s',library:()=>`+${n1(1.5*(1+.15*P('kn'))*(G.r.rsc?1.3:1)*(G.L.knM||1))} Knowledge/s`,
+ market:()=>G.L.noInc?'closed in this level':`+${n1(3*(1+.15*P('inc'))*ecoM()*(G.L.incM||1))} gold/s`,tower:'guards your base, max 4',
+ smw:FIELD,sma:FIELD,eco:'more income and kill gold',eco2:'more income and kill gold',mil:FIELD,mil2:FIELD,arm:FIELD,rsc:'research goes faster',def:'also towers you have',twr:'also towers you have'};
+const sub=k=>{const s=SUB[k]||'';return`<span></span>${s?`<small>${typeof s=='function'?s():s}</small>`:''}`};
 // UI: ui() rebuilds the buttons (only when the set changes); refresh() only updates state, so clicks are never lost
 function ui(){
- let h='';PU.forEach((t,i)=>{const d=UT[t];if(met(t))h+=`<button id="u-${t}" title="HP ${d.hp}, ${d.heal?'heals '+d.heal:'damage '+d.dmg}, range ${d.rng} · key ${i+1}" onclick="buyU('${t}')"></button>`});
+ let h='';PU.forEach((t,i)=>{const d=UT[t];if(met(t))h+=`<button id="u-${t}" title="HP ${d.hp}, ${d.heal?'heals '+d.heal:'damage '+d.dmg}, range ${d.rng} · key ${i+1}" onclick="buyU('${t}')">${sub(t)}</button>`});
  $('buy').innerHTML=h;
  h=`<span class="grp"><span>All units</span><button id="ma-all" onclick="setMode('all','attack')">Attack</button><button id="mh-all" onclick="setMode('all','hold')">Hold</button></span>`;
  for(const t of PU){if(locked(t))continue;h+=`<span class="grp"><span>${UT[t].n}</span><button id="ma-${t}" onclick="setMode('${t}','attack')">Attack</button><button id="mh-${t}" onclick="setMode('${t}','hold')">Hold</button></span>`}
  $('grp').innerHTML=h;
- h='';for(const k in BLD)if(bldOpen(k))h+=`<button id="b-${k}" title="${BLD[k].desc}" onclick="buyB('${k}')"></button>`;
- for(const k in SMN)h+=`<button id="s-${k}" title="For your units in this level" onclick="buySm('${k}')"></button>`;
+ h='';for(const k in BLD)if(bldOpen(k))h+=`<button id="b-${k}" title="${BLD[k].desc}" onclick="buyB('${k}')">${sub(k)}</button>`;
+ for(const k in SMN)h+=`<button id="s-${k}" title="For your units in this level" onclick="buySm('${k}')">${sub('sm'+k)}</button>`;
  $('bld').innerHTML=h;
- h='';for(const k in RES)if(resOpen(k))h+=`<button id="r-${k}" onclick="buyR('${k}')"></button>`;
+ h='';for(const k in RES)if(resOpen(k))h+=`<button id="r-${k}" onclick="buyR('${k}')">${RES[k].n.startsWith('Unlock')?'<span></span><small>new under Units</small>':sub(k)}</button>`;
  $('res').innerHTML=h;
  refresh();
 }
 // only touch the DOM when something changed
-function setB(b,txt,dis,cls){if(b.textContent!==txt)b.textContent=txt;if(b.disabled!==dis)b.disabled=dis;if(cls!=null&&b.className!==cls)b.className=cls}
+function setB(b,txt,dis,cls){const e=b.firstElementChild||b;if(e.textContent!==txt)e.textContent=txt;if(b.disabled!==dis)b.disabled=dis;if(cls!=null&&b.className!==cls)b.className=cls}
 function refresh(){
  let all=null;
  const full=army()>=CAP;
