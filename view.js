@@ -90,7 +90,7 @@ function draw(){
  for(const c of G.dd)if(c.x>cam-60&&c.x<cam+VW+60)corpse(c);
  ctx.globalAlpha=1;
  for(const u of G.u)if(u.x>cam-60&&u.x<cam+VW+60)unit(u);
- slamPatch();hpBars();projectiles();effects();kingBar();fog();
+ ropes();slamPatch();hpBars();projectiles();effects();kingBar();catchBtn();fog();
  ctx.setTransform(SC,0,0,SC,0,0); // screen coordinates
  minimap();
  if(HUD.onField){const l=infoLines();ctx.textAlign='right';ctx.fillStyle=INK;for(let i=0;i<l.length;i++)ctx.fillText(l[i],VW-10,MM.y+MM.h+i*15*TS)}
@@ -132,6 +132,7 @@ function place(x,y,t,team,z=1){const s=(UT[t].sz||1)*z*(team?1:G.L.usz||1);ox=x;
 // player units are red, enemies ink; the catapult keeps its wood colour
 const ucol=(t,team)=>t=='cat'?'#7a5230':team?INK:RED;
 function unit(u,z){
+ if(u.tied)u={...u,x:u.x+Math.sin(G.t*23)*1.2}; // he struggles
  const a=u.at,col=u.fl>0?'#E8A200':ucol(u.t,u.team),t=u.t;
  place(u.x,u.y,t,u.team,z);ctx.strokeStyle=col;ctx.fillStyle=col;
  if(t=='cat')return catapult(a);

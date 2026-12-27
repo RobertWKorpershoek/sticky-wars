@@ -19,7 +19,8 @@ body{background:var(--sand);font-family:Inter,system-ui,sans-serif;color:var(--i
 h1,h2,.logo{font-family:'Space Grotesk',Inter,sans-serif}
 #wrap{max-width:1060px;margin:0 auto;padding:0 8px 8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
 #stage{position:relative}#flee{position:absolute;left:10px;top:44px;min-width:120px;min-height:48px;font-size:18px;background:var(--red,#C30A14);color:#fff;line-height:1.2}
-@media (max-width:700px) and (orientation:portrait){#flee:not([hidden]){position:static;display:block;width:100%;border-width:3px 0 0;border-radius:0}}
+#catch{position:absolute;left:10px;top:100px;min-height:44px;font-size:15px;background:#A9743D;color:#fff;line-height:1.2}#catch:disabled{opacity:1;background:#fff;color:var(--mute)}
+@media (max-width:700px) and (orientation:portrait){#flee:not([hidden]),#catch:not([hidden]){position:static;display:block;width:100%;border-width:3px 0 0;border-radius:0}}
 .goals{list-style:none;margin:6px 0 0;padding:0;font-size:13px;line-height:1.5}.goals i{font-style:normal;color:#B8860B;margin-right:6px}.goals li:not(.on){color:var(--mute)}.end .goals{display:inline-block;text-align:left;font-size:15px;margin:0 16px}.goals .now{font-weight:600}
 #stage{border:3px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--paper);line-height:0;margin:0 auto}
 /* keep the controls on screen: the field also shrinks with the window height (aspect ratio kept, never below 640 px wide) */
@@ -188,7 +189,7 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 <div class="bar top"><span class="logo"><b>STICKY</b> WARS</span>
 <span class="res" id="gold"><span id="gv"></span><span class="rate" id="gr"></span></span><span class="res" id="know"><span id="kv"></span><span class="rate" id="kr"></span></span><span id="info"></span>
 <span class="tb"><button id="ab" title="Arrow Rain: damages every enemy on screen (key Q)" aria-label="Arrow Rain"></button><button id="pz" title="Pause (space)" aria-label="Pause"></button><button id="spd" title="Speed (key X)"></button><button id="snd" title="Sound on/off" aria-label="Sound on/off"></button><button id="menu" aria-label="Menu"><span class="mi">☰ </span>Menu</button></span></div>
-<div id="stage"><canvas id="c" width="960" height="420" aria-label="Battlefield"></canvas><button id="flee" onclick="flee()" hidden></button><div id="pmenu" hidden><button class="main" onclick="pause(false)">Resume</button><button id="again" onclick="start(G.li)">Restart level</button></div></div>
+<div id="stage"><canvas id="c" width="960" height="420" aria-label="Battlefield"></canvas><button id="flee" onclick="flee()" hidden></button><button id="catch" onclick="sendMen()" hidden></button><div id="pmenu" hidden><button class="main" onclick="pause(false)">Resume</button><button id="again" onclick="start(G.li)">Restart level</button></div></div>
 <div class="bar" id="tabs"><button id="t-buy" class="on" onclick="tab('buy')">Units</button><button id="t-grp" onclick="tab('grp')">Groups</button><button id="t-bld" onclick="tab('bld')">Build</button><button id="t-res" onclick="tab('res')">Research</button></div>
 <div class="bar pane on" id="p-buy"><span class="lbl">Buy units</span><div class="btns" id="buy"></div></div>
 <div class="bar pane" id="p-grp"><span class="lbl">Groups</span><div class="btns" id="grp"></div></div>
@@ -202,6 +203,7 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 <script src="game.js"></script>
 <script src="camp.js"></script>
 <script src="daily.js"></script>
+<script src="catch.js"></script>
 <script src="view.js"></script>
 <script>
 // service worker: check for a new sw.js on every start and when the app comes back to the foreground.

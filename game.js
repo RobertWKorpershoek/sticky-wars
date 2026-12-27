@@ -13,8 +13,10 @@ const UT={
  rider:{n:'Rider',lv:5,cost:150,hp:100,dmg:12,rng:28,cd:.8,spd:105,col:'#444',bounty:45,need:'shield',prey:170},
  monk:{n:'Monk',lv:6,cost:120,hp:50,heal:12,rng:110,cd:1.2,spd:50,col:'#b07d00',bounty:30,need:'monk'},
  // enemy-only units (foe): never in the buy bar. siege: ignores units, only bombards the base (from outside tower range)
- giant:{n:'Giant',hp:400,dmg:30,rng:32,cd:1.8,spd:30,col:'#333',bounty:150,foe:1,sz:1.6,splash:20},
+ giant:{n:'Giant',lv:6,cost:350,hp:400,dmg:30,rng:32,cd:1.8,spd:30,col:'#333',bounty:150,foe:1,sz:1.6,splash:20},
  cat:{n:'Catapult',hp:140,dmg:24,rng:500,cd:4.5,spd:24,col:'#7a5230',bounty:100,foe:1,siege:2.5,shot:'rock'},
+ // the men with ropes of catch.js: they do not fight
+ rope:{n:'Rope man',hp:45,dmg:0,rng:0,cd:9,spd:125,col:'#444',bounty:0,foe:1},
  // boss of level 9 (L.boss)
  // His trick is the slam (SLAM): he lifts his club, a red patch shows where it lands. Whoever is on Hold runs out of it.
  // If he hits nobody the club is stuck and he takes double damage until he has pulled it out
@@ -36,6 +38,7 @@ const MEET={
  spear:['His spear is longer than your patience. To hit him you have to get past the pointy end first.',[[0,'spear',-80,1],[1,'sword',80,.8],[1,'sword',115,.8],[1,'sword',150,.8]]],
  mage:['One bang, many victims. Hiding behind a shield will not help.',[[0,'mage',-90,1],[0,'mage',-115,1],[1,'shield',95,.55],[1,'shield',108,.55],[1,'shield',121,.55]]],
  rider:['Rides straight through the front row, right at the shooters. Afraid of nothing, except pointy sticks.',[[0,'rider',-150,1.6],[1,'shield',-10,1],[1,'mage',90,.9],[1,'archer',120,.6]]],
+ giant:['It took four men, a lot of rope and one very bad day for the ropemaker. But now he swings for you.',[[0,'giant',-80,1],[1,'sword',50,1],[1,'sword',68,1],[1,'archer',120,.8],[1,'archer',135,.8]]],
  king:['He hits hard. Very hard. But watch what happens when nobody is standing there.',[[1,'king',70,.75],[0,'sword',-40,3],[0,'sword',-60,3],[0,'spear',-75,3],[0,'spear',-90,3]]],
  monk:['Does not fight. Patches up those who do. Prefers to stay a few steps behind the rest.',[[0,'monk',-70,1],[0,'monk',-90,1],[0,'sword',-20,1],[1,'sword',20,1.3]]]
 };
@@ -128,6 +131,7 @@ function loadSave(){
  s.pts=Math.max(0,+s.pts||0);s.done=Math.max(0,+s.done||0);
  if(!s.meta||typeof s.meta!='object')s.meta={};
  if(!s.met||typeof s.met!='object')s.met={};
+ if(!s.caught||typeof s.caught!='object')s.caught={}; // units you caught, see catch.js
  if(!s.best||typeof s.best!='object')s.best={};
  // v2: ranks cost 1-1-2-2-3 instead of 1 each. Old saves get their spent points back once and choose again
  if(!(s.v>=2)){for(const k in s.meta)s.pts+=Math.max(0,+s.meta[k]||0);s.meta={};s.v=2}
@@ -163,7 +167,7 @@ function fresh(li){
   mode:{},sm:{w:0,a:0},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},
   r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,hitT:0,miss:0,bought:{},slam:null,nx:'',bag:[],mf:0,front:0,kills:0,lost:0,seen:{},
   pr:[],ft:[],dd:[],px:[],bx:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0,tip:0,tipT:0};
- for(const t of PU)g.mode[t]='attack';
+ for(const t of[...PU,'giant'])g.mode[t]='attack';
  return g;
 }
 function start(li){
@@ -180,7 +184,7 @@ const ucost=t=>Math.round(cm('cu',UT[t].cost)*(G.L.uc||1));
 const PROD={barracks:1.6,range:1.6,market:1.45};
 const bcost=k=>Math.round(cm('cb',BLD[k].cost)*(k=='tower'?1+.25*G.b.tower:PROD[k]?Math.pow(PROD[k],G.b[k]):1+.3*G.b[k]));
 // army limit: you can't buy units, and Barracks/Range pause, while you have CAP units on the field
-let CAP=50;const army=()=>{let n=0;for(const u of G.u)if(u.team==0&&u.hp>0)n++;return n};
+let CAP=50;const army=()=>{let n=0;for(const u of G.u)if(u.team==0&&u.hp>0&&u.t!='rope')n++;return n};
 const met=t=>UT[t].lv<=G.li&&(!G.L.only||G.L.only.includes(t)); // introduced in this level or earlier; other units stay out of sight
 const locked=t=>!met(t)||!G.L.daily&&UT[t].lv!=G.li&&UT[t].need&&!G.r[UT[t].need];
 const bldOpen=k=>(BLD[k].lv||0)<=G.li&&!(k=='tower'&&G.L.noTower)&&!(G.L.only&&(k=='barracks'&&!met('sword')||k=='range'&&!met('archer')));
@@ -213,7 +217,7 @@ function kincome(){return(.4+1.5*G.b.library)*(1+.15*P('kn'))*(G.r.rsc?1.3:1)*(G
 const rcost=k=>Math.round(RES[k].cost*(G.L.resM||1));
 // in-place filter: no new arrays per frame
 function prune(a,f){let j=0;for(let i=0;i<a.length;i++)if(f(a[i]))a[j++]=a[i];a.length=j}
-const alive=u=>u.hp>0,queued=s=>s.at>0,live=o=>o.k>0,flying=p=>!p.done;
+const alive=u=>u.hp>0&&!u.gone,queued=s=>s.at>0,live=o=>o.k>0,flying=p=>!p.done;
 
 // every wave has a main type (60%), chosen one wave ahead and shown to the player. The types come from a shuffled bag:
 // the order differs every game, but every type comes once per round, so no game is lost to a streak of strong waves.
@@ -242,10 +246,10 @@ function update(dt){
  twists(dt);
  for(const s of G.sq)if((s.at-=dt)<=0)spawn(1,s.t,s.hpm);prune(G.sq,queued);
  for(const k of['barracks','range']){const c=G.b[k];if(c){G.bt[k]=Math.min(7,G.bt[k]+dt*c);if(G.bt[k]>=7&&army()<CAP){G.bt[k]=0;spawn(0,k=='barracks'?'sword':'archer')}}}
- let f=-1e9,m=-1e9,e=1e9;for(const u of G.u){const d=UT[u.t];if(u.team){if(u.x<e)e=u.x}else{if(!d.heal&&u.x>f)f=u.x;if(!d.heal&&!d.shot&&!d.prey&&u.x>m)m=u.x}}
+ let f=-1e9,m=-1e9,e=1e9;for(const u of G.u){const d=UT[u.t];if(u.team){if(u.x<e)e=u.x}else if(u.t!='rope'){if(!d.heal&&u.x>f)f=u.x;if(!d.heal&&!d.shot&&!d.prey&&u.x>m)m=u.x}}
  G.front=f;G.mf=m;G.foeX=e; // front unit, front fighter (not a Rider, he runs ahead), nearest enemy
  for(const u of G.u)if(u.hp>0)act(u,dt);
- towers(dt);etowers(dt);shots(dt);
+ towers(dt);etowers(dt);shots(dt);catchStep(dt);
  for(const u of G.u)if(u.hp<=0)G.dd.push({x:u.x,y:u.y,t:u.t,team:u.team,k:.8});
  prune(G.u,alive);if(G.slam&&G.slam.u.hp<=0)G.slam=null;
  for(const u of G.u)u.x=Math.max(PB-10,Math.min(EB+10,u.x));
@@ -282,7 +286,7 @@ function twistTxt(){
 }
 // Hold is a formation: fighters in front, riders beside them, shooters behind, monks at the back. Everybody goes for an
 // enemy that comes within ZONE of the line, shooters and monks stay behind the front fighter, and all return afterwards
-const RANK_X={sword:4,shield:12,spear:-8,rider:-40,archer:-82,mage:-106,monk:-146},ZONE=190;
+const RANK_X={giant:26,sword:4,shield:12,spear:-8,rider:-40,archer:-82,mage:-106,monk:-146},ZONE=190;
 const post=u=>HOLD+RANK_X[u.t]-(u.y%9); // y differs per unit, so a rank does not stand on one spot
 function holdMove(u,d,tgt,near,dt){
  const back=d.heal||d.shot,on=G.foeX<HOLD+ZONE;let to=post(u);
@@ -306,11 +310,13 @@ function slam(u,dt){
  return false}
 function act(u,dt){
  const d=UT[u.t],dir=u.team?-1:1,rng=d.rng,ox=u.x;u.cd-=dt;
+ if(u.tied)return;
+ if(u.t=='rope'){if(u.home&&(run(u,PB-u.x,d.spd,dt),u.x<=PB+2))u.gone=1;return}
  if(u.t=='king'&&slam(u,dt)){u.ma*=.8;if(u.fl>0)u.fl-=dt;return}
  // run for it: a group on Hold leaves the red patch
  if(G.slam&&!u.team&&G.mode[u.t]=='hold'&&u.x>G.slam.a-12&&u.x<G.slam.b+12){u.x-=d.spd*1.3*(G.L.spd||1)*dt;u.ph+=d.spd*(G.L.spd||1)*dt*.16;u.ma+=(1-u.ma)*Math.min(1,dt*8);if(u.fl>0)u.fl-=dt;return}
  let tgt=null,best=1e9,pat=null,lo=1,pr=null,pd=d.prey||0;
- for(const o of G.u){if(o.hp<=0)continue;
+ for(const o of G.u){if(o.hp<=0||o.mark)continue;
   if(o.team!=u.team){const dist=Math.abs(o.x-u.x);if(dist<best){best=dist;tgt=o}if(dist<pd&&vs(u.t,o.t)>1){pd=dist;pr=o}}
   else if(d.heal&&o.hp<o.max&&o!=u&&Math.abs(o.x-u.x)<=rng){const r=o.hp/o.max;if(r<lo){lo=r;pat=o}}}
  // a rider breaks through to its prey behind the front line
@@ -338,7 +344,7 @@ function towers(dt){
  const R=towerRange();
  for(let i=0;i<G.b.tower;i++){G.tcd[i]-=dt;if(G.tcd[i]<=0){
   const tx=PB+90+i*55;let tg=null,bd=1e9;
-  for(const o of G.u)if(o.team==1&&o.hp>0){const dd=Math.abs(o.x-tx);if(dd<R&&dd<bd){bd=dd;tg=o}}
+  for(const o of G.u)if(o.team==1&&o.hp>0&&!o.mark){const dd=Math.abs(o.x-tx);if(dd<R&&dd<bd){bd=dd;tg=o}}
   if(tg){G.tcd[i]=.8;spark(tg,vs('tower',tg.t));hit(tg,vs('tower',tg.t)*9*(G.r.def?1.3:1)*(1+.08*P('dmg')),1);G.pr.push({k:'arrow',x0:tx,y0:GY-62,x1:tg.x,y1:bodyY(tg),t:0,T:Math.max(.1,bd/760),arc:bd*.08,tg,team:0});sfx('arrow',tx)}}}
 }
 // enemy towers (L.et, default 1): stand in front of the enemy base, so an early rush on the base gets shot at.
@@ -374,11 +380,13 @@ function baseHit(team){if(team)G.pbf=.12;else G.ebf=.12}
 // what you see of the counters: a red burst when a hit counts extra, a clink on a shield that stops an arrow
 function spark(o,m){if(m!=1&&G.bx.length<12)G.bx.push({x:o.x,y:o.y-(m>1?18:16),b:m>1,k:.3})}
 function hit(o,dm,ranged,by){
+ if(o.mark)return; // he is being caught
  if(o.st>0)dm*=2;if(G.L.dm)dm*=G.L.dm;
+ if(G.ct&&G.ct.u==o)dm=Math.min(dm,Math.max(0,o.hp-o.max*CATCH.weak)); // the men want him alive
  o.hp-=dm;if(!ranged)o.fl=.12;
  if(o.hp<=0&&!o.dead){o.dead=1;
   if(o.team==1){const g=UT[o.t].bounty*(G.L.bty||BTY)*(1+.1*P('bty'))*ecoM();G.gold+=g;G.kills++;G.ft.push({x:o.x,y:o.y,s:'+'+Math.round(g),c:'#9a6b00',k:1})}
-  else{G.lost++;if(by&&vs(by,o.t)>1)G.kb[by]=(G.kb[by]||0)+1}}
+  else if(o.t!='rope'){G.lost++;if(by&&vs(by,o.t)>1)G.kb[by]=(G.kb[by]||0)+1}}
 }
 function cast(){
  if(!G||G.over||G.ab>0)return;
@@ -509,10 +517,10 @@ function showMenu(){
 }
 // UI: ui() rebuilds the buttons (only when the set changes); refresh() only updates state, so clicks are never lost
 function ui(){
- let h='';PU.forEach((t,i)=>{const d=UT[t];if(met(t))h+=`<button id="u-${t}" title="HP ${d.hp}, ${d.heal?'heals '+d.heal:'damage '+d.dmg}, range ${d.rng} · key ${i+1}" onclick="buyU('${t}')"></button>`});
+ let h='';[...PU,...pets()].forEach((t,i)=>{const d=UT[t];if(met(t))h+=`<button id="u-${t}" title="HP ${d.hp}, ${d.heal?'heals '+d.heal:'damage '+d.dmg}, range ${d.rng} · key ${i+1}" onclick="buyU('${t}')"></button>`});
  $('buy').innerHTML=h;
  h=`<span class="grp"><span>All units</span><button id="ma-all" onclick="setMode('all','attack')">Attack</button><button id="mh-all" onclick="setMode('all','hold')">Hold</button></span>`;
- for(const t of PU){if(locked(t))continue;h+=`<span class="grp"><span>${UT[t].n}</span><button id="ma-${t}" onclick="setMode('${t}','attack')">Attack</button><button id="mh-${t}" onclick="setMode('${t}','hold')">Hold</button></span>`}
+ for(const t of[...PU,...pets()]){if(locked(t))continue;h+=`<span class="grp"><span>${UT[t].n}</span><button id="ma-${t}" onclick="setMode('${t}','attack')">Attack</button><button id="mh-${t}" onclick="setMode('${t}','hold')">Hold</button></span>`}
  $('grp').innerHTML=h;
  h='';for(const k in BLD)if(bldOpen(k))h+=`<button id="b-${k}" title="${BLD[k].desc}" onclick="buyB('${k}')"></button>`;
  for(const k in SMN)h+=`<button id="s-${k}" title="For your units in this level" onclick="buySm('${k}')"></button>`;
@@ -526,7 +534,7 @@ function setB(b,txt,dis,cls){if(b.textContent!==txt)b.textContent=txt;if(b.disab
 function refresh(){
  let all=null;
  const full=army()>=CAP;
- for(const t of PU){if(!met(t))continue;const d=UT[t],lock=locked(t);setB($('u-'+t),`${d.n} (${lock?'🔒':full?'full':ucost(t)+'g'})`,!!lock||full||G.gold<ucost(t));
+ for(const t of[...PU,...pets()]){if(!met(t))continue;const d=UT[t],lock=locked(t),out=petOut(t);setB($('u-'+t),`${d.n} (${lock?'🔒':out?'on the field':full?'full':ucost(t)+'g'})`,!!lock||out||full||G.gold<ucost(t));
   if(!lock){setB($('ma-'+t),'Attack',false,G.mode[t]=='attack'?'on':'');setB($('mh-'+t),'Hold',false,G.mode[t]=='hold'?'on':'');all=all==null||all==G.mode[t]?G.mode[t]:'mix'}}
  setB($('ma-all'),'Attack',false,all=='attack'?'on':'');setB($('mh-all'),'Hold',false,all=='hold'?'on':'');
  for(const k in SMN)setB($('s-'+k),`${SMN[k]} x${G.sm[k]} (${smCost(k)}g)`,G.gold<smCost(k));
@@ -538,7 +546,7 @@ function refresh(){
 function setMode(t,m){if(t=='all')for(const k in G.mode)G.mode[k]=m;else G.mode[t]=m;refresh()}
 // one tap for the whole army, shown while the Giant King is on the field (also key R)
 function flee(){if(G&&!G.over)setMode('all',Object.values(G.mode).every(m=>m=='hold')?'attack':'hold')}
-function buyU(t){if(!locked(t)&&G.gold>=ucost(t)&&army()<CAP){G.gold-=ucost(t);G.bought[t]=(G.bought[t]||0)+1;spawn(0,t);refresh()}}
+function buyU(t){if(!locked(t)&&!petOut(t)&&G.gold>=ucost(t)&&army()<CAP){G.gold-=ucost(t);G.bought[t]=(G.bought[t]||0)+1;spawn(0,t);refresh()}}
 function buyB(k){const c=bcost(k);if(G.gold>=c&&bldOpen(k)&&!(k=='tower'&&G.b.tower>=4)&&!(k=='market'&&G.L.noInc)){G.gold-=c;G.b[k]++;sfx('build');refresh()}}
 function buyR(k){if(!G.r[k]&&resOpen(k)&&G.kn>=rcost(k)){G.kn-=rcost(k);G.r[k]=1;if(k=='arm')for(const u of G.u)if(u.team==0){u.hp*=1.2;u.max*=1.2}sfx('build');const n=resName(k);say(n.startsWith('Unlock ')?n.slice(7)+' unlocked':'Research done: '+n,2.5);ui()}}
 // tabs (only visible on small screens; on desktop all panes are shown)
