@@ -25,7 +25,8 @@ function showCamp(){
  $('ovin').innerHTML=`<div class="chd"><button onclick="showMenu()" aria-label="Back to the menu">‹ Menu</button><h1>Army camp</h1><span class="pts">Points <b id="cpts"></b></span></div>
  <div class="yard"><canvas id="yard" aria-hidden="true"></canvas><div class="spots">${ks.map(k=>`<button id="k-${k}" onclick="pick('${k}')"><i></i><b>${CAMP[k][0]}</b><small></small></button>`).join('')}</div></div>
  <div class="deal"><div id="deal" aria-live="polite"></div><button class="main" id="kbuy" onclick="up(camp.sel)"></button></div>
- <p class="acts">${on?`<button onclick="$('ov').style.display='none'">Resume game</button>`:`<button onclick="go(${li})">Play level ${li+1}</button>`}<button onclick="respec()">Refund all points (free)</button></p>`;
+ <p class="acts">${on?`<button onclick="$('ov').style.display='none'">Resume game</button>`:`<button onclick="go(${li})">Play level ${li+1}</button>`}<button onclick="respec()">Refund all points (free)</button></p>
+ ${zooOpen()?'<div class="yard zoo"><canvas id="zoo" role="img" aria-label="What you caught"></canvas></div>':''}`;
  campUI();drawCamp();
 }
 function pick(k){camp.sel=k;campUI()}
@@ -191,6 +192,7 @@ function drawSpots(c,cols,h,t){
 const calm=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
 function drawCamp(){
  const c=$('yard');if(!camp||!c)return;
+ drawZoo(calm()?0:camp.t);
  drawSpots(c,getComputedStyle(c.nextElementSibling).gridTemplateColumns.split(' ').length,CH,calm()?0:camp.t);
 }
 function campStep(dt){

@@ -55,6 +55,7 @@ cv.addEventListener('pointermove',e=>{
  if(!drag){if(e.pointerType=='mouse')mx=pos(e).x;return} // edge scrolling only for a real mouse
  if(e.pointerId!==drag.id)return;
  if(drag.mm)return camTo(pos(e).x);
+ if(G&&G.ct)G.ct.look=0;
  cam-=(e.clientX-drag.cx)*VW/cv.getBoundingClientRect().width;clampCam();drag.cx=e.clientX;
  drag.tr.push([performance.now(),cam]);if(drag.tr.length>12)drag.tr.shift();
 });
@@ -64,7 +65,7 @@ cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')mx=-1});
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();keys[k]=1;
  if(!G||coach||OV.style.display=='block'||e.ctrlKey||e.metaKey||e.altKey)return;
  const n=+k;if(n>=1&&n<=PU.length&&!G.over)buyU(PU[n-1]);
- else if(k==' '){e.preventDefault();pause()}else if(k=='q')cast();else if(k=='x')fast();else if(k=='r')flee();
+ else if(k==' '){e.preventDefault();pause()}else if(k=='q')cast();else if(k=='x')fast();else if(k=='r')flee();else if(k=='c'){if(G.ct)pull();else sendMen()}
 });
 addEventListener('keyup',e=>{keys[(e.key||'').toLowerCase()]=0});
 addEventListener('blur',()=>{keys={};mx=-1});
@@ -90,7 +91,7 @@ function draw(){
  for(const c of G.dd)if(c.x>cam-60&&c.x<cam+VW+60)corpse(c);
  ctx.globalAlpha=1;
  for(const u of G.u)if(u.x>cam-60&&u.x<cam+VW+60)unit(u);
- slamPatch();hpBars();projectiles();effects();kingBar();fog();
+ ropes();slamPatch();hpBars();projectiles();effects();kingBar();catchBtn();fog();
  ctx.setTransform(SC,0,0,SC,0,0); // screen coordinates
  minimap();
  if(HUD.onField){const l=infoLines();ctx.textAlign='right';ctx.fillStyle=INK;for(let i=0;i<l.length;i++)ctx.fillText(l[i],VW-10,MM.y+MM.h+i*15*TS)}
@@ -132,6 +133,7 @@ function place(x,y,t,team,z=1){const s=(UT[t].sz||1)*z*(team?1:G.L.usz||1);ox=x;
 // player units are red, enemies ink; the catapult keeps its wood colour
 const ucol=(t,team)=>t=='cat'?'#7a5230':team?INK:RED;
 function unit(u,z){
+ if(u.tied)u={...u,x:u.x+Math.sin(G.t*23)*1.2}; // he struggles
  const a=u.at,col=u.fl>0?'#E8A200':ucol(u.t,u.team),t=u.t;
  place(u.x,u.y,t,u.team,z);ctx.strokeStyle=col;ctx.fillStyle=col;
  if(t=='cat')return catapult(a);

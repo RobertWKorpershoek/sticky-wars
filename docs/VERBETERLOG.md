@@ -12,6 +12,7 @@ Robert mag dit lijstje altijd aanvullen, schrappen of omgooien.
    - Research: één knop per soort die je vaker koopt, in plaats van Economy en Economy II los
    - Tikt op een knop die nog te duur is om hem meteen te hebben. Idee: één tik zet de aankoop klaar en hij gaat door zodra er genoeg goud is
    - Staand: compactere knoppen en een groter veld; duidelijker dat sterren je leger sterker maken
+1. Vangen (idee van Sven): eerst de Giant als proef, zie `catch.js`. Bevalt het, dan volgen de Catapult en de Giant King. Gewone units bewust niet: mislukt het vangen, dan loop je vast in het level.
 1. Grote gevechten: poppetjes lopen door elkaar, waardoor je counters slecht ziet werken. Geef ze wat ruimte.
 2. Reus en Katapult krijgen nog een tekstmelding. Geef ze ook een introductiekaart, zoals de Reuzenkoning.
 
