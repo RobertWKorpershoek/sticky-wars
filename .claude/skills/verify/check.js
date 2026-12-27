@@ -43,6 +43,7 @@ async function browser(){
   const press=s=>opt.hasTouch?p.tap(s):p.click(s),tab=async k=>{if(await p.isVisible('#t-'+k))await press('#t-'+k)};
   await p.goto(url);await p.evaluate(()=>document.fonts.ready);await shot('1-menu');
   // play the start of level 1 through the real buttons
+  await p.evaluate(()=>{save.coach={gold:1,know:1,rain:1,hold:1}}); // the explanations have a check of their own
   await press('#ov .row button:not([disabled])');T('level 1 start',await p.evaluate(()=>G.li===0&&OV.style.display=='none'));
   await tab('buy');await press('#u-sword');T('unit kopen',await p.evaluate(()=>army()===1&&G.gold<100));
   await p.evaluate(()=>{G.gold=5000;G.kn=500;refresh()});
@@ -133,6 +134,16 @@ async function browser(){
    save.caught={};g=set();sendMen();go(()=>G.ct.st=='haul');for(const m of G.ct.men)m.hp=0;update(.05);if(G.ct||g.mark||g.tied||save.caught.giant)bad.push('breekt niet los');const y=g.hp;hit(g,10);if(g.hp>=y)bad.push('blijft onkwetsbaar');if(G.lost)bad.push('mannen tellen als verlies');
    [save.done,save.caught]=old;store();$('ov').style.display='none';return bad});
   T('Giant vangen',!vang.length,vang.join(', '));
+  // first game: every explanation once, the game stands still, the card and the frame are in view, and the frame fits what it explains
+  const uitleg=await p.evaluate(async()=>{const bad=[],old=[save.done,save.coach],wait=ms=>new Promise(r=>setTimeout(r,ms));save.done=0;save.coach={};start(0);const seenK=[];
+   for(const c of COACH){G.t=1;if(c[0]=='rain')G.ab=0;if(c[0]=='hold')G.wave=1;for(let i=0;i<20&&!coach;i++)await wait(30);if(!coach||coach[0]!=c[0]){bad.push('geen '+c[0]);continue}
+    const t=G.t;await wait(120);if(G.t!=t)bad.push(c[0]+': spel loopt door');coachOk();if(!coach)bad.push(c[0]+': te snel weg');
+    const k=$('ccard').getBoundingClientRect(),h=$('chole').getBoundingClientRect();if(k.left<0||k.top<0||k.right>innerWidth||k.bottom>innerHeight)bad.push(c[0]+': kaart buiten beeld');if(h.right<20||h.bottom<20||h.top>innerHeight)bad.push(c[0]+': kader buiten beeld');
+    if(!(k.top>=h.bottom-2||k.bottom<=h.top+2))bad.push(c[0]+': kaart over het kader');await wait(300);$('cok').click();if(coach)bad.push(c[0]+': blijft staan');seenK.push(c[0])}
+   start(0);G.t=1;G.ab=0;G.wave=1;await wait(150);if(coach)bad.push('komt terug');save.done=1;save.coach={};start(0);G.t=1;await wait(150);if(coach)bad.push('ook voor wie al won');[save.done,save.coach]=old;return bad});
+  T('uitleg in het eerste potje',!uitleg.length,uitleg.join(', '));
+  T('elke knop zegt wat hij doet',await p.evaluate(()=>{start(8);G.r.eco=G.r.mil=1;ui();return[...document.querySelectorAll('#buy button,#bld button,#res button')].every(b=>b.querySelector('small')?.textContent.length>5&&b.firstElementChild.textContent.length>3)}));
+  T('Pijlenregen legt zichzelf uit',await p.evaluate(t=>{start(0);G.ab=0;refresh();const b=$('ab');return b.classList.contains('rdy')&&b.textContent.includes('Q')==!t&&COACH.find(x=>x[0]=='rain')[4]().includes('press Q')==!t&&b.scrollWidth<=b.clientWidth+1},!!opt.hasTouch));
   // the king: the slam hits who stays, misses who runs, and a stuck club means double damage
   const king=await p.evaluate(()=>{const bad=[],game=hold=>{start(8);G.wt=1e4;G.st=1e4;G.eb=G.ebMax=1e9;G.t=60;G.sq=[];G.L={...G.L,siege:null,boss:null};for(let i=0;i<8;i++)spawn(0,'sword',9);G.u.forEach(u=>u.x=900+u.y);
     spawn(1,'king',50);const k=G.u[G.u.length-1];k.x=980;let n=0;while(!(k.sl>0)&&n++<400)update(.05);if(!G.slam)bad.push('geen klap');setMode('all',hold?'hold':'attack');draw();

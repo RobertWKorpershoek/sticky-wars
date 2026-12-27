@@ -24,8 +24,8 @@ h1,h2,.logo{font-family:'Space Grotesk',Inter,sans-serif}
 .goals{list-style:none;margin:6px 0 0;padding:0;font-size:13px;line-height:1.5}.goals i{font-style:normal;color:#B8860B;margin-right:6px}.goals li:not(.on){color:var(--mute)}.end .goals{display:inline-block;text-align:left;font-size:15px;margin:0 16px}.goals .now{font-weight:600}
 #stage{border:3px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--paper);line-height:0;margin:0 auto}
 /* keep the controls on screen: the field also shrinks with the window height (aspect ratio kept, never below 640 px wide) */
-#stage{width:min(100%,max(640px,calc((100vh - 385px)*2.2857)));width:min(100%,max(640px,calc((100dvh - 385px)*2.2857)))}
-@media (pointer:coarse){#stage{width:min(100%,max(640px,calc((100vh - 400px)*2.2857)));width:min(100%,max(640px,calc((100dvh - 400px)*2.2857)))}}
+#stage{width:min(100%,max(640px,calc((100vh - 455px)*2.2857)));width:min(100%,max(640px,calc((100dvh - 455px)*2.2857)))}
+@media (pointer:coarse){#stage{width:min(100%,max(640px,calc((100vh - 470px)*2.2857)));width:min(100%,max(640px,calc((100dvh - 470px)*2.2857)))}}
 /* none: every swipe on the field is for the camera. With pan-y the browser took over slanted swipes halfway */
 canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:none;cursor:grab}
 canvas:active{cursor:grabbing}
@@ -42,7 +42,7 @@ canvas:active{cursor:grabbing}
 @media (hover:hover){.tb button:hover:not(:disabled){background:var(--paper);color:var(--ink)}}
 .tb button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
 #menu{background:var(--red);border-color:var(--red)}
-#ab{border-color:var(--gold);color:var(--gold)}
+#ab{border-color:var(--gold);color:var(--gold)}#ab.rdy{background:var(--gold);color:var(--ink)}
 button{background:#fff;border:2px solid var(--ink);color:var(--ink);padding:5px 9px;border-radius:8px;cursor:pointer;font:inherit;font-size:14px;font-weight:600;line-height:1.2}
 @media (hover:hover){button:hover:not(:disabled){background:var(--ink);color:#fff}}
 button:disabled{opacity:.45;cursor:default}
@@ -157,6 +157,12 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
  #grp{grid-template-columns:1fr}
 }
 .row.day{flex-wrap:wrap}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;margin:2px 0 4px}.two button{white-space:normal;text-align:left;padding:8px 10px}.two b{font:700 16px 'Space Grotesk',Inter,sans-serif}.two button:first-child{background:#fff}.two button small{font-weight:400}.row.day{border-width:3px;margin:8px 0 4px}.row.day strong{display:block;font:700 17px 'Space Grotesk',Inter,sans-serif;margin-top:2px}.acts textarea{width:100%;font:13px Inter,sans-serif;padding:8px;border:2px solid var(--ink);border-radius:8px;user-select:text;-webkit-user-select:text}
+/* first game: a frame around what is explained, the rest dimmed */
+#coach{position:fixed;inset:0;z-index:4;overflow:hidden}#coach[hidden]{display:none}
+#chole{position:absolute;border:4px solid var(--gold);border-radius:12px;box-shadow:0 0 0 200vmax rgba(22,19,15,.62)}
+#ccard{position:absolute;background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:12px 14px;box-shadow:5px 5px 0 var(--red);font-size:15px;line-height:1.4}#ccard b{font:700 18px 'Space Grotesk',Inter,sans-serif}#ccard p{margin:4px 0 10px}#ccard button{min-height:44px;min-width:100px}
+/* one line of explanation on the buttons */
+#buy button,#bld button,#res button{text-align:left}#buy small,#bld small,#res small{display:block;font-weight:400;font-size:12px;line-height:1.25;margin-top:1px}
 /* paused: go on or start this level again */
 #pmenu{position:absolute;left:0;right:0;top:60%;display:flex;justify-content:center;gap:10px}#pmenu[hidden]{display:none}#pmenu button{min-height:44px;padding:6px 16px;font-size:15px}
 /* phones: the page itself never moves. Only the open list scrolls, so the field always stays in view */
@@ -182,6 +188,8 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
  #tabs button{font-size:14px;padding:2px}
  .pane .btns{width:100%}
 }
+@media (max-width:760px) and (orientation:portrait){#buy,#bld,#res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;align-items:stretch}#buy button,#bld button,#res button{padding:5px 8px;font-size:14px;line-height:1.2}}
+@media (orientation:landscape) and (max-height:540px){#buy button,#bld button,#res button{padding:4px 8px;font-size:14px;line-height:1.2}}
 /* phones: room to scroll the last button well clear of a navigation bar that lies over the page */
 @media (max-width:760px),(orientation:landscape) and (max-height:540px){.pane.on::after{content:'';flex:0 0 100%;height:64px}#ov{padding-bottom:64px}}
 </style></head><body>
@@ -198,12 +206,14 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 <div class="help"><span class="hm">Scroll: drag the field, use the arrows/A-D or hold the mouse at the edge; click the minimap to jump. Shortcuts: 1-7 units, Q Arrow Rain, space pause, X speed.</span><span class="ht">Scroll: swipe the field; tap the minimap to jump.</span> Units start on Attack; put a group on Hold to defend.</div>
 <div class="rot">Swipe the field to scroll. Tip: turn your phone for a bigger battlefield.</div>
 </div>
+<div id="coach" onclick="coachOk()" hidden><div id="chole"></div><div id="ccard" role="dialog" aria-labelledby="ctitle"><b id="ctitle"></b><p id="ctext"></p><button id="cok" class="main">Got it</button></div></div>
 <div id="ov"><div class="in" id="ovin"></div></div>
 <script src="sound.js"></script>
 <script src="game.js"></script>
 <script src="camp.js"></script>
 <script src="daily.js"></script>
 <script src="catch.js"></script>
+<script src="coach.js"></script>
 <script src="view.js"></script>
 <script>
 // service worker: check for a new sw.js on every start and when the app comes back to the foreground.

@@ -23,7 +23,7 @@ function fit(){
 }
 // the height you can really see: on some phones a browser or navigation bar covers part of what the page thinks it has
 function seen(){const v=window.visualViewport;if(!v||v.scale>1.01)return;document.documentElement.style.setProperty('--seen',Math.min(innerHeight,v.height)+'px')}
-addEventListener('resize',()=>{seen();fit();drawDoor()});if(window.visualViewport)visualViewport.addEventListener('resize',seen);seen();
+addEventListener('resize',()=>{seen();fit();drawDoor();coachPlace()});if(window.visualViewport)visualViewport.addEventListener('resize',seen);seen();
 if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);
 
 // No zooming: iPhones ignore the viewport setting, and a switched-off button lets a double tap through to the page.
@@ -62,7 +62,7 @@ cv.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){if(!drag.mm)
 cv.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)drag=null});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')mx=-1});
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();keys[k]=1;
- if(!G||OV.style.display=='block'||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(!G||coach||OV.style.display=='block'||e.ctrlKey||e.metaKey||e.altKey)return;
  const n=+k;if(n>=1&&n<=PU.length&&!G.over)buyU(PU[n-1]);
  else if(k==' '){e.preventDefault();pause()}else if(k=='q')cast();else if(k=='x')fast();else if(k=='r')flee();
 });
@@ -328,7 +328,7 @@ function loop(n){
   if(camV){cam+=camV*dt;camV*=Math.exp(-6*dt);if(Math.abs(camV)<10)camV=0}
   clampCam();
  }
- const paused=PZ||OV.style.display=='block';
+ coachCheck();const paused=PZ||coach||OV.style.display=='block';
  if(camp&&OV.style.display=='block')campStep(dt);
  if(DEMO&&OV.style.display=='block'){demoStep(dt);drawDemo()}
  if(G){if(!paused)for(let i=0;i<speed;i++)update(dt);if(G.over)G.endT=(G.endT||0)+dt;
