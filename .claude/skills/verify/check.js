@@ -81,8 +81,12 @@ async function browser(){
    const swipe=async(dx,dy,n)=>{await p.evaluate(()=>{cam=600;camV=0});await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r[0],y:r[1]}]});
     for(let i=1;i<=n;i++){await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:r[0]+dx*i/n,y:r[1]+dy*i/n}]});await p.waitForTimeout(10)}
     await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(900);return p.evaluate(()=>cam)};
-   const want=600+100*960/r[2],a=await swipe(-100,100,12),f=await swipe(-100,0,5);
+   const want=600+100*await p.evaluate(()=>VW)/r[2],a=await swipe(-100,100,12),f=await swipe(-100,0,5);
    T('schuin vegen scrolt door',a>=want-5,`${Math.round(a)} van ${Math.round(want)}`);T('snelle veeg schiet niet door',f>=want-5&&f<=want+260,Math.round(f-want));await p.evaluate(()=>pause(false))}
+  // a turned phone keeps space free next to its camera: the buttons keep their width and their text fits
+  if(name=='liggend'){await p.evaluate(()=>{const e=document.createElement('style');e.id='notch';e.textContent='#wrap{padding-left:59px!important;padding-right:59px!important;padding-bottom:21px!important}';document.head.append(e);start(8);pause(true);for(const k in RES)G.r[k]=1;ui();fit()});
+   const krap=await p.evaluate(()=>{const bad=[];for(const t of['buy','grp','bld','res']){tab(t);if($('p-'+t).clientWidth<195)bad.push(t+' te smal');for(const b of $('p-'+t).querySelectorAll('button'))if(b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1)bad.push(b.textContent)}const q=$('stage').getBoundingClientRect();if(q.bottom>innerHeight-20)bad.push('veld valt weg');if(q.width/q.height<1.4)bad.push('veld te smal');return bad});
+   T('gekantelde telefoon met camera-uitsparing',!krap.length,krap.join(', '));await shot('8-gekanteld');await p.evaluate(()=>{$('notch').remove();tab('buy');fit();pause(false)})}
   // phones: only the open list scrolls, the page never does, and the last button of every list can be reached
   if(opt.hasTouch){const vast=await p.evaluate(()=>{const bad=[],d=document.scrollingElement;start(8);pause(true);for(const k in RES)G.r[k]=1;ui();
     for(const t of['buy','grp','bld','res']){tab(t);const e=$('p-'+t),y=cv.getBoundingClientRect().top;scrollTo(0,500);if(d.scrollTop||cv.getBoundingClientRect().top!=y)bad.push(t+': pagina schuift');
@@ -122,7 +126,8 @@ async function browser(){
   T('uitleg bij elke nederlaag',await p.evaluate(()=>{for(let i=0;i<LEVELS.length;i++)for(const by of[{},{cat:9},{king:9},{sword:9}])for(const t of[20,130,300,600])for(const x of[0,1])for(const kb of[{},{rider:20},{mage:20},{spear:20},{archer:20}]){
     start(i);Object.assign(G,{t,by,kb,lost:30,boss:x,miss:x,cn:x*4,gold:x*900,wave:x*20});G.b.tower=x*3;if(x)spawn(1,'king',1);const w=lossWhy();if(!w||w.length!=2||!w.every(s=>typeof s=='string'&&s.length>10))return false}return true}));
   T('sterren tellen op over potjes',await p.evaluate(()=>{save.goals={};save.paid={};save.pts=0;save.done=0;const win=f=>{start(0);f();G.eb=0;update(.05);return save.goals[0]};
-   const a=win(()=>{G.t=400;G.b.tower=1}),b=win(()=>{G.t=100;G.b.tower=1}),c=win(()=>{G.t=400}),d=save.pts;win(()=>{});start(0);return a==1&&b==3&&c==7&&d==3&&save.pts==3}));
+   const a=win(()=>{G.t=400;G.b.tower=1}),b=win(()=>{G.t=100;G.b.tower=1}),c=win(()=>{G.t=400}),d=save.pts;win(()=>{});start(0);return a==1&&b==3&&c==7&&d==4&&save.pts==4}));
+  T('elke ster levert punten op',await p.evaluate(()=>LEVELS.every((L,i)=>[1,2,3].every(n=>starPts(i,n)>starPts(i,n-1)))));
   T('golven: elke soort één keer per ronde',await p.evaluate(()=>{for(let i=0;i<40;i++){start(7);const s=[G.nx];for(let k=1;k<12;k++){pickNext();s.push(G.nx)}
    if(new Set(s.slice(0,6)).size!=6||new Set(s.slice(6)).size!=6||s.some((t,k)=>k&&t==s[k-1])||['mage','spear','rider'].includes(s[0]))return false}return true}));
   T('schild houdt pijlen tegen',await p.evaluate(()=>vs('archer','shield')<.5&&vs('spear','rider')==2&&vs('sword','archer')==1));
@@ -160,7 +165,7 @@ async function browser(){
   await p.evaluate(()=>{localStorage.removeItem(SKEY);save=loadSave();start(0);G.eb=0;update(.05)}); // the runs above may have won a level
 await p.waitForSelector('#ovin.win');await shot('3-gewonnen');
   await p.evaluate(()=>{start(1);G.pb=0;update(.05)});await p.waitForSelector('#ovin.lose .tip');await shot('4-verloren');
-  await p.reload();T('voortgang bewaard na herladen',await p.evaluate(()=>save.done===1&&save.pts===3&&save.goals[0]===7));
+  await p.reload();T('voortgang bewaard na herladen',await p.evaluate(()=>save.done===1&&save.pts===4&&save.goals[0]===7));
   if(name=='desktop')for(const [what,s] of[['kapotte','{oeps'],['lege','{}'],['oude','{"pts":2,"done":3,"meta":{"gold":1}}'],['vorige','{"v":2,"pts":4,"done":3,"stars":{"0":3,"1":2,"2":1},"best":{"0":150}}']]){
    await p.evaluate(s=>localStorage.setItem('stickywars',s),s);await p.reload();
    T(what+' save laadt',await p.evaluate(()=>Number.isFinite(save.pts)&&!!document.querySelector('#ov .row')))}

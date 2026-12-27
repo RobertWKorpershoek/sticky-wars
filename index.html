@@ -138,9 +138,10 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 }
 /* phone in landscape: field on the left (sized to the screen height), controls in a column on the right */
 @media (orientation:landscape) and (max-height:540px){
- #wrap{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);column-gap:8px;height:100vh;height:100dvh;max-width:none;overflow:hidden}
+ #wrap{display:grid;grid-template-columns:minmax(0,1fr) 204px;grid-template-rows:auto auto minmax(0,1fr);column-gap:8px;height:100vh;height:100dvh;max-width:none;overflow:hidden}
  .top{grid-column:1/-1}
- #stage{grid-column:1;grid-row:2/4;align-self:start;width:min(calc(100vw - 212px),calc((100vh - 62px)*2.2857));width:min(calc(100vw - 212px),calc((100dvh - 62px)*2.2857))}
+ /* the field takes all the room there is; view.js shows as much of the battlefield as fits */
+ #stage{grid-column:1;grid-row:2/4;width:auto;min-width:0;margin:0}#stage canvas{position:absolute;inset:0;height:100%;aspect-ratio:auto}
  #tabs{grid-column:2;grid-row:2;flex-wrap:wrap;margin:0 0 4px}
  #tabs button{flex:1 1 40%}
  .pane{grid-column:2;grid-row:3;overflow-y:auto;align-items:flex-start;padding-bottom:4px}
@@ -170,6 +171,15 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
  .pane.on{flex:1 1 0;min-height:0;align-items:flex-start;padding-bottom:max(8px,env(safe-area-inset-bottom))}
 }
 @media (max-width:760px) and (orientation:portrait) and (max-height:720px){.rot{display:none}}
+/* phones: bars reach the edges of the screen, also next to the camera of a turned phone */
+@media (max-width:760px),(orientation:landscape) and (max-height:540px){
+ .top{margin-left:calc(-1*max(6px,env(safe-area-inset-left)));margin-right:calc(-1*max(6px,env(safe-area-inset-right)));padding-left:max(6px,env(safe-area-inset-left));padding-right:max(6px,env(safe-area-inset-right))}
+}
+@media (orientation:landscape) and (max-height:540px){
+ #wrap{padding-bottom:max(4px,env(safe-area-inset-bottom))}
+ #tabs button{font-size:14px;padding:2px}
+ .pane .btns{width:100%}
+}
 </style></head><body>
 <div id="wrap">
 <div class="bar top"><span class="logo"><b>STICKY</b> WARS</span>
