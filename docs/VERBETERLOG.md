@@ -9,7 +9,6 @@ Robert mag dit lijstje altijd aanvullen, schrappen of omgooien.
 0. Wensen van testspeler Sven (27-12-2026), nog niet gebouwd: Robert wil eerst zien of meer spelers hetzelfde zeggen. Bouwplaten staan op de branch `idee/feedback-sven`.
    - (Sander vindt Normal juist goed) Level 2 is erg zwaar voor een nieuwe speler (simulator: 3 van de 5 speelstijlen winnen het nooit)
    - Mooiere gebouwen; knoppen met tekening, kleur en animatie
-   - Research: één knop per soort die je vaker koopt, in plaats van Economy en Economy II los
    - Tikt op een knop die nog te duur is om hem meteen te hebben. Idee: één tik zet de aankoop klaar en hij gaat door zodra er genoeg goud is
    - Staand: compactere knoppen en een groter veld; duidelijker dat sterren je leger sterker maken
 1. Grote gevechten: poppetjes lopen door elkaar, waardoor je counters slecht ziet werken. Geef ze wat ruimte.
@@ -31,6 +30,7 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 
+- 27-12-2026 · Economy II en Military II komen op de plek van Economy en Military zodra die klaar zijn (Sven, Robert vindt het ook). Kosten en werking gelijk.
 - 27-12-2026 · Na het potje staat bij een behaalde achievement ook wat je ervoor deed, ook bij een verborgen (Robert). Eerst stond er alleen de naam.
 - 27-12-2026 · Een uitdaging blijft bewaard: score en dag zitten in de link, het menu telt af tot je mag, daarna zie je of je je vriend verslagen hebt. Eerst zag een nieuwe speler alleen een grijs vak. Een iPhone opent links nooit in een app op het beginscherm, daarom kun je het bericht daar ook plakken.
 - 27-12-2026 · Achievements (idee van Sander): vijftien, waarvan vijf verborgen. Elk vraagt een andere speelstijl; geen haast en geen punten. Haalbaarheid met de simulator bepaald.

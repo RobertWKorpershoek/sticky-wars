@@ -113,11 +113,12 @@ const BLD={
  tower:{n:'Archer Tower',cost:150,desc:'Defends the base (max 4)'}
 };
 const RES={
- eco:{n:'Economy +20%',cost:40},mil:{n:'Military +20% dmg',cost:50},rsc:{n:'Research +30% Knowledge',cost:40},
+ eco:{n:'Economy +20%',cost:40,next:'eco2'},mil:{n:'Military +20% dmg',cost:50,next:'mil2'},rsc:{n:'Research +30% Knowledge',cost:40},
  def:{n:'Towers +30% dmg',cost:45},spear:{n:'Unlock Spearman',lv:4,cost:60},mage:{n:'Unlock Mage',lv:5,cost:120},
  shield:{n:'Unlock Shield and Rider',lv:3,cost:60},
  monk:{n:'Unlock Monk',lv:7,cost:80},twr:{n:'Towers +40% range',cost:70},
- // second tier: only shown once the research in need is done, so Knowledge keeps a use late in a level
+ // second tier: only shown once the research in need is done, so Knowledge keeps a use late in a level.
+ // next: once this is done, its button makes way for the next step, in the same place (see resList)
  mil2:{n:'Military II +20% dmg',cost:110,need:'mil'},eco2:{n:'Economy II +20%',cost:100,need:'eco'},arm:{n:'Armour +20% HP',cost:90,need:'mil'}
 };
 // Save data. Older saves only have {pts,done,meta}; missing fields get defaults, unknown fields are kept.
@@ -191,6 +192,7 @@ const locked=t=>!met(t)||!G.L.daily&&UT[t].lv!=G.li&&UT[t].need&&!G.r[UT[t].need
 const bldOpen=k=>(BLD[k].lv||0)<=G.li&&!(k=='tower'&&G.L.noTower)&&!(G.L.only&&(k=='barracks'&&!met('sword')||k=='range'&&!met('archer')));
 const UNLOCK=['spear','mage','shield','monk']; // the daily challenge starts with every unit unlocked
 const resOpen=k=>!(G.L.daily&&UNLOCK.includes(k))&&!(G.L.noTower&&(k=='def'||k=='twr'))&&(RES[k].lv||0)<=G.li&&(!RES[k].need||G.r[RES[k].need]);
+const resList=()=>{const up=k=>G.r[k]&&RES[k].next&&resOpen(RES[k].next)?RES[k].next:k,steps=Object.values(RES).map(r=>r.next);return Object.keys(RES).filter(k=>!steps.includes(k)&&resOpen(k)).map(up)};
 const resName=k=>k=='shield'&&G.li<=UT.rider.lv?'Unlock Shieldbearer':RES[k].n;
 const armor=()=>G.r.arm?1.2:1;
 const towerRange=()=>260*(G.r.twr?1.4:1);
@@ -533,7 +535,7 @@ function ui(){
  h='';for(const k in BLD)if(bldOpen(k))h+=`<button id="b-${k}" title="${BLD[k].desc}" onclick="buyB('${k}')">${sub(k)}</button>`;
  for(const k in SMN)h+=`<button id="s-${k}" title="For your units in this level" onclick="buySm('${k}')">${sub('sm'+k)}</button>`;
  $('bld').innerHTML=h;
- h='';for(const k in RES)if(resOpen(k))h+=`<button id="r-${k}" onclick="buyR('${k}')">${RES[k].n.startsWith('Unlock')?'<span></span><small>new under Units</small>':sub(k)}</button>`;
+ h='';for(const k of resList())h+=`<button id="r-${k}" onclick="tapR('${k}')">${RES[k].n.startsWith('Unlock')?'<span></span><small>new under Units</small>':sub(k)}</button>`;
  $('res').innerHTML=h;
  refresh();
 }
@@ -547,7 +549,7 @@ function refresh(){
  setB($('ma-all'),'Attack',false,all=='attack'?'on':'');setB($('mh-all'),'Hold',false,all=='hold'?'on':'');
  for(const k in SMN)setB($('s-'+k),`${SMN[k]} x${G.sm[k]} (${smCost(k)}g)`,G.gold<smCost(k));
  for(const k in BLD){if(!bldOpen(k))continue;const full=k=='tower'&&G.b.tower>=4,no=k=='market'&&G.L.noInc;setB($('b-'+k),`${BLD[k].n} x${G.b[k]} (${no?'🔒':full?'max':bcost(k)+'g'})`,no||full||G.gold<bcost(k))}
- for(const k in RES){if(!resOpen(k))continue;const done=!!G.r[k];setB($('r-'+k),`${resName(k)} (${rcost(k)}K)${done?' ✓':''}`,done||G.kn<rcost(k))}
+ for(const k of resList()){const done=!!G.r[k];setB($('r-'+k),`${resName(k)} (${rcost(k)}K)${done?' ✓':''}`,done||G.kn<rcost(k))}
  const ab=$('ab'),cd=Math.ceil(G.ab),abt=cd>0?'🏹 '+cd+'<span class="mt">s</span>':TOUCH?'🏹<span class="mt"> Go!</span>':'🏹 Q';if(ab.dataset.t!==abt){ab.dataset.t=abt;ab.innerHTML=abt}
  if(ab.disabled!==(cd>0||G.over))ab.disabled=cd>0||G.over;ab.classList.toggle('rdy',!ab.disabled);
 }
@@ -558,6 +560,8 @@ function buyU(t){if(!locked(t)&&G.gold>=ucost(t)&&army()<CAP){G.gold-=ucost(t);G
 function buyB(k){const c=bcost(k);if(G.gold>=c&&bldOpen(k)&&!(k=='tower'&&G.b.tower>=4)&&!(k=='market'&&G.L.noInc)){G.gold-=c;G.b[k]++;sfx('build');if(k=='tower')showReach(0);refresh()}}
 // how far the towers of a side shoot, on the ground for a few seconds (drawn in view.js)
 function showReach(team){G.reach={team,k:4}}
+// a double tap must not also buy the next step, which has just appeared under your finger
+function tapR(k){const t=performance.now(),n=RES[k].need;if(n&&RES[n].next==k&&t-(G.resAt||0)<500)return;if(!G.r[k]&&G.kn>=rcost(k))G.resAt=t;buyR(k)}
 function buyR(k){if(!G.r[k]&&resOpen(k)&&G.kn>=rcost(k)){G.kn-=rcost(k);G.r[k]=1;if(k=='twr'&&G.b.tower)showReach(0);if(k=='arm')for(const u of G.u)if(u.team==0){u.hp*=1.2;u.max*=1.2}sfx('build');const n=resName(k);say(n.startsWith('Unlock ')?n.slice(7)+' unlocked':'Research done: '+n,2.5);ui()}}
 // tabs (only visible on small screens; on desktop all panes are shown)
 function tab(k){for(const p of['buy','grp','bld','res']){$('p-'+p).classList.toggle('on',p==k);$('t-'+p).classList.toggle('on',p==k)}}
