@@ -13,7 +13,7 @@ Draai de stappen vanuit de hoofdmap. Zeg pas dat iets werkt als je het hier hebt
 node .claude/skills/verify/check.js --out=/tmp/sticky
 ```
 
-Controleert syntax en offline-cache, en speelt daarna in Chromium op desktop, telefoon staand en telefoon liggend: kopen, bouwen, onderzoek, pauze, alle levels, winnen, verliezen, opslaan, oude en kapotte saves, knopgrootte en offline starten. Elke `FOUT` moet weg. `LET OP` is een bekend probleem: maak het niet erger.
+Controleert syntax en offline-cache, en speelt daarna in Chromium op desktop, telefoon staand en telefoon liggend: kopen, bouwen, onderzoek, pauze, alle levels, winnen, verliezen, opslaan, oude en kapotte saves, knopgrootte en offline starten. Elke `FOUT` moet weg.
 
 Ontbreekt Playwright, installeer het buiten de repo: `npm i -g playwright` en `npx playwright install chromium`. `--static` slaat de browser over; dat telt niet als volledige controle.
 
