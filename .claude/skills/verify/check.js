@@ -87,6 +87,12 @@ async function browser(){
   if(name=='liggend'){await p.evaluate(()=>{const e=document.createElement('style');e.id='notch';e.textContent='#wrap{padding-left:59px!important;padding-right:59px!important;padding-bottom:21px!important}';document.head.append(e);start(8);pause(true);for(const k in RES)G.r[k]=1;ui();fit()});
    const krap=await p.evaluate(()=>{const bad=[];for(const t of['buy','grp','bld','res']){tab(t);if($('p-'+t).clientWidth<195)bad.push(t+' te smal');for(const b of $('p-'+t).querySelectorAll('button'))if(b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1)bad.push(b.textContent)}const q=$('stage').getBoundingClientRect();if(q.bottom>innerHeight-20)bad.push('veld valt weg');if(q.width/q.height<1.4)bad.push('veld te smal');return bad});
    T('gekantelde telefoon met camera-uitsparing',!krap.length,krap.join(', '));await shot('8-gekanteld');await p.evaluate(()=>{$('notch').remove();tab('buy');fit();pause(false)})}
+  // tapping fast: no zoom from a button that is still too expensive, and no lost taps on one that works
+  if(opt.hasTouch){await p.evaluate(()=>{start(0);PZ=true;G.gold=0;refresh();tab('buy');window.TE=[];addEventListener('touchend',e=>TE.push(e.defaultPrevented))});
+   const q=await p.evaluate(()=>{const r=$('u-sword').getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]});for(let i=0;i<4;i++)await p.touchscreen.tap(...q);
+   const uit=await p.evaluate(()=>TE.slice(1).every(Boolean)&&TE.length==4&&army()==0&&visualViewport.scale==1);
+   await p.evaluate(()=>{G.gold=1000;refresh()});for(let i=0;i<5;i++)await p.touchscreen.tap(...q);
+   T('snel tikken zoomt niet in',uit);T('snel kopen mist geen tik',await p.evaluate(()=>army()==5),await p.evaluate(()=>army()));await p.evaluate(()=>{PZ=false})}
   // phones: only the open list scrolls, the page never does, and the last button of every list scrolls clear of a navigation bar (48 px) over the page
   if(opt.hasTouch){const vast=await p.evaluate(()=>{const bad=[],d=document.scrollingElement;start(8);pause(true);for(const k in RES)G.r[k]=1;ui();
     for(const t of['buy','grp','bld','res']){tab(t);const e=$('p-'+t),y=cv.getBoundingClientRect().top;scrollTo(0,500);if(d.scrollTop||cv.getBoundingClientRect().top!=y)bad.push(t+': pagina schuift');

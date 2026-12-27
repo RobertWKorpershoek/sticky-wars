@@ -26,6 +26,13 @@ function seen(){const v=window.visualViewport;if(!v||v.scale>1.01)return;documen
 addEventListener('resize',()=>{seen();fit();drawDoor()});if(window.visualViewport)visualViewport.addEventListener('resize',seen);seen();
 if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);
 
+// No zooming: iPhones ignore the viewport setting, and a switched-off button lets a double tap through to the page.
+// Taps on a button that works are left alone, so buying fast keeps every tap
+let tapT=0;
+document.addEventListener('touchend',e=>{const fast=e.timeStamp-tapT<400,b=e.target.closest&&e.target.closest('button,textarea');tapT=e.timeStamp;
+ if(fast&&e.cancelable&&(!b||b.disabled))e.preventDefault()},{passive:false});
+for(const g of['gesturestart','dblclick'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
+
 // camera: drag/swipe (pointer events: touch, pen and mouse), keyboard, mouse at the edge, minimap
 function clampCam(){if(cam<0){cam=0;camV=0}else if(cam>W-VW){cam=W-VW;camV=0}}
 function pos(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)*VW/r.width,y:(e.clientY-r.top)*VH/r.height}}

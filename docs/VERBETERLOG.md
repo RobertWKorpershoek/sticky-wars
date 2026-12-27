@@ -10,6 +10,7 @@ Robert mag dit lijstje altijd aanvullen, schrappen of omgooien.
    - Level 2 is erg zwaar voor een nieuwe speler (simulator: 3 van de 5 speelstijlen winnen het nooit)
    - Onduidelijk wat Library, Market en Archer Tower doen; mooiere gebouwen; knoppen met tekening, kleur en animatie
    - Research: één knop per soort die je vaker koopt, in plaats van Economy en Economy II los
+   - Tikt op een knop die nog te duur is om hem meteen te hebben. Idee: één tik zet de aankoop klaar en hij gaat door zodra er genoeg goud is
    - Staand: compactere knoppen en een groter veld; duidelijker dat sterren je leger sterker maken
 1. Grote gevechten: poppetjes lopen door elkaar, waardoor je counters slecht ziet werken. Geef ze wat ruimte.
 2. Reus en Katapult krijgen nog een tekstmelding. Geef ze ook een introductiekaart, zoals de Reuzenkoning.
@@ -29,6 +30,7 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 
+- 27-12-2026 · Snel tikken op een knop die nog te duur is zoomde op de iPhone in. Zoomen staat nu uit; snel kopen mist geen tik.
 - 27-12-2026 · De onderste knop van een lijst (Monk, laatste Research) lag op Robert zijn telefoon buiten bereik. Het spel volgt nu de zichtbare hoogte en elke lijst scrolt 64 px verder door.
 - 27-12-2026 · Gekantelde telefoon met camera-uitsparing: de knoppenkolom werd half zo breed. Kolom heeft nu een vaste breedte en het veld vult de rest.
 - 27-12-2026 · De tweede ster van level 1 leverde door afronding nul punten op; nu 2, 3 en 4 punten.
