@@ -55,7 +55,7 @@ const smart=`
   if(a)while(G.gold>=ucost(a)&&army()<CAP)buyU(a);
   else for(const t of ['mage','spear','archer','sword'].filter(t=>!locked(t)))while(G.gold>=ucost(t)&&army()<CAP)buyU(t)}
  const cat=G.u.some(u=>u.team==1&&u.t=='cat'&&u.x<HOLD+450)&&my>=4;
- const m=!hold&&(my>=thr||push)||cat?'attack':'hold';for(const t in G.mode)G.mode[t]=m;
+ const m=G.slam?'hold':!hold&&(my>=thr||push)||cat||G.u.some(u=>u.st>0)?'attack':'hold';for(const t in G.mode)G.mode[t]=m;
  const cl=!!(L.sp&&L.sp.cat);
  for(const k of['eco','def','mil','spear',...(L.types.includes('rider')?['shield']:[]),...(cl?['twr']:[]),'mage','monk',...(L.types.includes('shield')?['shield']:[]),'twr','mil2','eco2','arm'])if(!G.r[k]&&resOpen(k)){if(G.kn>=rcost(k))buyR(k);break}`;
 bots.smart=smart;

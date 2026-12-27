@@ -6,8 +6,8 @@ Geheugen voor de automatische verbeterronde. Lees dit eerst, zodat je niets dubb
 
 Robert mag dit lijstje altijd aanvullen, schrappen of omgooien.
 
-1. Eindstrijd: de vaste aanpak (`tech`) wint daar nog bijna even vaak als inspelen op de vijand (`smart`). Geef de Reuzenkoning een zwakke plek die om een bepaald leger vraagt.
-2. Reus, Katapult en Reuzenkoning krijgen nog een tekstmelding. Geef ze ook een introductiekaart met een mini-gevecht.
+1. Grote gevechten: poppetjes lopen door elkaar, waardoor je counters slecht ziet werken. Geef ze wat ruimte.
+2. Reus en Katapult krijgen nog een tekstmelding. Geef ze ook een introductiekaart, zoals de Reuzenkoning.
 
 ## Afgewezen
 
@@ -19,6 +19,9 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 ## Gedaan
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
+
+- 27-12-2026 · Sterren zijn doelen die om een ander plan vragen, in plaats van snelheid: winnen gaf bijna altijd meteen drie sterren.
+- 27-12-2026 · De Reuzenkoning heeft een klap die je kunt ontwijken; mist hij, dan zit zijn knots vast en doe je dubbele schade.
 
 - 26-12-2026 · Hold is een opstelling met rijen, en golven komen uit een geschudde zak zodat een potje niet door pech verloren gaat.
 - 26-12-2026 · Counters en introducties: Schilddrager en Ruiter erbij, elk level brengt één nieuwe unit met een kaart waarop een echt mini-gevecht te zien is, en je ziet welk figuur eraan komt. In de simulator wint inspelen op de vijand nu in 67-100%; steeds hetzelfde leger loopt in level 3-7 vast.

@@ -90,6 +90,19 @@ async function browser(){
    if(x('archer')>Math.max(x('sword'),x('shield'),x('spear'))||x('monk')>x('archer'))bad.push('schutters lopen voorop');
    e.hp=0;run(200);if(!rows()||Math.abs(x('sword')-old)>12)bad.push('gaat niet terug');return bad});
   T('opstelling bij Hold',!form.length,form.join(', '));
+  // the king: the slam hits who stays, misses who runs, and a stuck club means double damage
+  const king=await p.evaluate(()=>{const bad=[],game=hold=>{start(8);G.wt=1e4;G.st=1e4;G.eb=G.ebMax=1e9;G.t=60;G.sq=[];G.L={...G.L,siege:null,boss:null};for(let i=0;i<8;i++)spawn(0,'sword',9);G.u.forEach(u=>u.x=900+u.y);
+    spawn(1,'king',50);const k=G.u[G.u.length-1];k.x=980;let n=0;while(!(k.sl>0)&&n++<400)update(.05);if(!G.slam)bad.push('geen klap');setMode('all',hold?'hold':'attack');draw();
+    const hp=()=>G.u.filter(u=>!u.team).reduce((a,u)=>a+u.hp,0),a=hp();n=0;while(G.slam&&n++<100)update(.05);return{k,lost:a-hp()}};
+   let g=game(false);if(g.lost<600)bad.push('raakt niet');if(g.k.st>2||G.miss)bad.push('telt als mis');
+   g=game(true);if(g.lost>200)bad.push('wegrennen helpt niet');if(!(g.k.st>3)||G.miss!=1)bad.push('knots zit niet vast');
+   const h=g.k.hp;hit(g.k,10);if(h-g.k.hp!=20)bad.push('geen dubbele schade');draw();if($('flee').hidden)bad.push('geen knop');flee();if(G.mode.sword!='attack')bad.push('knop werkt niet');return bad});
+  T('klap van de Reuzenkoning',!king.length,king.join(', '));
+  // the defeat screen has an answer for every way to lose
+  T('uitleg bij elke nederlaag',await p.evaluate(()=>{for(let i=0;i<LEVELS.length;i++)for(const by of[{},{cat:9},{king:9},{sword:9}])for(const t of[20,130,300,600])for(const x of[0,1])for(const kb of[{},{rider:20},{mage:20},{spear:20},{archer:20}]){
+    start(i);Object.assign(G,{t,by,kb,lost:30,boss:x,miss:x,cn:x*4,gold:x*900,wave:x*20});G.b.tower=x*3;if(x)spawn(1,'king',1);const w=lossWhy();if(!w||w.length!=2||!w.every(s=>typeof s=='string'&&s.length>10))return false}return true}));
+  T('sterren tellen op over potjes',await p.evaluate(()=>{save.goals={};save.paid={};save.pts=0;save.done=0;const win=f=>{start(0);f();G.eb=0;update(.05);return save.goals[0]};
+   const a=win(()=>{G.t=400;G.b.tower=1}),b=win(()=>{G.t=100;G.b.tower=1}),c=win(()=>{G.t=400}),d=save.pts;win(()=>{});start(0);return a==1&&b==3&&c==7&&d==3&&save.pts==3}));
   T('golven: elke soort één keer per ronde',await p.evaluate(()=>{for(let i=0;i<40;i++){start(7);const s=[G.nx];for(let k=1;k<12;k++){pickNext();s.push(G.nx)}
    if(new Set(s.slice(0,6)).size!=6||new Set(s.slice(6)).size!=6||s.some((t,k)=>k&&t==s[k-1])||['mage','spear','rider'].includes(s[0]))return false}return true}));
   T('schild houdt pijlen tegen',await p.evaluate(()=>vs('archer','shield')<.5&&vs('spear','rider')==2&&vs('sword','archer')==1));
@@ -97,8 +110,8 @@ async function browser(){
   await p.evaluate(()=>{localStorage.removeItem(SKEY);save=loadSave();start(0);G.eb=0;update(.05)}); // the runs above may have won a level
 await p.waitForSelector('#ovin.win');await shot('3-gewonnen');
   await p.evaluate(()=>{start(1);G.pb=0;update(.05)});await p.waitForSelector('#ovin.lose .tip');await shot('4-verloren');
-  await p.reload();T('voortgang bewaard na herladen',await p.evaluate(()=>save.done===1&&save.pts===3&&+save.stars[0]===3));
-  if(name=='desktop')for(const [what,s] of[['kapotte','{oeps'],['lege','{}'],['oude','{"pts":2,"done":3,"meta":{"gold":1}}']]){
+  await p.reload();T('voortgang bewaard na herladen',await p.evaluate(()=>save.done===1&&save.pts===3&&save.goals[0]===7));
+  if(name=='desktop')for(const [what,s] of[['kapotte','{oeps'],['lege','{}'],['oude','{"pts":2,"done":3,"meta":{"gold":1}}'],['vorige','{"v":2,"pts":4,"done":3,"stars":{"0":3,"1":2,"2":1},"best":{"0":150}}']]){
    await p.evaluate(s=>localStorage.setItem('stickywars',s),s);await p.reload();
    T(what+' save laadt',await p.evaluate(()=>Number.isFinite(save.pts)&&!!document.querySelector('#ov .row')))}
   T('geen fouten in de console',!errs.length,[...new Set(errs)].slice(0,5).join(' | '));
