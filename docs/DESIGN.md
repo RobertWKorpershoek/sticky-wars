@@ -8,6 +8,8 @@ Lees dit voordat je iets aan het spel verandert. Bij twijfel gaat dit voor op ee
 - **Elk level speelt anders.** Eén vaste aanpak mag niet overal werken.
 - **Steeds kiezen: nu sterk zijn of investeren.** Geen enkele keuze (alleen Markets, alleen Barracks) mag altijd de beste zijn.
 - **Spannende momenten**, zoals een eindbaas die verschijnt als de vijandelijke basis bijna valt.
+- **Laten ontdekken, niet uitleggen.** Regels zoals wie van wie wint, staan nergens letterlijk. Een nieuwe unit krijgt een leuke introductie waarin je ziet wat hij doet; de rest merk je in het gevecht.
+- **Elk level brengt iets nieuws.** Je begint met één unit en krijgt er gaandeweg bij.
 - **Sterren per level** waarmee je permanente upgrades koopt.
 
 ## Hoe het eruitziet en speelt

@@ -46,6 +46,7 @@ const SFX={
 };
 // x: world position; sounds outside the camera view are quieter
 function sfx(k,x){
+ if(G&&G.demo)return; // the fight on an introduction card is silent
  if(!AC||muted||AC.state!='running')return;
  const n=AC.currentTime;if(n-(sndLast[k]||-1)<(SND_GAP[k]||0))return;sndLast[k]=n;
  try{SFX[k](x==null||(x>cam-40&&x<cam+VW+40)?1:.3)}catch(e){}

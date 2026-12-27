@@ -19,7 +19,7 @@ h1,h2,.logo{font-family:'Space Grotesk',Inter,sans-serif}
 #wrap{max-width:1060px;margin:0 auto;padding:0 8px 8px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
 #stage{border:3px solid var(--ink);border-radius:6px;overflow:hidden;background:var(--paper);line-height:0;margin:0 auto}
 /* keep the controls on screen: the field also shrinks with the window height (aspect ratio kept, never below 640 px wide) */
-#stage{width:min(100%,max(640px,calc((100vh - 330px)*2.2857)));width:min(100%,max(640px,calc((100dvh - 330px)*2.2857)))}
+#stage{width:min(100%,max(640px,calc((100vh - 385px)*2.2857)));width:min(100%,max(640px,calc((100dvh - 385px)*2.2857)))}
 @media (pointer:coarse){#stage{width:min(100%,max(640px,calc((100vh - 400px)*2.2857)));width:min(100%,max(640px,calc((100dvh - 400px)*2.2857)))}}
 /* pan-y: a horizontal drag moves the camera, a vertical swipe still scrolls the page, no pinch zoom on the field */
 canvas{display:block;width:100%;height:auto;aspect-ratio:960/420;touch-action:pan-y;cursor:grab}
@@ -71,7 +71,9 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 .in.lose .hd{background:var(--ink)}
 .in .hd h1{color:#fff;font-size:34px;margin:0}
 .in.win>p,.in.lose>p{padding:0 16px}
-#ov .in.lose>.tip{margin:0 16px;padding:10px 12px;background:#fff;border:2px solid var(--ink);border-radius:8px;text-align:left}
+#demo{display:block;width:100%;aspect-ratio:400/168;border-bottom:3px solid var(--ink)}
+.meet .hd span{font-weight:600}
+#ov .in.meet>.tip,#ov .in.lose>.tip{margin:0 16px;padding:10px 12px;background:#fff;border:2px solid var(--ink);border-radius:8px;text-align:left}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:0 16px;margin:12px 0}
 .stats span{background:#fff;border:2px solid var(--ink);border-radius:8px;padding:6px 2px;font-size:12px;color:var(--mute)}
 .stats b{display:block;font-size:18px;color:var(--ink);font-family:'Space Grotesk',Inter,sans-serif}
@@ -120,6 +122,7 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
  #ov .in.win,#ov .in.lose{margin-top:4px;padding-bottom:10px}
  .in .hd{padding:6px}.in .hd h1{font-size:26px}
  .in .hd~p{margin:8px 0}.stats{margin:8px 0}
+ #ov .in.meet{max-width:640px;margin-top:4px}.meet #demo{width:min(100%,330px);margin:0 auto;border:0}.meet>p{margin:6px 0!important}#ov .in.meet>.tip{margin:6px 16px!important}
  .pane .btns{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
  #grp{grid-template-columns:1fr}
 }
@@ -134,7 +137,7 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 <div class="bar pane" id="p-grp"><span class="lbl">Groepen</span><div class="btns" id="grp"></div></div>
 <div class="bar pane" id="p-bld"><span class="lbl">Bouwen</span><div class="btns" id="bld"></div></div>
 <div class="bar pane" id="p-res"><span class="lbl">Onderzoek</span><div class="btns" id="res"></div></div>
-<div class="help"><span class="hm">Scrollen: sleep over het speelveld, pijltjes/A-D of muis aan de rand; klik op de minimap om te springen. Sneltoetsen: 1-5 units, Q Pijlenregen, spatie pauze, X snelheid.</span><span class="ht">Scrollen: veeg over het speelveld; tik op de minimap om te springen.</span> Units starten in Attack; zet een groep op Hold om te verdedigen.</div>
+<div class="help"><span class="hm">Scrollen: sleep over het speelveld, pijltjes/A-D of muis aan de rand; klik op de minimap om te springen. Sneltoetsen: 1-7 units, Q Pijlenregen, spatie pauze, X snelheid.</span><span class="ht">Scrollen: veeg over het speelveld; tik op de minimap om te springen.</span> Units starten in Attack; zet een groep op Hold om te verdedigen.</div>
 <div class="rot">Veeg over het speelveld om te scrollen. Tip: draai je telefoon voor een groter speelveld.</div>
 </div>
 <div id="ov"><div class="in" id="ovin"></div></div>

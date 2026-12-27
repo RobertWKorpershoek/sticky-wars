@@ -68,8 +68,22 @@ async function browser(){
   const hits=await p.evaluate(()=>{const out=[];for(let i=0;i<=LEVELS.length;i++){start(i);G.wave=48;HUD.chk=1;draw();draw();if(!HUD.onField)continue;
    if(infoLines().some(l=>VW-10-ctx.measureText(l).width<MM.x+MM.w+6))out.push(i<LEVELS.length?i+1:'Eindeloos')}return out});
   T('leveltekst vrij van de minimap',!hits.length,'level '+hits.join(', '));
+  // counters: the announced wave comes, a rider breaks through the front line, and a shield stops arrows
+  T('aangekondigde golf klopt',await p.evaluate(()=>{for(let i=0;i<30;i++){start(5);const nx=G.nx;wave();const c=G.sq.filter(s=>s.t==nx).length;if(c<Math.ceil(G.sq.length*.5)||G.nx==nx)return false}return true}));
+  // every level after the first introduces one unit: a card with a demo fight, once, and the unit is out of sight before that
+  const intro=await p.evaluate(()=>{const bad=[];save.done=9;save.met={};
+   for(let i=1;i<7;i++){const t=PU.find(t=>UT[t].lv==i);start(i-1);if($('u-'+t))bad.push(t+' al te zien in level '+i);
+    go(i);if(!DEMO||DEMO.t!=t||!$('demo')){bad.push('geen kaart voor '+t);continue}
+    const real=G;let won=0;for(let k=0;k<900&&!won;k++){demoStep(.03);if(DEMO.g.done>0)won=DEMO.g.u.some(u=>!u.team)?1:-1;if(G!==real)bad.push('demo raakt het spel')}drawDemo();
+    if(won!=1&&t!='monk')bad.push('demo van '+t+' loopt slecht af');
+    ready();if(locked(t))bad.push(t+' niet te koop in zijn eigen level');go(i);if(DEMO)bad.push('kaart van '+t+' komt twee keer')}
+   showMenu();$('ov').style.display='none';return bad});
+  T('introductie van nieuwe units',!intro.length,intro.join(', '));
+  T('ruiter breekt door naar een Mage',await p.evaluate(()=>{start(5);const put=(m,t,x)=>{spawn(m,t,9);const u=G.u[G.u.length-1];u.x=x;return u};const r=put(0,'rider',1000);put(1,'shield',1060);const g=put(1,'mage',1130),h=g.hp;for(let i=0;i<60;i++)act(r,.05);return g.hp<h}));
+  T('schild houdt pijlen tegen',await p.evaluate(()=>vs('archer','shield')<.5&&vs('spear','rider')==2&&vs('sword','archer')==1));
   // win and lose, and is the win saved?
-  await p.evaluate(()=>{start(0);G.eb=0;update(.05)});await p.waitForSelector('#ovin.win');await shot('3-gewonnen');
+  await p.evaluate(()=>{localStorage.removeItem(SKEY);save=loadSave();start(0);G.eb=0;update(.05)}); // the runs above may have won a level
+await p.waitForSelector('#ovin.win');await shot('3-gewonnen');
   await p.evaluate(()=>{start(1);G.pb=0;update(.05)});await p.waitForSelector('#ovin.lose .tip');await shot('4-verloren');
   await p.reload();T('voortgang bewaard na herladen',await p.evaluate(()=>save.done===1&&save.pts===3&&+save.stars[0]===3));
   if(name=='desktop')for(const [what,s] of[['kapotte','{oeps'],['lege','{}'],['oude','{"pts":2,"done":3,"meta":{"gold":1}}']]){
