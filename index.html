@@ -168,6 +168,9 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 #buy button,#bld button,#res button{text-align:left}#buy small,#bld small,#res small{display:block;font-weight:400;font-size:12px;line-height:1.25;margin-top:1px}
 /* the switch of a Barracks or Archery Range */
 #bld .sw{border-style:dashed}#bld .sw.off{background:var(--sand);color:var(--mute)}
+/* achievements */
+.medal{flex-shrink:0;width:38px;height:38px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;font:700 20px 'Space Grotesk',Inter,sans-serif;background:var(--sand);color:var(--mute)}.ach .row{justify-content:flex-start}.ach .row .ok{margin-left:auto}.ach .has .medal{background:var(--gold);color:var(--ink)}.ach .chd .pts{color:var(--paper)}
+#ovin .got{margin:8px 16px;padding:8px 12px;background:var(--gold);border:2px solid var(--ink);border-radius:10px}.got i{font-style:normal}
 /* paused: go on or start this level again */
 #pmenu{position:absolute;left:0;right:0;top:60%;display:flex;justify-content:center;gap:10px}#pmenu[hidden]{display:none}#pmenu button{min-height:44px;padding:6px 16px;font-size:15px}
 /* phones: the page itself never moves. Only the open list scrolls, so the field always stays in view */
@@ -219,6 +222,7 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 <script src="daily.js"></script>
 <script src="catch.js"></script>
 <script src="coach.js"></script>
+<script src="achieve.js"></script>
 <script src="view.js"></script>
 <script>
 // service worker: check for a new sw.js on every start and when the app comes back to the foreground.

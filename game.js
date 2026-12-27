@@ -101,7 +101,7 @@ const LEVELS=[
 // endless mode (after level 9): the enemy base cannot fall, survive as many waves as you can. Record in save.endless
 const ENDLESS={name:'Endless',endless:1,iv:15,n:4,g:.5,types:T6,sp:{giant:4,cat:5},et:4,hp:1.7,base:1e9,gold:350};
 // The catapult stops at x<=615; towers stand at x=180/235/290/345 (range 260, with research 364), so only towers 3 and 4 reach it
-const WARN={king:'The Giant King! Beat him and break the base.',giant:'A Giant approaches! Slow, but very strong.',cat:'A Catapult! It shells your base from beyond your towers: attack it, or build at least 3 towers and research Towers +40% range.'};
+const WARN={king:'The Giant King!',giant:'A Giant approaches! Slow, but very strong.',cat:'A Catapult! It shells your base from beyond your towers: attack it, or build at least 3 towers and research Towers +40% range.'};
 // permanent upgrades: 5 ranks each, the next rank costs RANK[current rank] points (1-1-2-2-3 = 9 per upgrade, 72 in total)
 const RANK=[1,1,2,2,3];
 const META={
@@ -132,6 +132,7 @@ function loadSave(){
  if(!s.meta||typeof s.meta!='object')s.meta={};
  if(!s.met||typeof s.met!='object')s.met={};
  if(!s.caught||typeof s.caught!='object')s.caught={}; // units you caught, see catch.js
+ if(!s.ach||typeof s.ach!='object')s.ach={}; // achievements, see achieve.js
  if(!s.coach||typeof s.coach!='object')s.coach={}; // explanations you have seen, see coach.js
  if(!s.best||typeof s.best!='object')s.best={};
  // v2: ranks cost 1-1-2-2-3 instead of 1 each. Old saves get their spent points back once and choose again
@@ -174,7 +175,7 @@ function fresh(li){
  return g;
 }
 function start(li){
- if(coach)coachEnd(); camp=null; G=fresh(li);const L=G.L;CAP=L.cap||50;if(L.rain)G.ab=L.rain;DEMO=null;
+ achNew=[]; if(coach)coachEnd(); camp=null; G=fresh(li);const L=G.L;CAP=L.cap||50;if(L.rain)G.ab=L.rain;DEMO=null;
  pickNext();cam=0;camV=0;PZ=false;$('ov').style.display='none';ui();labels();
  if(L.tip)say(L.tip,8);
  if(L.endless&&!L.daily)say('Endless: the enemy base cannot fall. Survive as many waves as you can. Record: '+(+save.endless||0)+' waves.',6);
@@ -210,7 +211,7 @@ function buySm(k){const c=smCost(k);if(G.gold<c)return;G.gold-=c;G.sm[k]++;
 function spawn(team,t,hpm=1){
  const d=UT[t],hp=d.hp*hpm*(team?dif().hp:(1+.08*P('hp'))*armor()*(1+.1*G.sm.a)*(G.L.uh||1));
  G.u.push({team,t,x:team?EB-30:PB+30,hp,max:hp,cd:0,y:Math.random()*30,dm:hpm,ph:0,ma:0,at:0,fl:0});
- if(team&&d.foe&&!G.seen[t]){G.seen[t]=1;say(WARN[t])}
+ if(team&&d.foe&&!G.seen[t]){G.seen[t]=1;say(WARN[t]+(t!='king'?'':G.L.endless?' Beat him, or he walks right into your base.':' Beat him and break the base.'))}
 }
 const elv=()=>G.L.el??G.li; // enemies get 5% stronger per level
 function dmgOf(u){let m=u.team==0?(1+.08*P('dmg'))*milM()*(1+.1*G.sm.w)*(G.L.ud||1):(1+elv()*.05)*dif().dmg;return UT[u.t].dmg*m}
@@ -246,7 +247,7 @@ function update(dt){
  G.t+=dt;G.gold+=income()*dt;G.kn+=kincome()*dt;
  G.ab=Math.max(0,G.ab-dt);tips(dt);G.rain=Math.max(0,G.rain-dt);
  if((G.wt-=dt)<=0)wave();
- twists(dt);
+ twists(dt);achStep();
  for(const s of G.sq)if((s.at-=dt)<=0)spawn(1,s.t,s.hpm);prune(G.sq,queued);
  for(const k of['barracks','range']){const c=G.off[k]?0:G.b[k];if(c){G.bt[k]=Math.min(7,G.bt[k]+dt*c);if(G.bt[k]>=7&&army()<CAP){G.bt[k]=0;spawn(0,k=='barracks'?'sword':'archer')}}}
  let f=-1e9,m=-1e9,e=1e9;for(const u of G.u){const d=UT[u.t];if(u.team){if(u.x<e)e=u.x}else if(u.t!='rope'){if(!d.heal&&u.x>f)f=u.x;if(!d.heal&&!d.shot&&!d.prey&&u.x>m)m=u.x}}
@@ -396,8 +397,9 @@ function hit(o,dm,ranged,by){
 }
 function cast(){
  if(!G||G.over||G.ab>0)return;
- G.ab=G.L.rain||AB.cd;G.rain=.9;G.rx=cam+VW/2-480;const dm=AB.dmg*(1+.08*P('dmg'));
+ G.ab=G.L.rain||AB.cd;G.rain=.9;G.rx=cam+VW/2-480;const dm=AB.dmg*(1+.08*P('dmg')),k0=G.kills;G.casts=(G.casts||0)+1;
  for(const o of G.u)if(o.team==1&&o.hp>0&&o.x>=G.rx-20&&o.x<=G.rx+980){hit(o,dm*vs('tower',o.t),1);o.fl=.12}
+ if(G.kills-k0>=8)ach('rain');
  sfx('arrow',cam+VW/2);refresh();
 }
 function say(s,k=4){G.msg={s,k,lines:null}}
@@ -432,9 +434,10 @@ function end(win){
   pts=Math.max(0,starPts(G.li,bits(all))-paid);save.goals[G.li]=all;save.paid[G.li]=paid+pts;if(save.diff>(+save.dw[G.li]||0))save.dw[G.li]=save.diff;
   save.pts+=pts;save.done=Math.max(save.done,G.li+1);
   const b=+save.best[G.li];if(!b||G.t<b)save.best[G.li]=Math.round(G.t);store()}
+ if(win)achWin();
  sfx(win?'win':'lose');
  // the end screen waits a moment for the banner, but must not replace a menu the player opened meanwhile
- const g=G;setTimeout(()=>{if(G==g&&$('ov').style.display!='block')showEnd(win,pts)},1100);
+ const g=G;setTimeout(()=>{if(G==g&&$('ov').style.display!='block'){showEnd(win,pts);achCard()}},1100);
 }
 // why you lost: [what happened, one thing to try]. The first cause that fits wins, the most specific ones come first
 const HINT={
@@ -506,10 +509,11 @@ function demoStep(dt){
  G=real;
 }
 function showMenu(){
+ for(const id of achSave())save.ach[id]=1;
  DEMO=null;camp=null;
  $('ov').className='';$('ovin').className='in';$('ov').style.display='block';
  let h=`<span class="pts">Upgrade points <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Build, research and break the enemy base. Every level has three stars. You need not get them all in one go.</p>
- ${campDoor()}${dailyRow()}
+ ${campDoor()}${dailyRow()}${achDoor()}
  <h2>Difficulty</h2><div class="dif">${DIFF.map((d,k)=>`<button class="${save.diff==k?'on':''}" aria-pressed="${save.diff==k}" onclick="setDiff(${k})">${d.n}</button>`).join('')}</div><p class="sub">${['As intended.','Enemies have 25% more HP and 10% more damage.','Enemies have 55% more HP and 25% more damage.'][save.diff]}</p>
  <h2>Levels</h2>`;
  LEVELS.forEach((L,i)=>{const b=+save.best[i],lk=i>save.done;

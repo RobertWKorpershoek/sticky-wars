@@ -44,7 +44,7 @@ async function browser(){
   await p.goto(url);await p.evaluate(()=>document.fonts.ready);await shot('1-menu');
   // play the start of level 1 through the real buttons
   await p.evaluate(()=>{save.coach={gold:1,know:1,rain:1,hold:1}}); // the explanations have a check of their own
-  await press('#ov .row button:not([disabled])');T('level 1 start',await p.evaluate(()=>G.li===0&&OV.style.display=='none'));
+  await press('#ov .row button[onclick="go(0)"]');T('level 1 start',await p.evaluate(()=>G.li===0&&OV.style.display=='none'));
   await tab('buy');await press('#u-sword');T('unit kopen',await p.evaluate(()=>army()===1&&G.gold<100));
   await p.evaluate(()=>{G.gold=5000;G.kn=500;refresh()});
   await tab('bld');await press('#b-market');T('gebouw kopen',await p.evaluate(()=>G.b.market===1));
@@ -156,6 +156,21 @@ async function browser(){
   T('Barracks aan en uit',await p.evaluate(()=>{start(1);G.wt=1e5;G.gold=2000;refresh();if($('o-barracks'))return false;$('b-barracks').click();const o=$('o-barracks');if(!o||o.textContent.length<20)return false;const n=()=>army(),run=()=>{for(let i=0;i<320;i++)update(.05)};o.click();run();const uit=n();$('o-barracks').click();run();draw();return uit==0&&n()==2}));
   // towers: an archer on top, and the reach shows after building and after a tap
   T('bereik van de torens',await p.evaluate(()=>{start(1);G.wt=1e5;G.gold=900;buyB('tower');if(!G.reach||G.reach.team!=0)return false;draw();for(let i=0;i<100;i++)update(.05);if(G.reach)return false;cam=0;tapField({x:PB+90,y:GY-40});const a=G.reach&&G.reach.team===0;cam=W-VW;tapField({x:etx(0)-cam,y:GY-40});draw();const b=G.reach.team===1;G.reach=null;tapField({x:300,y:GY-40});return a&&b&&!G.reach}));
+  // achievements: each one can be earned in its own way, not in the wrong way, and it is kept
+  const prijs=await p.evaluate(()=>{const bad=[],old=JSON.stringify(save);const win=(li,f=()=>{},d=0)=>{save.ach={};save.done=0;save.goals={};save.dw={};save.diff=d;start(li);G.wt=1e5;f();G.eb=0;if(G.L.survive)G.t=G.L.survive;update(.05);return Object.keys(save.ach)};
+   const want=(id,has,l)=>{if(l.includes(id)!=has)bad.push((has?'niet ':'onterecht ')+id)},many=n=>()=>{for(let i=0;i<n;i++)spawn(0,'sword')};
+   want('baby',true,win(0));want('full',true,win(1,many(50)));want('full',false,win(1,many(49)));want('stone',true,win(3));want('stone',false,win(2));want('stone',false,win(3,()=>{G.r.eco=1}));
+   want('nomad',true,win(3));want('nomad',false,win(3,()=>{G.b.tower=1}));want('small',true,win(4,many(15)));want('small',false,win(4,()=>{many(16)();update(.05);G.u=G.u.slice(0,3)}));
+   want('pony',true,win(5,()=>{G.gold=900;buyU('sword');buyU('sword')}));want('pony',false,win(5,()=>{G.gold=900;buyU('sword');buyU('archer')}));want('dry',true,win(6));want('dry',false,win(6,()=>{G.ab=0;cast()}));
+   want('hard',true,win(8,undefined,1));want('hard',false,win(8));want('caveman',true,win(2,undefined,2));want('caveman',false,win(2,undefined,1));want('close',true,win(1,()=>{G.pb=200}));want('close',false,win(1,()=>{G.pb=300}));
+   save.ach={};start(5);G.wt=1e5;cam=500;for(let i=0;i<8;i++){spawn(1,'archer');Object.assign(G.u[G.u.length-1],{x:700,hp:5})}G.ab=0;cast();want('rain',true,Object.keys(save.ach));for(let i=0;i<10;i++)spawn(0,'monk');G.miss=5;update(.05);want('monks',true,Object.keys(save.ach));want('matador',true,Object.keys(save.ach));
+   if(JSON.parse(localStorage.getItem(SKEY)).ach.monks!=1)bad.push('niet bewaard');save.ach={};start(SURV_LI);G.wave=25;update(.05);want('stubborn',true,Object.keys(save.ach));
+   save.ach={};start(DAILY_LI);G.eb=0;update(.05);if(['stone','nomad','small'].some(k=>save.ach[k]))bad.push('telt in de daily');
+   save.ach={};save.done=9;for(let i=0;i<9;i++)save.goals[i]=7;showMenu();want('stars',true,Object.keys(save.ach));showAch();const t=$('ovin').innerText;if(t.includes('Caveman')||!t.includes('Older than'))bad.push('verklapt verborgen');if($('ovin').scrollWidth>$('ovin').clientWidth+1)bad.push('te breed');
+   save.ach.caveman=1;showAch();if(!$('ovin').innerText.includes('Caveman'))bad.push('toont niet wat je hebt');if(!achText().includes(LINK))bad.push('geen link');
+   start(SURV_LI);G.msg=null;spawn(1,'king');if(/break the base/.test(G.msg.s))bad.push('koning: verkeerde melding');start(8);G.msg=null;spawn(1,'king');if(!/break the base/.test(G.msg.s))bad.push('koning: melding weg');
+   save=JSON.parse(old);store();$('ov').style.display='none';return bad});
+  T('achievements',!prijs.length,prijs.join(', '));
   // the king: the slam hits who stays, misses who runs, and a stuck club means double damage
   const king=await p.evaluate(()=>{const bad=[],game=hold=>{start(8);G.wt=1e4;G.st=1e4;G.eb=G.ebMax=1e9;G.t=60;G.sq=[];G.L={...G.L,siege:null,boss:null};for(let i=0;i<8;i++)spawn(0,'sword',9);G.u.forEach(u=>u.x=900+u.y);
     spawn(1,'king',50);const k=G.u[G.u.length-1];k.x=980;let n=0;while(!(k.sl>0)&&n++<400)update(.05);if(!G.slam)bad.push('geen klap');setMode('all',hold?'hold':'attack');draw();
