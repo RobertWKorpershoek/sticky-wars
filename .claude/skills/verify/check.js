@@ -148,6 +148,12 @@ async function browser(){
    win(1,600,0);win(1,500);win(1,100);if(save.daily.best>101||save.daily.stars!=3||save.daily.tries!=3||streak()!=1)bad.push('record klopt niet');
    win(2,300);if(streak()!=2)bad.push('reeks telt niet door');day=4;if(streak()!=0)bad.push('reeks stopt niet');win(4,300);if(streak()!=1)bad.push('reeks begint niet opnieuw');
    if(save.pts!=3||save.goals[DAILY_LI]||save.done!=9)bad.push('raakt de voortgang');if(!dailyText(4).includes(LINK)||!levelText(0).includes(LINK))bad.push('geen link in het bericht');
+   // Survive: same waves for everybody, the wave counts at once (also when the game is never finished), and it leaves Rush and Eindeloos alone
+   day=20;save.daily=null;save.endless=3;const sv=m=>{save.meta=m;start(SURV_LI);const w=[];for(let k=0;k<1500&&!G.over;k++){const c=G.wave;G.pb=1e3;update(.05);if(G.wave>c)w.push(G.sq.map(q=>q.t).join())}return w.join('|')};
+   if(sv({})!=sv({gold:5,hp:5}))bad.push('survive: andere golven');const wv=save.daily.wave;if(!wv||wv!=G.wave)bad.push('survive: golf niet meteen bewaard');if(save.daily.tries||streak())bad.push('survive telt als Rush');
+   start(SURV_LI);const w1=G.L.goals[0][1];for(let k=0;k<w1;k++){wave();G.sq=[]}if(save.daily.wst!=1||streak()!=1)bad.push('survive: ster of reeks klopt niet');
+   draw();G.pb=0;update(.05);if(!G.over||G.eb<1e8||save.endless!=3)bad.push('survive raakt Eindeloos');win(20,300);if(streak()!=1||save.daily.wave!=w1&&save.daily.wave!=wv)bad.push('Rush en Survive zitten elkaar in de weg');if(!survText(20).includes('wave'))bad.push('survive: bericht');
+   for(let n=1;n<=48;n++){const g=makeSurvive(n).goals.map(x=>x[1]);if(!(g[0]>3&&g[0]<g[1]&&g[1]<g[2]))bad.push('sterren dag '+n)}delete save.endless;
    start(0);if(CAP!=50)bad.push('legerlimiet blijft hangen');dayNo=D;makeDaily=f;save.daily=null;[save.done,save.meta,save.diff,save.pts]=old;return bad});
   T('dagelijkse uitdaging',!daily.length,daily.join(', '));
   await p.evaluate(()=>{const d=save.done;save.done=9;showMenu();save.done=d});await shot('7-daily');

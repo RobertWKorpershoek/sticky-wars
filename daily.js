@@ -1,7 +1,7 @@
 // Sticky Wars: the daily challenge. One strange rule a day, the same for everybody: the same rule, enemies, waves and
 // upgrades (rank DCAMP of everything), so times can be compared. It pays no points, only stars and a streak.
 // The day is the date on the player's own clock; everything follows from that number, so nothing has to be online.
-const DAILY_LI=LEVELS.length+1,DAILY_FROM=3,DCAMP=2,LINK='https://robertwkorpershoek.github.io/sticky-wars/';
+const DAILY_LI=LEVELS.length+1,SURV_LI=LEVELS.length+2,DAILY_FROM=3,DCAMP=2,LINK='https://robertwkorpershoek.github.io/sticky-wars/';
 let dayNo=(d=new Date())=>Math.max(1,Math.round((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-Date.UTC(2026,11,26))/864e5));
 // small seeded random generator (mulberry32)
 const seeded=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -34,27 +34,54 @@ function makeDaily(n=dayNo()){
   L.only=a;L.tip=`Only ${UT[a[0]].n} and ${UT[a[1]].n} for sale today.`}
  return L;
 }
-// save.daily: {n: day, best: fastest win in s, stars, left: % of the enemy base left in the best defeat, tries, streak, last: day of the last win}
-const dailyRec=(n=dayNo())=>{const d=save.daily;return d&&typeof d=='object'&&d.n==n?d:{n,best:0,stars:0,left:100,tries:0,streak:+(d&&d.streak)||0,last:+(d&&d.last)||0}};
+// The same day, the other way round: the enemy base cannot fall and the waves keep growing (esc), so building pays.
+// Your score is the wave you reach. Giants, Catapults and a young king keep you from hiding behind your towers
+// SURV: the waves for one, two and three stars; the third is close to what the best bot reaches. Days with Mages are harder
+const SURV={'Too much coffee':[10,18,27],'Glass swords':[12,24,36],'Big boys':[9,17,26],'Ant war':[11,21,31],'The inheritance':[11,20,30],'Bad weather':[11,21,31],
+ 'Royal visit':[11,20,30],'Cavalry day':[11,22,33],'Thick fog':[10,19,29],'Payday':[11,22,32],'Vampires':[11,21,32],'Two of a kind':[8,14,21]};
+function makeSurvive(n=dayNo()){
+ const L=makeDaily(n),cav=L.types.length<2,st=SURV[L.name].map(w=>L.types.includes('mage')?Math.round(w*.65):w);
+ return{...L,surv:1,endless:1,base:1e9,et:4,iv:16,n:3,g:.5,esc:12,hp:L.hp*.8,gold:L.gold+150,sp:cav?{king:10}:{giant:5,cat:7,king:L.sp?4:10},goals:st.map(w=>['waves',w])};
+}
+// save.daily: {n: day, best: fastest win in s, stars, left: % of the enemy base left in the best defeat, tries, streak, last: day of the last win,
+//  wave: furthest wave in Survive, wst: its stars}. A day counts for the streak with a Rush win or one star in Survive
+const dailyRec=(n=dayNo())=>{const d=save.daily;return d&&typeof d=='object'&&d.n==n?Object.assign({wave:0,wst:0},d):{n,wave:0,wst:0,best:0,stars:0,left:100,tries:0,streak:+(d&&d.streak)||0,last:+(d&&d.last)||0}};
 const streak=()=>{const d=dailyRec();return d.last>=dayNo()-1?d.streak:0};
+const dayWon=(d,n)=>{if(d.last!=n){d.streak=d.last==n-1?d.streak+1:1;d.last=n}};
+const survStars=()=>G.L.goals.filter(g=>G.wave>=g[1]).length;
+// kept at every new wave, so a long game is not lost when the phone closes the app
+function survived(){
+ const n=G.L.daily,d=dailyRec(n);if(save.daily&&save.daily.n>n)return;
+ if(G.old==null)G.old=d.wave;
+ if(G.wave>d.wave){d.wave=G.wave;d.wst=survStars();if(d.wst)dayWon(d,n);save.daily=d;store()}
+}
 function dailyDone(win){
+ if(G.L.surv)return;
  const n=G.L.daily,d=dailyRec(n);if(save.daily&&save.daily.n>n)return d; // finished after a newer day was played
  d.tries++;
  if(win){const s=bits(goalsMet());G.stars=s;G.rec=!d.best||G.t<d.best;if(G.rec)d.best=Math.round(G.t);d.stars=Math.max(d.stars,s);
-  if(d.last!=n){d.streak=d.last==n-1?d.streak+1:1;d.last=n}}
+  dayWon(d,n)}
  else d.left=Math.min(d.left,Math.ceil(100*G.eb/G.ebMax));
  save.daily=d;store();return d;
 }
 const plur=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
 function untilNext(){const a=new Date(),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1),m=Math.ceil((b-a)/6e4);return m>=60?plur(Math.floor(m/60),'hour'):plur(m,'minute')}
 function dailyRow(){
- const L=makeDaily(),d=dailyRec(),lk=save.done<DAILY_FROM,s=streak();
+ const L=makeDaily(),d=dailyRec(),lk=save.done<DAILY_FROM,s=streak(),st=n=>`<span class="st" aria-label="${n} of 3 stars">${starTxt(n)}</span>`;
  return`<div class="row day${lk?' lk':''}"><span><b class="num">Daily challenge #${L.daily}</b>${s?` <span class="ok">🔥 ${plur(s,'day')}</span>`:''}
-  ${lk?`<small>One strange rule a day, the same for everyone. Win level ${DAILY_FROM} first · locked</small>`:`<strong>${L.name}</strong><small>${L.tip}</small>
-  <small>${d.best?`<span class="st" aria-label="${d.stars} of 3 stars">${starTxt(d.stars)}</span> best ${fmt(d.best)} · `:d.tries?`best try: enemy base down to ${d.left}% · `:''}next one in ${untilNext()}</small>`}</span>
-  <button ${lk?'disabled':'class="main"'} onclick="go(DAILY_LI)">Play</button></div>`;
+  ${lk?`<small>One strange rule a day, the same for everyone. Win level ${DAILY_FROM} first · locked</small>`:`<strong>${L.name}</strong><small>${L.tip}</small><small>Next one in ${untilNext()}</small>`}</span>
+  ${lk?'':`<div class="two"><button onclick="go(DAILY_LI)"><b>Rush</b><small>Break the base, fast</small><small>${d.best?`${st(d.stars)} ${fmt(d.best)}`:d.tries?`base down to ${d.left}%`:'not played yet'}</small></button>
+  <button onclick="go(SURV_LI)"><b>Survive</b><small>Build and hold out</small><small>${d.wave?`${st(d.wst)} wave ${d.wave}`:'not played yet'}</small></button></div>`}</div>`;
+}
+function survEnd(){
+ const L=G.L,d=dailyRec(L.daily),s=survStars(),nx=L.goals.map(g=>g[1]).find(w=>w>d.wave),rec=G.wave>(G.old||0);
+ $('ovin').innerHTML=`<div class="hd"><h1>Wave ${G.wave}</h1><span>Daily #${L.daily} · ${L.name}</span></div>
+ <p class="stars" aria-label="${s} of 3 stars">${starTxt(s)}</p><p>${rec?'<b>Your furthest today.</b> ':`Your furthest today is wave ${d.wave}. `}${nx?`Next star at wave ${nx}.`:'You have all three stars.'}</p>
+ <div class="stats"><span>Time<b>${fmt(G.t)}</b></span><span>Killed<b>${G.kills}</b></span><span>Lost<b>${G.lost}</b></span><span>Streak<b>${streak()}</b></span></div>
+ <p class="acts"><button class="main" onclick="share(survText(${L.daily}),this)">Challenge a friend</button><button onclick="go(SURV_LI)">Again</button><button onclick="showMenu()">Menu</button></p>`;
 }
 function dailyEnd(win){
+ if(G.L.surv)return survEnd();
  const L=G.L,d=dailyRec(L.daily),left=Math.ceil(100*G.eb/G.ebMax),nx=L.goals.map(g=>g[1]).filter(t=>t<d.best).sort((a,b)=>b-a)[0];
  $('ovin').innerHTML=`<div class="hd"><h1>${win?'Victory!':'Defeat'}</h1><span>Daily #${L.daily} · ${L.name}</span></div>
  ${win?`<p class="stars" aria-label="${G.stars} of 3 stars">${starTxt(G.stars)}</p><p>${G.rec?'<b>Your best time today.</b> ':`Your best today is ${fmt(d.best)}. `}${nx?`Next star within ${fmt(nx)}.`:'You have all three stars.'}</p>`
@@ -64,6 +91,8 @@ function dailyEnd(win){
 }
 function dailyText(n){const d=dailyRec(n),L=makeDaily(n);
  return`Sticky Wars daily #${n}: ${L.name}\n${d.best?`${'⭐'.repeat(d.stars)} Won in ${fmt(d.best)}. Can you beat that?`:`I got the enemy base down to ${d.left}%. Can you break it?`}\n${LINK}`}
+function survText(n){const d=dailyRec(n);
+ return`Sticky Wars daily #${n}: ${makeDaily(n).name}\n${d.wst?'⭐'.repeat(d.wst)+' ':''}I survived until wave ${d.wave}. How far do you get?\n${LINK}`}
 const levelText=li=>`Sticky Wars level ${li+1}: ${LEVELS[li].name}\n${'⭐'.repeat(bits(save.goals[li]|0))} My best time is ${fmt(+save.best[li]||0)}. Can you beat that?\n${LINK}`;
 // the share sheet of the phone, else the clipboard, else the text itself to copy by hand
 async function share(txt,b){
