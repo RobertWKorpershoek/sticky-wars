@@ -81,6 +81,11 @@ async function browser(){
     await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(900);return p.evaluate(()=>cam)};
    const want=600+100*960/r[2],a=await swipe(-100,100,12),f=await swipe(-100,0,5);
    T('schuin vegen scrolt door',a>=want-5,`${Math.round(a)} van ${Math.round(want)}`);T('snelle veeg schiet niet door',f>=want-5&&f<=want+260,Math.round(f-want));await p.evaluate(()=>pause(false))}
+  // phones: only the open list scrolls, the page never does, and the last button of every list can be reached
+  if(opt.hasTouch){const vast=await p.evaluate(()=>{const bad=[],d=document.scrollingElement;start(8);pause(true);for(const k in RES)G.r[k]=1;ui();
+    for(const t of['buy','grp','bld','res']){tab(t);const e=$('p-'+t),y=cv.getBoundingClientRect().top;scrollTo(0,500);if(d.scrollTop||cv.getBoundingClientRect().top!=y)bad.push(t+': pagina schuift');
+     e.scrollTop=1e4;const q=[...e.querySelectorAll('button')].pop().getBoundingClientRect();if(q.bottom>innerHeight+1)bad.push(t+': laatste knop onbereikbaar');e.scrollTop=0}
+    tab('buy');pause(false);return bad});T('alleen de lijst scrolt',!vast.length,vast.join(', '))}
   // counters: the announced wave comes, a rider breaks through the front line, and a shield stops arrows
   T('aangekondigde golf klopt',await p.evaluate(()=>{for(let i=0;i<30;i++){start(5);const nx=G.nx;wave();const c=G.sq.filter(s=>s.t==nx).length;if(c<Math.ceil(G.sq.length*.5)||G.nx==nx)return false}return true}));
   // every level after the first introduces one unit: a card with a demo fight, once, and the unit is out of sight before that

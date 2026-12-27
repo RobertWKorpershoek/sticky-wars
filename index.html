@@ -153,6 +153,20 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
  .pane .btns{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
  #grp{grid-template-columns:1fr}
 }
+/* phones: the page itself never moves. Only the open list scrolls, so the field always stays in view */
+@media (max-width:760px),(orientation:landscape) and (max-height:540px){
+ html,body{height:100%;overflow:hidden}
+ body{position:fixed;inset:0}
+ .pane{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+ #ov{overscroll-behavior:contain}
+ .top,#tabs{touch-action:none}
+}
+@media (max-width:760px) and (orientation:portrait){
+ #wrap{display:flex;flex-direction:column;height:100vh;height:100dvh}
+ .top,#stage,#tabs,.rot{flex-shrink:0}
+ .pane.on{flex:1 1 0;min-height:0;align-items:flex-start;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+}
+@media (max-width:760px) and (orientation:portrait) and (max-height:720px){.rot{display:none}}
 </style></head><body>
 <div id="wrap">
 <div class="bar top"><span class="logo"><b>STICKY</b> WARS</span>
