@@ -30,6 +30,7 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 
+- 27-12-2026 · Op de telefoon stond "Q" op de Pijlenregen; Sander ontdekte hem daardoor pas aan het eind. Nu "Go!" en goud zodra hij klaar is.
 - 27-12-2026 · Dagelijkse uitdaging heeft naast Rush ook Survive, omdat de sterren op tijd snel aanvallen beloonden en Robert juist wil opbouwen. In de simulator (60 dagen) komt wie een economie bouwt het verst, daarna torens en archers, en alleen units kopen het minst ver; elk potje eindigt vanzelf.
 - 27-12-2026 · Snel tikken op een knop die nog te duur is zoomde op de iPhone in. Zoomen staat nu uit; snel kopen mist geen tik.
 - 27-12-2026 · De onderste knop van een lijst (Monk, laatste Research) lag op Robert zijn telefoon buiten bereik. Het spel volgt nu de zichtbare hoogte en elke lijst scrolt 64 px verder door.

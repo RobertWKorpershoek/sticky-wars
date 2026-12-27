@@ -120,6 +120,7 @@ async function browser(){
    if(x('archer')>Math.max(x('sword'),x('shield'),x('spear'))||x('monk')>x('archer'))bad.push('schutters lopen voorop');
    e.hp=0;run(200);if(!rows()||Math.abs(x('sword')-old)>12)bad.push('gaat niet terug');return bad});
   T('opstelling bij Hold',!form.length,form.join(', '));
+  T('Pijlenregen legt zichzelf uit',await p.evaluate(t=>{start(0);G.ab=0;refresh();const b=$('ab');return b.classList.contains('rdy')&&b.textContent.includes('Q')==!t&&TIPS.some(x=>x[1].includes('Arrow Rain')&&x[1].includes('Q')==!t)&&b.scrollWidth<=b.clientWidth+1},!!opt.hasTouch));
   // the king: the slam hits who stays, misses who runs, and a stuck club means double damage
   const king=await p.evaluate(()=>{const bad=[],game=hold=>{start(8);G.wt=1e4;G.st=1e4;G.eb=G.ebMax=1e9;G.t=60;G.sq=[];G.L={...G.L,siege:null,boss:null};for(let i=0;i<8;i++)spawn(0,'sword',9);G.u.forEach(u=>u.x=900+u.y);
     spawn(1,'king',50);const k=G.u[G.u.length-1];k.x=980;let n=0;while(!(k.sl>0)&&n++<400)update(.05);if(!G.slam)bad.push('geen klap');setMode('all',hold?'hold':'attack');draw();

@@ -152,6 +152,8 @@ const rankCost=k=>RANK[M(k)];
 const BTY=.7;
 let G=null,DEMO=null,cam=0,camV=0,speed=1,PZ=false;
 // Arrow Rain: damage to every enemy on screen, then a cooldown (seconds)
+// phones have no key Q, so the button there says what it does
+const TOUCH=!!(typeof matchMedia=='function'&&matchMedia('(pointer:coarse)').matches);
 const AB={dmg:32,cd:45,first:15};
 
 // fresh state of a level
@@ -395,7 +397,7 @@ const TIPS=[
  [()=>G.wave>0,'The first enemies are coming. Put your units on Hold (Groups) to defend near your towers, or on Attack to advance.'],
  [()=>G.t>60,'An Archer Tower (Build) defends your base by itself. You can build up to 4.'],
  [()=>G.kn>=40,'You have enough Knowledge for research (Research). Economy +20% is a good first pick; a Library gives more Knowledge.'],
- [()=>G.ab<=0,'Arrow Rain (🏹, key Q) is ready: 32 damage to every enemy on screen.'],
+ [()=>G.ab<=0,`Arrow Rain is ready! ${TOUCH?'Tap 🏹 at the top':'Click 🏹 or press Q'}: 32 damage to every enemy on screen.`],
  [()=>G.u.filter(u=>!u.team).length>=8,'That is a proper army! Put everyone on Attack and break the enemy base.']];
 function tips(dt){
  if(G.li!=0||save.done>0||G.tip>=TIPS.length)return;
@@ -532,8 +534,8 @@ function refresh(){
  for(const k in SMN)setB($('s-'+k),`${SMN[k]} x${G.sm[k]} (${smCost(k)}g)`,G.gold<smCost(k));
  for(const k in BLD){if(!bldOpen(k))continue;const full=k=='tower'&&G.b.tower>=4,no=k=='market'&&G.L.noInc;setB($('b-'+k),`${BLD[k].n} x${G.b[k]} (${no?'🔒':full?'max':bcost(k)+'g'})`,no||full||G.gold<bcost(k))}
  for(const k in RES){if(!resOpen(k))continue;const done=!!G.r[k];setB($('r-'+k),`${resName(k)} (${rcost(k)}K)${done?' ✓':''}`,done||G.kn<rcost(k))}
- const ab=$('ab'),cd=Math.ceil(G.ab),abt=cd>0?'🏹 '+cd+'<span class="mt">s</span>':'🏹 Q';if(ab.dataset.t!==abt){ab.dataset.t=abt;ab.innerHTML=abt}
- if(ab.disabled!==(cd>0||G.over))ab.disabled=cd>0||G.over;
+ const ab=$('ab'),cd=Math.ceil(G.ab),abt=cd>0?'🏹 '+cd+'<span class="mt">s</span>':TOUCH?'🏹 Go!':'🏹 Q';if(ab.dataset.t!==abt){ab.dataset.t=abt;ab.innerHTML=abt}
+ if(ab.disabled!==(cd>0||G.over))ab.disabled=cd>0||G.over;ab.classList.toggle('rdy',!ab.disabled);
 }
 function setMode(t,m){if(t=='all')for(const k in G.mode)G.mode[k]=m;else G.mode[t]=m;refresh()}
 // one tap for the whole army, shown while the Giant King is on the field (also key R)
