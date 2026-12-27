@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#16130F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sticky Wars"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preload" href="fonts/space-grotesk-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -12,7 +12,8 @@
 @font-face{font-family:Inter;font-weight:400;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Inter;font-weight:600;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
 :root{--ink:#16130F;--paper:#F4F0E8;--sand:#EAE4D8;--red:#C30A14;--red2:#8E0710;--gold:#F2B91D;--mind:#C9B6FF;--mute:#5A534A}
-*{box-sizing:border-box}
+/* touch-action on everything, also on switched-off buttons: tapping fast must never zoom the page */
+*{box-sizing:border-box;touch-action:pan-x pan-y}
 html,body{margin:0;overscroll-behavior:none}
 body{background:var(--sand);font-family:Inter,system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-text-size-adjust:100%}
 h1,h2,.logo{font-family:'Space Grotesk',Inter,sans-serif}

@@ -13,7 +13,7 @@ function make(meta,setTimeout){
   getBoundingClientRect:()=>({left:0,top:0,width:960,height:420})},
   {get:(t,k)=>k in t?t[k]:noop,set:(t,k,v)=>(t[k]=v,true)});
  const c={console,Math,JSON,performance,
-  document:{getElementById:id=>els[id]||(els[id]=el()),querySelectorAll:()=>[]},
+  document:{addEventListener(){},getElementById:id=>els[id]||(els[id]=el()),querySelectorAll:()=>[]},
   localStorage:{getItem:k=>k=='stickywars'?JSON.stringify({v:2,pts:0,done:9,meta}):null,setItem(){},removeItem(){},clear(){}},
   setTimeout,requestAnimationFrame(){},confirm:()=>true,addEventListener(){},removeEventListener(){},devicePixelRatio:1};
  c.window=c;vm.createContext(c);for(const s of scripts)s.runInContext(c);
