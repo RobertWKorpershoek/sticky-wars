@@ -16,7 +16,7 @@ function make(meta,setTimeout){
   document:{addEventListener(){},getElementById:id=>els[id]||(els[id]=el()),querySelectorAll:()=>[]},
   localStorage:{getItem:k=>k=='stickywars'?JSON.stringify({v:2,pts:0,done:9,meta}):null,setItem(){},removeItem(){},clear(){}},
   setTimeout,requestAnimationFrame(){},confirm:()=>true,addEventListener(){},removeEventListener(){},devicePixelRatio:1};
- c.window=c;vm.createContext(c);for(const s of scripts)s.runInContext(c);
+ c.location={hash:'',pathname:'/',search:''};c.window=c;vm.createContext(c);for(const s of scripts)s.runInContext(c);
  return c;
 }
 function run(li,strat,meta,maxT=1200,pre=''){

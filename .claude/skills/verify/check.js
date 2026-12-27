@@ -187,6 +187,28 @@ async function browser(){
    start(0);if(CAP!=50)bad.push('legerlimiet blijft hangen');dayNo=D;makeDaily=f;save.daily=null;[save.done,save.meta,save.diff,save.pts]=old;return bad});
   T('dagelijkse uitdaging',!daily.length,daily.join(', '));
   await p.evaluate(()=>{const d=save.done;save.done=9;showMenu();save.done=d});await shot('7-daily');
+  // a challenge from a friend: kept until you may play it, the day of the link counts, today's record and streak stay as they are
+  const duel=await p.evaluate(()=>{const bad=[],D=dayNo,old=JSON.stringify(save),day=20,txt=()=>$('ovin').innerText,sv=()=>{save=Object.assign(loadSave(),save)};dayNo=()=>day;
+   for(const t of['','#s1','#s0-5','#s99-5','#l99-100','#s1-999','#x1-2','<b>#s</b>','#s1-23456'])if(chParse(t))bad.push('leest onzin: '+t);
+   save.done=0;save.daily=null;delete save.ch;showMenu();if(document.querySelector('.chal'))bad.push('kaart zonder uitdaging');
+   chTake('Sticky Wars daily #18: x\nI survived until wave 3. How far do you get?\nhttps://x.io/sticky-wars/#s18-3');
+   if(!/Win 3 more levels/.test(txt())||!/Beat wave 3/.test(txt()))bad.push('telt niet af');save.done=2;showMenu();if(!/Win 1 more level /.test(txt()))bad.push('telt niet verder af');
+   if(!save.ch||!loadSave().ch)bad.push('niet bewaard');save.done=3;showMenu();if(!/Take it on/.test(txt()))bad.push('niet te spelen');
+   save.daily={n:20,best:100,stars:1,left:100,tries:1,streak:4,last:20,wave:7,wst:1};const rec=JSON.stringify(save.daily);
+   chPlay();if(G.L.daily!=18||!G.L.surv||G.L.name!=makeDaily(18).name)bad.push('verkeerde dag');go(SURV_LI);if(G.L.daily!=18)bad.push('opnieuw is een andere dag');
+   for(let k=0;k<3;k++){wave();G.sq=[]}if(save.ch.won)bad.push('gelijk telt als gewonnen');wave();G.sq=[];if(!save.ch.won||save.ch.best!=G.wave)bad.push('niet gewonnen');
+   if(JSON.stringify(save.daily)!=rec)bad.push('raakt de dag van vandaag');if(!survText(18).endsWith('#s18-'+G.wave))bad.push('terugdagen: link');
+   G.pb=0;update(.05);showEnd(false,0);chCard();if(!/Challenge beaten/.test(txt())||!/Challenge back/.test(txt()))bad.push('einde zegt het niet');
+   showMenu();if(!/Challenge back/.test(txt()))bad.push('menu zegt het niet');playDay(SURV_LI);if(G.L.daily!=20)bad.push('dag blijft hangen');
+   chSet(chParse('#r18-200'));chPlay();G.t=150;G.eb=0;update(.05);if(!save.ch.won||JSON.stringify(save.daily)!=rec||!dailyText(18).endsWith('#r18-150'))bad.push('Rush klopt niet');
+   save.best={};chSet(chParse('#l2-200'));chPlay();if(G.li!=1)bad.push('verkeerd level');G.t=300;G.eb=0;update(.05);if(save.ch.won||save.ch.best!=300)bad.push('level: te traag telt');start(1);G.t=120;G.eb=0;update(.05);if(!save.ch.won||!levelText(1).endsWith('#l2-120'))bad.push('level klopt niet');
+   chDrop();if(save.ch||document.querySelector('.chal'))bad.push('weghalen werkt niet');dayNo=D;DAY=null;save=JSON.parse(old);store();return bad});
+  T('uitdaging van een vriend',!duel.length,duel.join(', '));
+  await p.evaluate(()=>{save.done=0;delete save.ch;store();location.hash='#s1-23'});await p.reload();
+  T('uitdaging uit de link',await p.evaluate(()=>!!save.ch&&save.ch.v==23&&!location.hash&&!!document.querySelector('.chal')));await shot('8-uitdaging');
+  await p.evaluate(()=>{delete save.ch;showMenu();const s=document.querySelector('.paste span');s.hidden=false});await p.fill('#chin','How far do you get? '+url+'#s1-9');
+  T('uitdaging plakken',await p.evaluate(()=>!!save.ch&&save.ch.v==9&&!!document.querySelector('.chal')));
+  await p.evaluate(()=>{delete save.ch;store()});
   // nothing Dutch left on the main screens
   const nl=await p.evaluate(()=>{save.met={};const out=[];const look=w=>{const m=(document.body.innerText+[...document.querySelectorAll('[title],[aria-label]')].map(e=>e.title+' '+(e.getAttribute('aria-label')||'')).join(' ')).match(/\b(de|het|een|je|niet|met|voor|goud|golf|basis|vijand|onderzoek|koop|punten)\b/i);if(m)out.push(w+': '+m[0])};
    showMenu();look('menu');showCamp();for(const k in CAMP){pick(k);look('camp')}for(let i=0;i<9;i++){start(i);ui();look('level '+(i+1));const w=lossWhy().join(' ');if(/\b(de|het|een|je)\b/i.test(w))out.push('uitleg '+(i+1))}$('ov').style.display='none';return[...new Set(out)]});

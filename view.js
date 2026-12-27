@@ -29,7 +29,7 @@ if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);
 // No zooming: iPhones ignore the viewport setting, and a switched-off button lets a double tap through to the page.
 // Taps on a button that works are left alone, so buying fast keeps every tap
 let tapT=0;
-document.addEventListener('touchend',e=>{const fast=e.timeStamp-tapT<400,b=e.target.closest&&e.target.closest('button,textarea');tapT=e.timeStamp;
+document.addEventListener('touchend',e=>{const fast=e.timeStamp-tapT<400,b=e.target.closest&&e.target.closest('button,textarea,input');tapT=e.timeStamp;
  if(fast&&e.cancelable&&(!b||b.disabled))e.preventDefault()},{passive:false});
 for(const g of['gesturestart','dblclick'])document.addEventListener(g,e=>e.preventDefault(),{passive:false});
 
@@ -346,4 +346,4 @@ function loop(n){
   draw();if((uit+=dt)>.25){uit=0;if(!G.over)refresh()}}
  requestAnimationFrame(loop);
 }
-fit();start(0);showMenu();requestAnimationFrame(loop);
+fit();start(0);chOpen();showMenu();requestAnimationFrame(loop);

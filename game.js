@@ -128,6 +128,7 @@ function loadSave(){
  s.pts=Math.max(0,+s.pts||0);s.done=Math.max(0,+s.done||0);
  if(!s.meta||typeof s.meta!='object')s.meta={};
  if(!s.met||typeof s.met!='object')s.met={};
+ if(s.ch&&(typeof s.ch!='object'||!/^[srl]$/.test(s.ch.k)||!(s.ch.n>0)||!(s.ch.v>0)||s.ch.k=='l'&&!LEVELS[s.ch.n-1]))delete s.ch; // see challenge.js
  if(!s.ach||typeof s.ach!='object')s.ach={}; // achievements, see achieve.js
  if(!s.coach||typeof s.coach!='object')s.coach={}; // explanations you have seen, see coach.js
  if(!s.best||typeof s.best!='object')s.best={};
@@ -159,7 +160,7 @@ const TOUCH=!!(typeof matchMedia=='function'&&matchMedia('(pointer:coarse)').mat
 const AB={dmg:32,cd:45,first:15};
 
 // fresh state of a level
-const levelOf=li=>li<LEVELS.length?LEVELS[li]:li==LEVELS.length?ENDLESS:li==DAILY_LI?makeDaily():makeSurvive();
+const levelOf=li=>li<LEVELS.length?LEVELS[li]:li==LEVELS.length?ENDLESS:li==DAILY_LI?makeDaily(DAY||dayNo()):makeSurvive(DAY||dayNo());
 // upgrades that count in this game: the daily challenge gives everybody the same ones
 const P=k=>G&&G.L.daily?DCAMP:M(k),rnd=()=>G.rng?G.rng():Math.random();
 function fresh(li){
@@ -426,10 +427,10 @@ function end(win){
   pts=Math.max(0,starPts(G.li,bits(all))-paid);save.goals[G.li]=all;save.paid[G.li]=paid+pts;if(save.diff>(+save.dw[G.li]||0))save.dw[G.li]=save.diff;
   save.pts+=pts;save.done=Math.max(save.done,G.li+1);
   const b=+save.best[G.li];if(!b||G.t<b)save.best[G.li]=Math.round(G.t);store()}
- if(win)achWin();
+ if(win)achWin();chEnd(win);
  sfx(win?'win':'lose');
  // the end screen waits a moment for the banner, but must not replace a menu the player opened meanwhile
- const g=G;setTimeout(()=>{if(G==g&&$('ov').style.display!='block'){showEnd(win,pts);achCard()}},1100);
+ const g=G;setTimeout(()=>{if(G==g&&$('ov').style.display!='block'){showEnd(win,pts);chCard();achCard()}},1100);
 }
 // why you lost: [what happened, one thing to try]. The first cause that fits wins, the most specific ones come first
 const HINT={
@@ -505,7 +506,7 @@ function showMenu(){
  DEMO=null;camp=null;
  $('ov').className='';$('ovin').className='in';$('ov').style.display='block';
  let h=`<span class="pts">Upgrade points <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Build, research and break the enemy base. Every level has three stars. You need not get them all in one go.</p>
- ${campDoor()}${dailyRow()}${achDoor()}
+ ${chRow()}${campDoor()}${dailyRow()}${chPaste()}${achDoor()}
  <h2>Difficulty</h2><div class="dif">${DIFF.map((d,k)=>`<button class="${save.diff==k?'on':''}" aria-pressed="${save.diff==k}" onclick="setDiff(${k})">${d.n}</button>`).join('')}</div><p class="sub">${['As intended.','Enemies have 25% more HP and 10% more damage.','Enemies have 55% more HP and 25% more damage.'][save.diff]}</p>
  <h2>Levels</h2>`;
  LEVELS.forEach((L,i)=>{const b=+save.best[i],lk=i>save.done;
