@@ -164,7 +164,7 @@ const levelOf=li=>li<LEVELS.length?LEVELS[li]:li==LEVELS.length?ENDLESS:li==DAIL
 const P=k=>G&&G.L.daily?DCAMP:M(k),rnd=()=>G.rng?G.rng():Math.random();
 function fresh(li){
  const L=levelOf(li),g={li,L,t:0,rng:L.daily?seeded(L.daily*40503+11):null,gold:L.gold+(L.daily?DCAMP:M('gold'))*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
-  mode:{},sm:{w:0,a:0},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},off:{},reach:null,
+  mode:{},sm:{w:0,a:0},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},reach:null,
   r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,hitT:0,miss:0,bought:{},slam:null,nx:'',bag:[],mf:0,front:0,kills:0,lost:0,seen:{},
   pr:[],ft:[],dd:[],px:[],bx:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0,tip:0,tipT:0};
  for(const t of PU)g.mode[t]='attack';
@@ -245,7 +245,7 @@ function update(dt){
  if((G.wt-=dt)<=0)wave();
  twists(dt);achStep();
  for(const s of G.sq)if((s.at-=dt)<=0)spawn(1,s.t,s.hpm);prune(G.sq,queued);
- for(const k of['barracks','range']){const c=G.off[k]?0:G.b[k];if(c){G.bt[k]=Math.min(7,G.bt[k]+dt*c);if(G.bt[k]>=7&&army()<CAP){G.bt[k]=0;spawn(0,k=='barracks'?'sword':'archer')}}}
+ for(const k of['barracks','range']){const c=G.b[k];if(c){G.bt[k]=Math.min(7,G.bt[k]+dt*c);if(G.bt[k]>=7&&army()<CAP){G.bt[k]=0;spawn(0,k=='barracks'?'sword':'archer')}}}
  let f=-1e9,m=-1e9,e=1e9;for(const u of G.u){const d=UT[u.t];if(u.team){if(u.x<e)e=u.x}else{if(!d.heal&&u.x>f)f=u.x;if(!d.heal&&!d.shot&&!d.prey&&u.x>m)m=u.x}}
  G.front=f;G.mf=m;G.foeX=e; // front unit, front fighter (not a Rider, he runs ahead), nearest enemy
  for(const u of G.u)if(u.hp>0)act(u,dt);
@@ -530,7 +530,6 @@ function ui(){
  for(const t of PU){if(locked(t))continue;h+=`<span class="grp"><span>${UT[t].n}</span><button id="ma-${t}" onclick="setMode('${t}','attack')">Attack</button><button id="mh-${t}" onclick="setMode('${t}','hold')">Hold</button></span>`}
  $('grp').innerHTML=h;
  h='';for(const k in BLD)if(bldOpen(k))h+=`<button id="b-${k}" title="${BLD[k].desc}" onclick="buyB('${k}')">${sub(k)}</button>`;
- for(const k of['barracks','range'])if(G.b[k])h+=`<button id="o-${k}" class="sw" onclick="flip('${k}')"><span></span><small></small></button>`;
  for(const k in SMN)h+=`<button id="s-${k}" title="For your units in this level" onclick="buySm('${k}')">${sub('sm'+k)}</button>`;
  $('bld').innerHTML=h;
  h='';for(const k in RES)if(resOpen(k))h+=`<button id="r-${k}" onclick="buyR('${k}')">${RES[k].n.startsWith('Unlock')?'<span></span><small>new under Units</small>':sub(k)}</button>`;
@@ -547,7 +546,6 @@ function refresh(){
  setB($('ma-all'),'Attack',false,all=='attack'?'on':'');setB($('mh-all'),'Hold',false,all=='hold'?'on':'');
  for(const k in SMN)setB($('s-'+k),`${SMN[k]} x${G.sm[k]} (${smCost(k)}g)`,G.gold<smCost(k));
  for(const k in BLD){if(!bldOpen(k))continue;const full=k=='tower'&&G.b.tower>=4,no=k=='market'&&G.L.noInc;setB($('b-'+k),`${BLD[k].n} x${G.b[k]} (${no?'🔒':full?'max':bcost(k)+'g'})`,no||full||G.gold<bcost(k))}
- for(const k of['barracks','range']){const b=$('o-'+k);if(!G.b[k]||!b)continue;const f=!!G.off[k];setB(b,`${BLD[k].n}: ${f?'off':'on'}`,false,'sw'+(f?' off':''));const t=f?'tap to make units again':'tap to stop making units';if(b.lastElementChild.textContent!==t)b.lastElementChild.textContent=t;b.setAttribute('aria-pressed',String(!f))}
  for(const k in RES){if(!resOpen(k))continue;const done=!!G.r[k];setB($('r-'+k),`${resName(k)} (${rcost(k)}K)${done?' ✓':''}`,done||G.kn<rcost(k))}
  const ab=$('ab'),cd=Math.ceil(G.ab),abt=cd>0?'🏹 '+cd+'<span class="mt">s</span>':TOUCH?'🏹<span class="mt"> Go!</span>':'🏹 Q';if(ab.dataset.t!==abt){ab.dataset.t=abt;ab.innerHTML=abt}
  if(ab.disabled!==(cd>0||G.over))ab.disabled=cd>0||G.over;ab.classList.toggle('rdy',!ab.disabled);
@@ -556,9 +554,7 @@ function setMode(t,m){if(t=='all')for(const k in G.mode)G.mode[k]=m;else G.mode[
 // one tap for the whole army, shown while the Giant King is on the field (also key R)
 function flee(){if(G&&!G.over)setMode('all',Object.values(G.mode).every(m=>m=='hold')?'attack':'hold')}
 function buyU(t){if(!locked(t)&&G.gold>=ucost(t)&&army()<CAP){G.gold-=ucost(t);G.bought[t]=(G.bought[t]||0)+1;spawn(0,t);refresh()}}
-function buyB(k){const c=bcost(k);if(G.gold>=c&&bldOpen(k)&&!(k=='tower'&&G.b.tower>=4)&&!(k=='market'&&G.L.noInc)){G.gold-=c;G.b[k]++;sfx('build');if(k=='tower')showReach(0);if(G.b[k]==1)ui();else refresh()}}
-// stop and start a Barracks or Archery Range: what it makes is not always what you need
-function flip(k){if(!G||G.over||!G.b[k])return;G.off[k]=!G.off[k];sfx('build');refresh()}
+function buyB(k){const c=bcost(k);if(G.gold>=c&&bldOpen(k)&&!(k=='tower'&&G.b.tower>=4)&&!(k=='market'&&G.L.noInc)){G.gold-=c;G.b[k]++;sfx('build');if(k=='tower')showReach(0);refresh()}}
 // how far the towers of a side shoot, on the ground for a few seconds (drawn in view.js)
 function showReach(team){G.reach={team,k:4}}
 function buyR(k){if(!G.r[k]&&resOpen(k)&&G.kn>=rcost(k)){G.kn-=rcost(k);G.r[k]=1;if(k=='twr'&&G.b.tower)showReach(0);if(k=='arm')for(const u of G.u)if(u.team==0){u.hp*=1.2;u.max*=1.2}sfx('build');const n=resName(k);say(n.startsWith('Unlock ')?n.slice(7)+' unlocked':'Research done: '+n,2.5);ui()}}

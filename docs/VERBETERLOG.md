@@ -19,6 +19,7 @@ Robert mag dit lijstje altijd aanvullen, schrappen of omgooien.
 
 Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 
+- Barracks en Archery Range aan en uit zetten: een extra knop die in de simulator niets opleverde (Survive, zes dagen: golf 32,4 met en zonder). Goedkope units op Attack zetten doet hetzelfde, en Barracks kopen blijft zo een echte keuze.
 - Counters letterlijk uitleggen (regel onder de knoppen, advies bij de volgende golf): voelt als een handleiding. Ontdekken is leuker.
 - Kies 1 uit 3 bonussen tijdens een level: past meer bij een draftspel en leidt af van het slagveld.
 
@@ -34,7 +35,6 @@ Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 - 27-12-2026 · De melding bij de Giant King zei ook in Survive en Endless dat je de basis moet breken, terwijl die niet kan vallen.
 - 27-12-2026 · Archer Tower: een Archer bovenop en het bereik op de grond (na bouwen, na een tik). Sven en Sander snapten hem allebei niet.
 - 27-12-2026 · Vijandelijke Riders keren om als hun prooi dood is. Eerst reden ze door en viel je basis terwijl je leger nog leefde (Robert, Survive).
-- 27-12-2026 · Barracks en Archery Range kunnen aan en uit.
 - 27-12-2026 · Uitleg: het eerste potje wijst goud, Knowledge, Pijlenregen en Groups aan, en elke knop heeft één regel over wat hij doet. Sven en Sander misten dit allebei. Counters en "Hold is beter" staan er bewust niet bij.
 - 27-12-2026 · Op de telefoon stond "Q" op de Pijlenregen; Sander ontdekte hem daardoor pas aan het eind. Nu goud zodra hij klaar is.
 - 27-12-2026 · Dagelijkse uitdaging heeft naast Rush ook Survive, omdat de sterren op tijd snel aanvallen beloonden en Robert juist wil opbouwen. In de simulator (60 dagen) komt wie een economie bouwt het verst, daarna torens en archers, en alleen units kopen het minst ver; elk potje eindigt vanzelf.
