@@ -1,6 +1,7 @@
 // Sticky Wars: data, game rules and DOM UI. Drawing, camera and input: view.js. Sound: sound.js.
 const $=id=>document.getElementById(id);
-const W=2400,GY=340,PB=90,EB=2310,HOLD=PB+200,VW=960,VH=420;
+const W=2400,GY=340,PB=90,EB=2310,HOLD=PB+200,VH=420;
+let VW=960; // width of the field that is in view; view.js fits it to the screen
 // lv: the level (index) that introduces the unit, for you and for the enemy. In that level you can buy it right away,
 // later levels ask for the research in need. The order is also the order of the keys 1-7
 const UT={
@@ -69,8 +70,8 @@ const LIVE={
 const LEVELS=[
  {name:'First skirmish',iv:20,n:1,types:['sword'],hp:1,base:800,gold:100,goals:[['t',195],['tower',0]]},
  {name:'Ambush',iv:19,n:2,types:['sword','archer'],hp:1.3,base:1100,gold:150,goals:[['t',150],['lost',10]],
-  deadline:180,army:{n:28,types:['sword','archer'],hpm:2.4},
-  tip:'The enemy main army arrives at 3:00 and is nearly unstoppable. Break the base before then.'},
+  deadline:240,army:{n:18,types:['sword','archer'],hpm:1.8},
+  tip:'The enemy main army arrives at 4:00 and is hard to stop. Break the base before then.'},
  {name:'Siege',iv:18,n:2,types:['sword','archer','shield'],hp:1.4,base:1400,gold:300,goals:[['t',240],['tower',2]],
   siege:{dur:90,iv:7,n:4,types:['sword','archer']},
   tip:'You start in the middle of an attack: enemies every 7 seconds for 90 seconds. Defend first (towers, units), build later.'},
@@ -135,6 +136,8 @@ function loadSave(){
   for(let i=0;i<Math.min(s.done,LEVELS.length);i++){const n=o?Math.max(0,Math.min(3,+o[i]||0)):3,g=LEVELS[i].goals;s.paid[i]=Math.round((3+2*i)*n/3);
    s.goals[i]=1|(g[0][0]=='t'&&+s.best[i]&&+s.best[i]<=g[0][1]?2:0)}
   delete s.stars}
+ // level 1 used to pay 3 points for three stars and nothing for the second one: make up the difference
+ if(s.goals[0]){const w=1+(s.goals[0]&1)+(s.goals[0]>>1&1)+(s.goals[0]>>2&1);if(w>(+s.paid[0]||0)){s.pts+=w-(+s.paid[0]||0);s.paid[0]=w}}
  // difficulty (0 Normaal, 1 Zwaar, 2 Extreem) and per level the hardest difficulty you won it on
  s.diff=[0,1,2].includes(s.diff)?s.diff:0;if(!s.dw||typeof s.dw!='object')s.dw={};
  return s;
@@ -377,8 +380,8 @@ function hit(o,dm,ranged,by){
 }
 function cast(){
  if(!G||G.over||G.ab>0)return;
- G.ab=G.L.rain||AB.cd;G.rain=.9;G.rx=cam;const dm=AB.dmg*(1+.08*P('dmg'));
- for(const o of G.u)if(o.team==1&&o.hp>0&&o.x>=cam-20&&o.x<=cam+VW+20){hit(o,dm*vs('tower',o.t),1);o.fl=.12}
+ G.ab=G.L.rain||AB.cd;G.rain=.9;G.rx=cam+VW/2-480;const dm=AB.dmg*(1+.08*P('dmg'));
+ for(const o of G.u)if(o.team==1&&o.hp>0&&o.x>=G.rx-20&&o.x<=G.rx+980){hit(o,dm*vs('tower',o.t),1);o.fl=.12}
  sfx('arrow',cam+VW/2);refresh();
 }
 function say(s,k=4){G.msg={s,k,lines:null}}
@@ -387,7 +390,7 @@ function say(s,k=4){G.msg={s,k,lines:null}}
 const TIPS=[
  [()=>G.t>1,'Welcome! Gold comes in by itself. Buy a Market first (Build): +3 gold per second, it soon pays for itself.'],
  [()=>G.b.market>0||G.t>25,'Now buy units (Units): a Swordsman is cheap and fights up close.'],
- [()=>G.wave>0,'The first enemies are coming. Put your units on Hold (Groups) to defend near your towers, or on Attack to advance.'],
+ [()=>G.wave>0,'The first enemies are coming. On Attack your units walk off one by one. Put them on Hold (Groups) to gather, then Attack together.'],
  [()=>G.t>60,'An Archer Tower (Build) defends your base by itself. You can build up to 4.'],
  [()=>G.kn>=40,'You have enough Knowledge for research (Research). Economy +20% is a good first pick; a Library gives more Knowledge.'],
  [()=>G.ab<=0,'Arrow Rain (🏹, key Q) is ready: 32 damage to every enemy on screen.'],
@@ -399,7 +402,10 @@ function tips(dt){
 }
 // A win pays half of the points of a level (3+2 per level), every goal a quarter. From about level 5 you need some goals
 const bits=n=>(n&1)+(n>>1&1)+(n>>2&1);
-const starPts=(li,n)=>Math.round((3+2*li)*[0,.5,.75,1][n]);
+// (level 1 has 2-3-4, because a rounded 3 points made its second star worth nothing)
+const starPts=(li,n)=>!li?n&&n+1:Math.round((3+2*li)*[0,.5,.75,1][n]);
+// what the next star of a level pays, for the menu and the end card
+const nextStar=li=>{const n=bits(save.goals[li]|0),p=n<3?starPts(li,n+1)-(+save.paid[li]||0):0;return p>0?`next star: +${p} upgrade point${p==1?'':'s'}`:''};
 const goalsMet=()=>1|(G.L.goals[0]&&GOAL[G.L.goals[0][0]][1](G.L.goals[0][1])?2:0)|(GOAL[G.L.goals[1][0]][1](G.L.goals[1][1])?4:0);
 const goalTxt=(li,k)=>k?GOAL[LEVELS[li].goals[k-1][0]][0](LEVELS[li].goals[k-1][1]):'win the level';
 // the three stars of a level as a list; now: bits earned in the game that just ended
@@ -426,8 +432,9 @@ const HINT={
  archer:['Your Spearmen never made it through the arrows.','Let someone walk in front who does not mind arrows.']};
 function lossWhy(){
  const L=G.L,b=G.b,tot=Object.values(G.by).reduce((a,v)=>a+v,0)||1,share=t=>(G.by[t]||0)/tot;
+ if(!G.held&&G.li<4&&G.lost>=8)return['Your units walked at the enemy one by one, and that is how they fell.','Put them on Hold (Groups) until you have a proper crowd, then press Attack.'];
  if(L.siege&&G.t<L.siege.dur+25)return['Your base fell during the siege.','Buy two towers and some units first, put everyone on Hold, and only then work on your economy.'];
- if(L.deadline&&G.t>=L.deadline)return['The main army arrived before you broke the enemy base.','Build one Market and one Barracks, and attack around 1:40 with everything you have.'];
+ if(L.deadline&&G.t>=L.deadline)return['The main army arrived before you broke the enemy base.','Build one Market and one Barracks, and gather your units on Hold and attack around 2:00 with everything you have.'];
  if(share('cat')>.35)return[`Catapults did ${Math.round(100*share('cat'))}% of the damage to your base, from beyond your towers.`,'Send your units at them as soon as one approaches, or build 3 towers and research Towers +40% range.'];
  if(L.boss&&G.boss&&(share('king')>.2||G.u.some(u=>u.t=='king'&&u.hp>0)))return G.miss?['The Giant King was too strong for your army.','Keep the enemy base above 40% until you have about 30 units and Military II. Then push through in one go.']:['The club of the Giant King kept hitting your whole army.','When he lifts it, you want to be somewhere else.'];
  if(L.counter&&G.cn>=3)return[`Your attacks triggered ${G.cn} extra waves.`,'Stay on Hold until you have 25 units or more, then break through in one blow.'];
@@ -454,7 +461,7 @@ function showEnd(win,pts){
   $('ov').style.display='block';return}
  const why=win?null:lossWhy(),left=Math.ceil(100*G.eb/G.ebMax),close=!win&&!G.L.survive&&left<=30;
  $('ovin').innerHTML=`<div class="hd"><h1>${win?'Victory!':'Defeat'}</h1><span>Level ${G.li+1}${save.diff?' · '+dif().n:''}</span></div>
- ${win?`<p class="stars" aria-label="${bits(save.goals[G.li])} of 3 stars">${starTxt(bits(save.goals[G.li]))}</p>${goalList(G.li,G.now)}`:''}
+ ${win?`<p class="stars" aria-label="${bits(save.goals[G.li])} of 3 stars">${starTxt(bits(save.goals[G.li]))}</p>${goalList(G.li,G.now)}${nextStar(G.li)?`<p class="nx">${nextStar(G.li).replace('n','N')}</p>`:''}`:''}
  <p>${win?(pts?`You receive <b>${pts} upgrade point${pts==1?'':'s'}</b>.`:G.fresh?'New star! You already had the points of this level.':bits(save.goals[G.li])<3?'No new star this time. Another goal often needs another plan.':'You have every star of this level.'):why[0]+(close?` The enemy base had only ${left}% left: so close!`:'')}</p>${win?'':`<p class="tip"><b>Try this:</b> ${why[1]}</p>`}
  <div class="stats"><span>Time<b>${fmt(G.t)}</b>${G.L.goals[0][0]=='t'?`<small>goal ${fmt(G.L.goals[0][1])}</small>`:''}</span><span>Waves<b>${G.wave}</b></span><span>Killed<b>${G.kills}</b></span><span>Lost<b>${G.lost}</b></span></div>
  ${win&&last?'<p><b>You have finished every level!</b></p>':''}${win&&newIn(G.li+1)=='king'?'<p>Someone is waiting for you in the last level. He wears a crown.</p>':win&&newIn(G.li+1)?'<p>Someone new joins you in the next level.</p>':''}
@@ -490,12 +497,12 @@ function demoStep(dt){
 function showMenu(){
  DEMO=null;camp=null;
  $('ov').className='';$('ovin').className='in';$('ov').style.display='block';
- let h=`<span class="pts">Upgrade points <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Build, research and break the enemy base. Every level has three stars. You need not get them all in one go.</p>
+ let h=`<span class="pts">Upgrade points <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Build, research and break the enemy base. Every star earns points for the army camp, and those make your army stronger. You need not get them all in one go.</p>
  ${campDoor()}${dailyRow()}
  <h2>Difficulty</h2><div class="dif">${DIFF.map((d,k)=>`<button class="${save.diff==k?'on':''}" aria-pressed="${save.diff==k}" onclick="setDiff(${k})">${d.n}</button>`).join('')}</div><p class="sub">${['As intended.','Enemies have 25% more HP and 10% more damage.','Enemies have 55% more HP and 25% more damage.'][save.diff]}</p>
  <h2>Levels</h2>`;
  LEVELS.forEach((L,i)=>{const b=+save.best[i],lk=i>save.done;
-  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${bits(save.goals[i])} of 3 stars">${starTxt(bits(save.goals[i]))}</span>${+save.dw[i]?' '+DIFF[save.dw[i]].n:''}${b?' best '+fmt(b):''}</span>`:''}<small>${L.survive?'survive '+fmt(L.survive):'base '+L.base+' HP'}${(()=>{const l=starPts(i,3)-(+save.paid[i]||0);return l>0?` · ${l} point${l==1?'':'s'} left`:''})()}${lk?' · locked':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}${lk?'':goalList(i)}</span><button ${lk?'disabled':''} onclick="go(${i})">Start</button></div>`});
+  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${bits(save.goals[i])} of 3 stars">${starTxt(bits(save.goals[i]))}</span>${+save.dw[i]?' '+DIFF[save.dw[i]].n:''}${b?' best '+fmt(b):''}</span>`:''}<small>${L.survive?'survive '+fmt(L.survive):'base '+L.base+' HP'}${(()=>{const l=starPts(i,3)-(+save.paid[i]||0);return nextStar(i)?' · '+nextStar(i):l>0?` · ${l} point${l==1?'':'s'} left`:''})()}${lk?' · locked':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}${lk?'':goalList(i)}</span><button ${lk?'disabled':''} onclick="go(${i})">Start</button></div>`});
  {const lk=save.done<LEVELS.length,r=+save.endless||0;
   h+=`<div class="row${lk?' lk':''}"><span><b class="num">∞</b>&nbsp; Endless${r?` <span class="ok">record wave ${r}</span>`:''}<small>${lk?'Win level 9 first · locked':'The enemy base cannot fall: survive as many waves as you can'}</small></span><button ${lk?'disabled':''} onclick="go(${LEVELS.length})">Start</button></div>`}
  h+=`<p class="acts"><button onclick="if(confirm('Erase all progress?')){localStorage.removeItem(SKEY);save=loadSave();showMenu()}">Reset</button>${G&&!G.over?'<button class="main" onclick="$(\'ov\').style.display=\'none\'">Resume game</button>':''}</p>`;
@@ -529,7 +536,7 @@ function refresh(){
  const ab=$('ab'),cd=Math.ceil(G.ab),abt=cd>0?'🏹 '+cd+'<span class="mt">s</span>':'🏹 Q';if(ab.dataset.t!==abt){ab.dataset.t=abt;ab.innerHTML=abt}
  if(ab.disabled!==(cd>0||G.over))ab.disabled=cd>0||G.over;
 }
-function setMode(t,m){if(t=='all')for(const k in G.mode)G.mode[k]=m;else G.mode[t]=m;refresh()}
+function setMode(t,m){if(m=='hold')G.held=1;if(t=='all')for(const k in G.mode)G.mode[k]=m;else G.mode[t]=m;refresh()}
 // one tap for the whole army, shown while the Giant King is on the field (also key R)
 function flee(){if(G&&!G.over)setMode('all',Object.values(G.mode).every(m=>m=='hold')?'attack':'hold')}
 function buyU(t){if(!locked(t)&&G.gold>=ucost(t)&&army()<CAP){G.gold-=ucost(t);G.bought[t]=(G.bought[t]||0)+1;spawn(0,t);refresh()}}

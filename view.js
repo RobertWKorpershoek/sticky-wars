@@ -7,13 +7,16 @@ const MM={x:12,y:12,w:200,h:14},FS={ft:'',msg:'',info:'',lab:''},HUD={};
 const INK='#16130F',RED='#C30A14',RED2='#8E0710',PAPER='#F4F0E8',SAND='#E4DDD0',GOLD='#F2B91D',MIND='#C9B6FF',HEAD="'Space Grotesk',Inter,sans-serif";
 const narrowMQ=window.matchMedia?matchMedia('(max-width:760px),(orientation:landscape) and (max-height:540px)'):null;
 const isNarrow=()=>!!(narrowMQ&&narrowMQ.matches);
-// The game always draws in a 960x420 logical space; the backing store follows the CSS size x devicePixelRatio.
+// The game draws in a logical space 420 high and VW wide (960 on a computer); the backing store follows the CSS size x devicePixelRatio.
 function fit(){
- const w=cv.clientWidth||VW,dpr=Math.min(3,window.devicePixelRatio||1);
- const bw=Math.round(w*dpr),bh=Math.round(w*VH/VW*dpr);
+ const w=cv.clientWidth||960,h=cv.clientHeight||w*VH/960,dpr=Math.min(3,window.devicePixelRatio||1);
+ // the height always shows 420 units; how much of the width is in view follows from the shape of the field
+ let v=VH*w/h;if(Math.abs(v-960)<8)v=960;
+ if(v!=VW){if(cam>0)cam+=(VW-v)/2;VW=v;clampCam()}
+ const bw=Math.round(w*dpr),bh=Math.round(h*dpr);
  if(bw>0&&(cv.width!=bw||cv.height!=bh)){cv.width=bw;cv.height=bh}
  SC=cv.width/VW;TS=Math.min(2.4,Math.max(1,.9*VW/w)); // bigger text and minimap on small canvases
- const k=Math.min(TS,1.8);MM.w=200*k;MM.h=14*k;
+ const k=Math.min(TS,1.8);MM.w=Math.min(200*k,VW*.36);MM.h=14*k;
  FS.ft='700 '+Math.round(13*TS)+'px '+HEAD;FS.msg='600 '+Math.round(15*TS)+'px Inter,sans-serif';FS.info='700 '+Math.round(12*TS)+'px '+HEAD;FS.lab='600 '+Math.round(12*Math.min(TS,1.5))+'px Inter,sans-serif';
  if(G&&G.msg)G.msg.lines=null;
  HUD.chk=1; // re-measure whether #info fits in the top bar
@@ -58,7 +61,7 @@ addEventListener('keyup',e=>{keys[(e.key||'').toLowerCase()]=0});
 addEventListener('blur',()=>{keys={};mx=-1});
 
 // background hills (parallax 0.25) as a fixed polyline, built once
-const HILL=[];for(let x=0;x<=W*.6+VW;x+=40)HILL.push(GY-60-26*Math.sin(x*.008)-14*Math.sin(x*.023));
+const HILL=[];for(let x=0;x<=W*.6+1300;x+=40)HILL.push(GY-60-26*Math.sin(x*.008)-14*Math.sin(x*.023));
 function draw(){
  const t=G.t;
  ctx.setTransform(SC,0,0,SC,0,0);
@@ -207,7 +210,7 @@ function effects(){
  ctx.globalAlpha=1;
  // Arrow Rain: a curtain of red arrows over the screen where it was cast
  if(G.rain>0){const p=1-G.rain/.9;ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.beginPath();
-  for(let x=G.rx+10;x<G.rx+VW;x+=26){const yy=-20+p*(GY+10),o=(x*7)%30;ctx.moveTo(x-6,yy-o-18);ctx.lineTo(x,yy-o)}ctx.stroke()}
+  for(let x=G.rx+10;x<G.rx+960;x+=26){const yy=-20+p*(GY+10),o=(x*7)%30;ctx.moveTo(x-6,yy-o-18);ctx.lineTo(x,yy-o)}ctx.stroke()}
  ctx.font=FS.ft;ctx.textAlign='center';
  for(const f of G.ft){ctx.globalAlpha=Math.min(1,f.k*2);ctx.fillStyle=f.c;ctx.fillText(f.s,f.x,GY+10+f.y-50-(1-f.k)*30)}
  ctx.globalAlpha=1;
