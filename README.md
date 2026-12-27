@@ -158,6 +158,7 @@ Je koopt ze in het **legerkamp** (via het menu of het scherm na een level). Elke
 - `index.html`: opmaak in papier-en-inkt-stijl, ook voor telefoon (tabbladen, liggende indeling)
 - `game.js`: data (units, levels, onderzoek, upgrades), spelregels, opslag en knoppen
 - `achieve.js`: achievements (vijf verborgen). Ze geven geen punten; `save.ach` bewaart wat je hebt
+- `challenge.js`: uitdaging van een vriend. Alles zit in de link (`#s1-23`: Survive, dag 1, golf 23); `save.ch` bewaart hem tot je zover bent
 - `coach.js`: aanwijzingen in het eerste potje (één keer, alleen tot level 1 gewonnen is)
 - `daily.js`: de dagelijkse uitdaging en de deelknop
 - `camp.js`: het legerkamp, waar je de permanente upgrades koopt

@@ -45,24 +45,28 @@ function makeSurvive(n=dayNo()){
 }
 // save.daily: {n: day, best: fastest win in s, stars, left: % of the enemy base left in the best defeat, tries, streak, last: day of the last win,
 //  wave: furthest wave in Survive, wst: its stars}. A day counts for the streak with a Rush win or one star in Survive
-const dailyRec=(n=dayNo())=>{const d=save.daily;return d&&typeof d=='object'&&d.n==n?Object.assign({wave:0,wst:0},d):{n,wave:0,wst:0,best:0,stars:0,left:100,tries:0,streak:+(d&&d.streak)||0,last:+(d&&d.last)||0}};
+// a day that is not today (from a challenge) has its record with the challenge and does not count for the streak
+const oldDay=n=>n!==dayNo()&&!!save.ch&&save.ch.n==n;
+const dailyRec=(n=dayNo())=>{const c=save.ch,d=oldDay(n)&&!(save.daily&&save.daily.n==n)&&c.rec?c.rec:save.daily;return d&&typeof d=='object'&&d.n==n?Object.assign({wave:0,wst:0},d):{n,wave:0,wst:0,best:0,stars:0,left:100,tries:0,streak:+(d&&d.streak)||0,last:+(d&&d.last)||0}};
 const streak=()=>{const d=dailyRec();return d.last>=dayNo()-1?d.streak:0};
-const dayWon=(d,n)=>{if(d.last!=n){d.streak=d.last==n-1?d.streak+1:1;d.last=n}};
+const keepRec=(d,n)=>{if(oldDay(n)&&!(save.daily&&save.daily.n==n))save.ch.rec=d;else save.daily=d;store()};
+const dayWon=(d,n)=>{if(!oldDay(n)&&d.last!=n){d.streak=d.last==n-1?d.streak+1:1;d.last=n}};
 const survStars=()=>G.L.goals.filter(g=>G.wave>=g[1]).length;
 // kept at every new wave, so a long game is not lost when the phone closes the app
 function survived(){
- const n=G.L.daily,d=dailyRec(n);if(save.daily&&save.daily.n>n)return;
+ const n=G.L.daily,d=dailyRec(n);if(save.daily&&save.daily.n>n&&!oldDay(n))return;
  if(G.old==null)G.old=d.wave;
- if(G.wave>d.wave){d.wave=G.wave;d.wst=survStars();if(d.wst)dayWon(d,n);save.daily=d;store()}
+ if(G.wave>d.wave){d.wave=G.wave;d.wst=survStars();if(d.wst)dayWon(d,n);keepRec(d,n)}
+ chWave();
 }
 function dailyDone(win){
  if(G.L.surv)return;
- const n=G.L.daily,d=dailyRec(n);if(save.daily&&save.daily.n>n)return d; // finished after a newer day was played
+ const n=G.L.daily,d=dailyRec(n);if(save.daily&&save.daily.n>n&&!oldDay(n)){if(win)G.stars=bits(goalsMet());return d} // finished after a newer day was played
  d.tries++;
  if(win){const s=bits(goalsMet());G.stars=s;G.rec=!d.best||G.t<d.best;if(G.rec)d.best=Math.round(G.t);d.stars=Math.max(d.stars,s);
   dayWon(d,n)}
  else d.left=Math.min(d.left,Math.ceil(100*G.eb/G.ebMax));
- save.daily=d;store();return d;
+ keepRec(d,n);return d;
 }
 const plur=(n,w)=>`${n} ${w}${n==1?'':'s'}`;
 function untilNext(){const a=new Date(),b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+1),m=Math.ceil((b-a)/6e4);return m>=60?plur(Math.floor(m/60),'hour'):plur(m,'minute')}
@@ -70,13 +74,13 @@ function dailyRow(){
  const L=makeDaily(),d=dailyRec(),lk=save.done<DAILY_FROM,s=streak(),st=n=>`<span class="st" aria-label="${n} of 3 stars">${starTxt(n)}</span>`;
  return`<div class="row day${lk?' lk':''}"><span><b class="num">Daily challenge #${L.daily}</b>${s?` <span class="ok">🔥 ${plur(s,'day')}</span>`:''}
   ${lk?`<small>One strange rule a day, the same for everyone. Win level ${DAILY_FROM} first · locked</small>`:`<strong>${L.name}</strong><small>${L.tip}</small><small>Next one in ${untilNext()}</small>`}</span>
-  ${lk?'':`<div class="two"><button onclick="go(DAILY_LI)"><b>Rush</b><small>Break the base, fast</small><small>${d.best?`${st(d.stars)} ${fmt(d.best)}`:d.tries?`base down to ${d.left}%`:'not played yet'}</small></button>
-  <button onclick="go(SURV_LI)"><b>Survive</b><small>Build and hold out</small><small>${d.wave?`${st(d.wst)} wave ${d.wave}`:'not played yet'}</small></button></div>`}</div>`;
+  ${lk?'':`<div class="two"><button onclick="playDay(DAILY_LI)"><b>Rush</b><small>Break the base, fast</small><small>${d.best?`${st(d.stars)} ${fmt(d.best)}`:d.tries?`base down to ${d.left}%`:'not played yet'}</small></button>
+  <button onclick="playDay(SURV_LI)"><b>Survive</b><small>Build and hold out</small><small>${d.wave?`${st(d.wst)} wave ${d.wave}`:'not played yet'}</small></button></div>`}</div>`;
 }
 function survEnd(){
  const L=G.L,d=dailyRec(L.daily),s=survStars(),nx=L.goals.map(g=>g[1]).find(w=>w>d.wave),rec=G.wave>(G.old||0);
  $('ovin').innerHTML=`<div class="hd"><h1>Wave ${G.wave}</h1><span>Daily #${L.daily} · ${L.name}</span></div>
- <p class="stars" aria-label="${s} of 3 stars">${starTxt(s)}</p><p>${rec?'<b>Your furthest today.</b> ':`Your furthest today is wave ${d.wave}. `}${nx?`Next star at wave ${nx}.`:'You have all three stars.'}</p>
+ <p class="stars" aria-label="${s} of 3 stars">${starTxt(s)}</p><p>${rec?'<b>Your furthest so far.</b> ':`Your furthest is wave ${d.wave}. `}${nx?`Next star at wave ${nx}.`:'You have all three stars.'}</p>
  <div class="stats"><span>Time<b>${fmt(G.t)}</b></span><span>Killed<b>${G.kills}</b></span><span>Lost<b>${G.lost}</b></span><span>Streak<b>${streak()}</b></span></div>
  <p class="acts"><button class="main" onclick="share(survText(${L.daily}),this)">Challenge a friend</button><button onclick="go(SURV_LI)">Again</button><button onclick="showMenu()">Menu</button></p>`;
 }
@@ -84,16 +88,16 @@ function dailyEnd(win){
  if(G.L.surv)return survEnd();
  const L=G.L,d=dailyRec(L.daily),left=Math.ceil(100*G.eb/G.ebMax),nx=L.goals.map(g=>g[1]).filter(t=>t<d.best).sort((a,b)=>b-a)[0];
  $('ovin').innerHTML=`<div class="hd"><h1>${win?'Victory!':'Defeat'}</h1><span>Daily #${L.daily} · ${L.name}</span></div>
- ${win?`<p class="stars" aria-label="${G.stars} of 3 stars">${starTxt(G.stars)}</p><p>${G.rec?'<b>Your best time today.</b> ':`Your best today is ${fmt(d.best)}. `}${nx?`Next star within ${fmt(nx)}.`:'You have all three stars.'}</p>`
+ ${win?`<p class="stars" aria-label="${G.stars} of 3 stars">${starTxt(G.stars)}</p><p>${G.rec?'<b>Your best time so far.</b> ':`Your best is ${fmt(d.best)}. `}${nx?`Next star within ${fmt(nx)}.`:'You have all three stars.'}</p>`
  :`<p>The enemy base had ${left}% left. Your waves are the same on every try, so now you know what is coming.</p>`}
  <div class="stats"><span>Time<b>${fmt(G.t)}</b></span><span>Waves<b>${G.wave}</b></span><span>Killed<b>${G.kills}</b></span><span>Streak<b>${streak()}</b></span></div>
  <p class="acts"><button class="main" onclick="share(dailyText(${L.daily}),this)">${win?'Challenge a friend':'Ask a friend to try'}</button><button onclick="go(DAILY_LI)">Again</button><button onclick="showMenu()">Menu</button></p>`;
 }
 function dailyText(n){const d=dailyRec(n),L=makeDaily(n);
- return`Sticky Wars daily #${n}: ${L.name}\n${d.best?`${'⭐'.repeat(d.stars)} Won in ${fmt(d.best)}. Can you beat that?`:`I got the enemy base down to ${d.left}%. Can you break it?`}\n${LINK}`}
+ return`Sticky Wars daily #${n}: ${L.name}\n${d.best?`${'⭐'.repeat(d.stars)} Won in ${fmt(d.best)}. Can you beat that?`:`I got the enemy base down to ${d.left}%. Can you break it?`}\n${d.best?chLink('r',n,d.best):LINK}`}
 function survText(n){const d=dailyRec(n);
- return`Sticky Wars daily #${n}: ${makeDaily(n).name}\n${d.wst?'⭐'.repeat(d.wst)+' ':''}I survived until wave ${d.wave}. How far do you get?\n${LINK}`}
-const levelText=li=>`Sticky Wars level ${li+1}: ${LEVELS[li].name}\n${'⭐'.repeat(bits(save.goals[li]|0))} My best time is ${fmt(+save.best[li]||0)}. Can you beat that?\n${LINK}`;
+ return`Sticky Wars daily #${n}: ${makeDaily(n).name}\n${d.wst?'⭐'.repeat(d.wst)+' ':''}I survived until wave ${d.wave}. How far do you get?\n${d.wave?chLink('s',n,d.wave):LINK}`}
+const levelText=li=>`Sticky Wars level ${li+1}: ${LEVELS[li].name}\n${'⭐'.repeat(bits(save.goals[li]|0))} My best time is ${fmt(+save.best[li]||0)}. Can you beat that?\n${+save.best[li]?chLink('l',li+1,+save.best[li]):LINK}`;
 // the share sheet of the phone, else the clipboard, else the text itself to copy by hand
 async function share(txt,b){
  if(navigator.share)try{await navigator.share({text:txt});return}catch(e){if(e&&e.name=='AbortError')return}
