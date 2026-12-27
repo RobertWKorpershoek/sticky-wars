@@ -80,14 +80,14 @@ Elk level na het eerste heeft een eigen twist, zodat niet steeds dezelfde aanpak
 | Level | Naam | Twist | Vijand-basis | Startgeld | Vijandtorens | Punten (alle sterren) | Nieuwe vijand |
 |---|---|---|---|---|---|---|---|
 | 1 | Eerste schermutseling | geen (met tips) | 800 | 100 | 1 | 3 | |
-| 2 | Overval | na 3:00 komt het hoofdleger (28 units, 2,4x HP): breek de basis voor die tijd | 1100 | 150 | 1 | 5 | Archer |
-| 3 | Belegering | de eerste 90 s elke 7 s 4 vijanden: eerst verdedigen, dan bouwen | 1400 | 300 | 1 | 7 | Schilddrager |
-| 4 | Plunderaars | geen passief inkomen en geen Markets; kill-geld is 130% van de bounty | 1800 | 500 | 1 | 9 | Spearman |
-| 5 | Volhouden | de vijandelijke basis valt niet: overleef 6:00 tegen snel groeiende golven | – | 250 | 1 | 11 | Mage |
-| 6 | Vesting | 4 vijandtorens (1,2x schade), weinig golven (elke 28 s): rustig opbouwen, dan doorbreken | 3500 | 250 | 4 | 13 | Ruiter |
-| 7 | Wapenwedloop | half inkomen, 2,5x Knowledge, onderzoek half zo duur | 3800 | 250 | 1 | 15 | Reus |
-| 8 | Tegenaanval | elke treffer op de vijandelijke basis stuurt een extra golf van 1,8x de grootte (hooguit elke 12 s) | 4400 | 300 | 2 | 17 | Katapult |
-| 9 | Eindstrijd | 45 s belegering, daarna de Reuzenkoning (3000 HP): hij komt zodra de basis onder 40% zakt, of na 7:00 | 5200 | 400 | 2 | 19 | Reuzenkoning |
+| 2 | Overval | na 3:00 komt het hoofdleger (28 units, 2,4x HP): breek de basis voor die tijd | 1100 | 150 | 1 | 3 | Archer |
+| 3 | Belegering | de eerste 90 s elke 7 s 4 vijanden: eerst verdedigen, dan bouwen | 1400 | 300 | 1 | 3 | Schilddrager |
+| 4 | Plunderaars | geen passief inkomen en geen Markets; kill-geld is 130% van de bounty | 1800 | 500 | 1 | 3 | Spearman |
+| 5 | Volhouden | de vijandelijke basis valt niet: overleef 6:00 tegen snel groeiende golven | – | 250 | 1 | 3 | Mage |
+| 6 | Vesting | 4 vijandtorens (1,2x schade), weinig golven (elke 28 s): rustig opbouwen, dan doorbreken | 3500 | 250 | 4 | 3 | Ruiter |
+| 7 | Wapenwedloop | half inkomen, 2,5x Knowledge, onderzoek half zo duur | 3800 | 250 | 1 | 3 | Reus |
+| 8 | Tegenaanval | elke treffer op de vijandelijke basis stuurt een extra golf van 1,8x de grootte (hooguit elke 12 s) | 4400 | 300 | 2 | 3 | Katapult |
+| 9 | Eindstrijd | 45 s belegering, daarna de Reuzenkoning (3000 HP): hij komt zodra de basis onder 40% zakt, of na 7:00 | 5200 | 400 | 2 | 3 | Reuzenkoning |
 
 **Reuzenkoning** (level 9): een eindbaas met 3000 HP (keer de HP-factor van het level). Hij komt zodra de basis onder 40% zakt, of na 7:00. Zijn truc is de klap: hij heft zijn knots en een rode vlek laat zien waar die neerkomt (2,4 s, sneller onder de helft van zijn HP). Units op Hold rennen eruit; met de knop *Terug!* (toets R) doe je dat met je hele leger tegelijk. Raakt hij niemand, dan zit zijn knots 5 seconden vast en krijgt hij dubbele schade. Een introductiekaart laat dat zien zonder het uit te leggen. Getallen in `SLAM`.
 
@@ -105,7 +105,7 @@ Elk level na het eerste heeft een eigen twist, zodat niet steeds dezelfde aanpak
 | 8 | binnen 4:45 | lok hoogstens 3 extra golven uit |
 | 9 | binnen 5:45 | laat de Reuzenkoning 2 keer misslaan |
 
-Winnen levert de helft van de punten van een level op (3 + 2 per level), elk doel een kwart. Level 1 geeft 2, 3 en 4 punten voor één, twee en drie sterren, zodat elke ster iets oplevert. Alle sterren samen zijn 100 punten; alle upgrades kosten er 72. Oude saves houden hun punten en levels; de nieuwe doelen staan daar open, behalve een tijd die al goed genoeg was.
+Elke ster is één upgradepunt, dus alle levels samen zijn 27 punten. Saves van voor 28-12-2026 krijgen één punt per ster en kiezen hun upgrades opnieuw; levels, sterren en records blijven.
 
 **Hold is een opstelling**: vechters vooraan, Ruiters ernaast, Archers en Mages erachter en Monniken achteraan. Komt een vijand binnen 190 px van de linie, dan valt iedereen aan en blijven de schutters achter de voorste vechter. Is het veld leeg, dan gaat iedereen terug naar zijn plek. De plekken staan in `RANK_X`.
 
@@ -117,7 +117,7 @@ Winnen levert de helft van de punten van een level op (3 + 2 per level), elk doe
 
 **Eindeloos** (na level 9): de vijandelijke basis valt niet; je overleeft zoveel mogelijk golven. De golven worden steeds groter, met Reuzen en Katapulten, en de 4 vijandtorens slaan elke golf 15% harder, zodat kamperen bij de vijandelijke basis niet blijft werken. Je record (hoogste golf) staat in het menu. In de simulator haalt `tech` met alle upgrades golf 25 tot 55 (6 tot 15 minuten).
 
-**Dagelijkse uitdaging** (vanaf level 3 gewonnen, `daily.js`): elke dag één vreemde regel uit twaalf. De datum op je toestel bepaalt de regel, de vijanden en de golven, dus iedereen speelt hetzelfde zonder server. Iedereen speelt met rang 2 van elke upgrade op Normal. Je kunt de dag op twee manieren spelen: **Rush** (breek de basis, sterren op tijd) en **Survive** (de basis valt niet, de golven blijven groeien, sterren op de golf die je haalt; een goed potje duurt 6 tot 11 minuten). Een gewonnen Rush of één ster in Survive telt voor de reeks. Geen van beide geeft upgradepunten. Verander je de volgorde of inhoud van `RULES`, dan verandert ook de uitdaging van vandaag.
+**Dagelijkse uitdaging** (vanaf level 3 gewonnen, `daily.js`): elke dag één vreemde regel uit twaalf. De datum op je toestel bepaalt de regel, de vijanden en de golven, dus iedereen speelt hetzelfde zonder server. Iedereen speelt met dezelfde kleine upgrades (`DCAMP`) op Normal. Je kunt de dag op twee manieren spelen: **Rush** (breek de basis, sterren op tijd) en **Survive** (de basis valt niet, de golven blijven groeien, sterren op de golf die je haalt; een goed potje duurt 6 tot 11 minuten). Een gewonnen Rush of één ster in Survive telt voor de reeks. Geen van beide geeft upgradepunten. Verander je de volgorde of inhoud van `RULES`, dan verandert ook de uitdaging van vandaag.
 
 **Markets**: elke Market is 45% duurder dan de vorige (180, 261, 378, 549, 796, 1154 ...), in plaats van +30%. Daarvoor was zoveel mogelijk Markets kopen de sterkste aanpak: met volle upgrades verdiende een Market zich in ongeveer 12 seconden terug, en in de simulator won een bot die 10-12 Markets bouwde level 8 en 9 op Normaal altijd in ~3,5 minuut (en level 9 zelfs op Extreem). Nu verdienen de eerste 3-4 zich snel terug en is elke volgende een afweging tegen nu een leger; diezelfde bot wint level 8 en 9 nog in ~60%.
 
@@ -133,20 +133,20 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 **Onderzoek**: naast het bestaande onderzoek is er een tweede rang die pas verschijnt als de eerste klaar is: Militair II (+20% schade, 110 K, na Militair), Economie II (+20% inkomen, 100 K, na Economie) en Pantser (+20% HP, ook voor units die al op het veld staan, 90 K, na Militair). Zo heeft Knowledge ook laat in een level nog nut.
 
-**Permanente upgrades**: 8 upgrades van 5 rangen. Een rang kost 1, 1, 2, 2 en 3 punten (9 per upgrade, 72 voor alles). Alle levels met 3 sterren levert 100 punten op, dus je kunt op zijn vroegst rond level 8 alles maxen. **Alle punten terug** geeft precies terug wat je betaald hebt.
+**Permanente upgrades**: 8 upgrades van 6 rangen. Een rang kost 1, 1, 2, 2, 3 en 3 punten (12 per upgrade). Met 27 punten kun je dus niet alles kopen: kiezen hoort erbij. Een rang die meer kost, doet ook meer: rang 1 tot 6 zijn samen 1, 2, 3,5, 5, 7 en 9 keer de eerste rang waard (`WORTH`). **Alle punten terug** geeft precies terug wat je betaald hebt.
 
 Je koopt ze in het **legerkamp** (via het menu of het scherm na een level). Elke upgrade is daar een plek die met elke rang zichtbaar groeit: een schatkist, marktkraam, boekenhoek, wervingstent, bouwplaats, smederij, premiebord en harnasmaker.
 
-| Upgrade | Per rang |
+| Upgrade | Eerste rang |
 |---|---|
-| Meer startgeld | +40 goud |
-| Passief inkomen | +15% |
-| Knowledge-productie | +15% |
-| Goedkopere units | -5% |
-| Goedkopere gebouwen | -10% |
-| Sterkere units | +8% schade (ook torens en Pijlenregen) |
-| Geld per kill | +10% |
-| Taaiere units | +8% HP |
+| Meer startgeld | +80 goud |
+| Passief inkomen | +25% |
+| Knowledge-productie | +30% |
+| Goedkopere units | -7% |
+| Goedkopere gebouwen | -8% |
+| Sterkere units | +18% schade (ook torens en Pijlenregen) |
+| Geld per kill | +20% |
+| Taaiere units | +18% HP |
 
 **Opslag**
 
@@ -184,7 +184,7 @@ Je koopt ze in het **legerkamp** (via het menu of het scherm na een level). Elke
 
 Upgrades geef je mee als JSON, of als profiel:
 
-- `prof`: per level de upgrades die je hebt na het winnen van alle eerdere levels met 3 sterren (level 1: 0 punten, level 5: 24, level 9: 80), rond verdeeld over de upgrades
+- `prof`: per level de upgrades die je hebt na het winnen van alle eerdere levels met 3 sterren (level 1: 0 punten, level 5: 12, level 9: 24), rond verdeeld over de upgrades
 - `half`: hetzelfde met de helft van die punten (ongeveer: alle eerdere levels met 1 of 2 sterren)
 
 De bots spelen niet voor de doelen. Een mens haalt level 1-4 zonder upgrades; daarna zijn sterren nodig.

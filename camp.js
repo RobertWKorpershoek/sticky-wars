@@ -1,16 +1,17 @@
 // Sticky Wars: the army camp, where you buy the permanent upgrades. Every upgrade is a spot in the camp that visibly
 // grows with its rank. Prices and effects live in game.js (META, RANK); this file only draws and handles the screen.
 // Loaded before view.js, so its palette and unit() may only be used inside functions.
-// CAMP.k: [short label, name of the spot, effect at rank r, what the quartermaster says at rank 0 / 1-4 / 5]
+// CAMP.k: [short label, name of the spot, effect at rank r, what the quartermaster says at rank 0 / 1-5 / 6]
+const up1=(k,x,r)=>Math.round(x*gives(k,r));
 const CAMP={
- gold:['Starting gold','The treasure chest',r=>`+${40*r} starting gold`,['A moth lives in it. It pays no rent.','It jingles when you lift it.','It no longer closes. Nice problem to have.']],
- inc:['Income','The market stall',r=>`+${15*r}% income`,['One apple. Fresh from last week.','Somebody actually paid for something.','The queue goes past the palisade.']],
- kn:['Knowledge','The book corner',r=>`+${15*r}% Knowledge`,['He is holding it upside down.','He has reached the book with pictures.','The owl has started reading along.']],
- cu:['Cheaper units','The recruiting tent',r=>`units cost ${r?'-':''}${5*r}%`,['Nobody yet. Maybe it is the poster.','They come for the soup and stay for the war.','Everyone wants in. We are running out of soup.']],
- cb:['Cheaper buildings','The building site',r=>`buildings cost ${r?'-':''}${10*r}%`,['One plank and plenty of good intentions.','It leans, but it stands.','Finished before the drawing was.']],
- dmg:['Damage','The smithy',r=>`+${8*r}% damage`,['This sword cuts butter. Soft butter.','Ouch. That one is sharp.','So sharp it hurts to look at.']],
- bty:['Gold per kill','The bounty board',r=>`+${10*r}% gold per kill`,['An empty board. Nobody is worth a thing.','There is a price on their heads. Literally.','We are running out of board.']],
- hp:['Tougher units','The armourer',r=>`+${8*r}% HP`,['His armour is a good mood.','He is already standing up straighter.','These days he only gets warm.']]};
+ gold:['Starting gold','The treasure chest',r=>`+${up1('gold',40,r)} starting gold`,['A moth lives in it. It pays no rent.','It jingles when you lift it.','It no longer closes. Nice problem to have.']],
+ inc:['Income','The market stall',r=>`+${up1('inc',15,r)}% income`,['One apple. Fresh from last week.','Somebody actually paid for something.','The queue goes past the palisade.']],
+ kn:['Knowledge','The book corner',r=>`+${up1('kn',15,r)}% Knowledge`,['He is holding it upside down.','He has reached the book with pictures.','The owl has started reading along.']],
+ cu:['Cheaper units','The recruiting tent',r=>`units cost ${r?'-':''}${up1('cu',5,r)}%`,['Nobody yet. Maybe it is the poster.','They come for the soup and stay for the war.','Everyone wants in. We are running out of soup.']],
+ cb:['Cheaper buildings','The building site',r=>`buildings cost ${r?'-':''}${up1('cb',10,r)}%`,['One plank and plenty of good intentions.','It leans, but it stands.','Finished before the drawing was.']],
+ dmg:['Damage','The smithy',r=>`+${up1('dmg',8,r)}% damage`,['This sword cuts butter. Soft butter.','Ouch. That one is sharp.','So sharp it hurts to look at.']],
+ bty:['Gold per kill','The bounty board',r=>`+${up1('bty',10,r)}% gold per kill`,['An empty board. Nobody is worth a thing.','There is a price on their heads. Literally.','We are running out of board.']],
+ hp:['Tougher units','The armourer',r=>`+${up1('hp',8,r)}% HP`,['His armour is a good mood.','He is already standing up straighter.','These days he only gets warm.']]};
 const CW=180,CH=138,CG=98; // one spot: width, height and ground line in drawing units
 let camp=null; // {sel,t,pop:{k:seconds left},fx:[]} while the camp is open
 const canBuy=k=>M(k)<META[k][1]&&save.pts>=rankCost(k);
@@ -41,7 +42,7 @@ function campUI(){
  b.disabled=!canBuy(k);b.textContent=mx?'Fully upgraded':short>0?`${pts(short)} short`:`Buy · ${pts(rankCost(k))}`;
 }
 function up(k){
- if(!canBuy(k))return;save.pts-=rankCost(k);save.meta[k]=M(k)+1;store();sfx(M(k)>=META[k][1]?'win':'build');
+ if(!canBuy(k))return;save.pts-=rankCost(k);delete save.news;save.meta[k]=M(k)+1;store();sfx(M(k)>=META[k][1]?'win':'build');
  if(!camp)return;camp.pop[k]=.5;
  for(let i=0;i<16;i++){const a=-Math.PI*Math.random(),v=50+90*Math.random();camp.fx.push({k,x:90,y:-26,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,l:.9,c:i%3})}
  campUI();
@@ -165,7 +166,7 @@ const SPOT={
 // one spot at (x,y) of the drawing, with a little jump while it is being upgraded
 function spot(k,x,y,t){
  const p=camp&&camp.pop[k]>0?camp.pop[k]/.5:0,s=Math.sin((1-p)*Math.PI)*.16*(p>0);
- ctx.save();ctx.translate(x+90,y+CG);ctx.scale(1-s*.5,1+s);ctx.translate(-90,0);SPOT[k](M(k),t);ctx.restore();
+ ctx.save();ctx.translate(x+90,y+CG);ctx.scale(1-s*.5,1+s);ctx.translate(-90,0);SPOT[k](Math.min(5,M(k)),t);if(M(k)>5){flag(8,0,t,GOLD);flag(24,0,t+1,GOLD)}ctx.restore(); // the sixth and last rank raises the golden flags
 }
 function ground(w,y,seed){
  ctx.fillStyle='#E9E2D4';ctx.beginPath();ctx.moveTo(0,y);for(let x=0;x<=w+40;x+=20)ctx.lineTo(x,y-34-13*Math.sin(x*.021+seed)-6*Math.sin(x*.05+seed*2));ctx.lineTo(w+40,y);ctx.fill();
