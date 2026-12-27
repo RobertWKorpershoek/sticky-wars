@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#16130F"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Sticky Wars"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -153,6 +153,7 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
  .pane .btns{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
  #grp{grid-template-columns:1fr}
 }
+.row.day{border-width:3px;margin:8px 0 4px}.row.day strong{display:block;font:700 17px 'Space Grotesk',Inter,sans-serif;margin-top:2px}.acts textarea{width:100%;font:13px Inter,sans-serif;padding:8px;border:2px solid var(--ink);border-radius:8px;user-select:text;-webkit-user-select:text}
 /* paused: go on or start this level again */
 #pmenu{position:absolute;left:0;right:0;top:60%;display:flex;justify-content:center;gap:10px}#pmenu[hidden]{display:none}#pmenu button{min-height:44px;padding:6px 16px;font-size:15px}
 /* phones: the page itself never moves. Only the open list scrolls, so the field always stays in view */
@@ -173,20 +174,21 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 <div id="wrap">
 <div class="bar top"><span class="logo"><b>STICKY</b> WARS</span>
 <span class="res" id="gold"><span id="gv"></span><span class="rate" id="gr"></span></span><span class="res" id="know"><span id="kv"></span><span class="rate" id="kr"></span></span><span id="info"></span>
-<span class="tb"><button id="ab" title="Pijlenregen: schade aan alle vijanden in beeld (toets Q)" aria-label="Pijlenregen"></button><button id="pz" title="Pauze (spatie)" aria-label="Pauze"></button><button id="spd" title="Snelheid (toets X)"></button><button id="snd" title="Geluid aan/uit" aria-label="Geluid aan/uit"></button><button id="menu" aria-label="Menu"><span class="mi">☰ </span>Menu</button></span></div>
-<div id="stage"><canvas id="c" width="960" height="420" aria-label="Slagveld"></canvas><button id="flee" onclick="flee()" hidden></button><div id="pmenu" hidden><button class="main" onclick="pause(false)">Verder</button><button id="again" onclick="start(G.li)">Opnieuw beginnen</button></div></div>
-<div class="bar" id="tabs"><button id="t-buy" class="on" onclick="tab('buy')">Units</button><button id="t-grp" onclick="tab('grp')">Groepen</button><button id="t-bld" onclick="tab('bld')">Bouwen</button><button id="t-res" onclick="tab('res')">Onderzoek</button></div>
-<div class="bar pane on" id="p-buy"><span class="lbl">Units kopen</span><div class="btns" id="buy"></div></div>
-<div class="bar pane" id="p-grp"><span class="lbl">Groepen</span><div class="btns" id="grp"></div></div>
-<div class="bar pane" id="p-bld"><span class="lbl">Bouwen</span><div class="btns" id="bld"></div></div>
-<div class="bar pane" id="p-res"><span class="lbl">Onderzoek</span><div class="btns" id="res"></div></div>
-<div class="help"><span class="hm">Scrollen: sleep over het speelveld, pijltjes/A-D of muis aan de rand; klik op de minimap om te springen. Sneltoetsen: 1-7 units, Q Pijlenregen, spatie pauze, X snelheid.</span><span class="ht">Scrollen: veeg over het speelveld; tik op de minimap om te springen.</span> Units starten in Attack; zet een groep op Hold om te verdedigen.</div>
-<div class="rot">Veeg over het speelveld om te scrollen. Tip: draai je telefoon voor een groter speelveld.</div>
+<span class="tb"><button id="ab" title="Arrow Rain: damages every enemy on screen (key Q)" aria-label="Arrow Rain"></button><button id="pz" title="Pause (space)" aria-label="Pause"></button><button id="spd" title="Speed (key X)"></button><button id="snd" title="Sound on/off" aria-label="Sound on/off"></button><button id="menu" aria-label="Menu"><span class="mi">☰ </span>Menu</button></span></div>
+<div id="stage"><canvas id="c" width="960" height="420" aria-label="Battlefield"></canvas><button id="flee" onclick="flee()" hidden></button><div id="pmenu" hidden><button class="main" onclick="pause(false)">Resume</button><button id="again" onclick="start(G.li)">Restart level</button></div></div>
+<div class="bar" id="tabs"><button id="t-buy" class="on" onclick="tab('buy')">Units</button><button id="t-grp" onclick="tab('grp')">Groups</button><button id="t-bld" onclick="tab('bld')">Build</button><button id="t-res" onclick="tab('res')">Research</button></div>
+<div class="bar pane on" id="p-buy"><span class="lbl">Buy units</span><div class="btns" id="buy"></div></div>
+<div class="bar pane" id="p-grp"><span class="lbl">Groups</span><div class="btns" id="grp"></div></div>
+<div class="bar pane" id="p-bld"><span class="lbl">Build</span><div class="btns" id="bld"></div></div>
+<div class="bar pane" id="p-res"><span class="lbl">Research</span><div class="btns" id="res"></div></div>
+<div class="help"><span class="hm">Scroll: drag the field, use the arrows/A-D or hold the mouse at the edge; click the minimap to jump. Shortcuts: 1-7 units, Q Arrow Rain, space pause, X speed.</span><span class="ht">Scroll: swipe the field; tap the minimap to jump.</span> Units start on Attack; put a group on Hold to defend.</div>
+<div class="rot">Swipe the field to scroll. Tip: turn your phone for a bigger battlefield.</div>
 </div>
 <div id="ov"><div class="in" id="ovin"></div></div>
 <script src="sound.js"></script>
 <script src="game.js"></script>
 <script src="camp.js"></script>
+<script src="daily.js"></script>
 <script src="view.js"></script>
 <script>
 // service worker: check for a new sw.js on every start and when the app comes back to the foreground.
