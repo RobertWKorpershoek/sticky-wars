@@ -87,10 +87,10 @@ async function browser(){
   if(name=='liggend'){await p.evaluate(()=>{const e=document.createElement('style');e.id='notch';e.textContent='#wrap{padding-left:59px!important;padding-right:59px!important;padding-bottom:21px!important}';document.head.append(e);start(8);pause(true);for(const k in RES)G.r[k]=1;ui();fit()});
    const krap=await p.evaluate(()=>{const bad=[];for(const t of['buy','grp','bld','res']){tab(t);if($('p-'+t).clientWidth<195)bad.push(t+' te smal');for(const b of $('p-'+t).querySelectorAll('button'))if(b.scrollWidth>b.clientWidth+1||b.scrollHeight>b.clientHeight+1)bad.push(b.textContent)}const q=$('stage').getBoundingClientRect();if(q.bottom>innerHeight-20)bad.push('veld valt weg');if(q.width/q.height<1.4)bad.push('veld te smal');return bad});
    T('gekantelde telefoon met camera-uitsparing',!krap.length,krap.join(', '));await shot('8-gekanteld');await p.evaluate(()=>{$('notch').remove();tab('buy');fit();pause(false)})}
-  // phones: only the open list scrolls, the page never does, and the last button of every list can be reached
+  // phones: only the open list scrolls, the page never does, and the last button of every list scrolls clear of a navigation bar (48 px) over the page
   if(opt.hasTouch){const vast=await p.evaluate(()=>{const bad=[],d=document.scrollingElement;start(8);pause(true);for(const k in RES)G.r[k]=1;ui();
     for(const t of['buy','grp','bld','res']){tab(t);const e=$('p-'+t),y=cv.getBoundingClientRect().top;scrollTo(0,500);if(d.scrollTop||cv.getBoundingClientRect().top!=y)bad.push(t+': pagina schuift');
-     e.scrollTop=1e4;const q=[...e.querySelectorAll('button')].pop().getBoundingClientRect();if(q.bottom>innerHeight+1)bad.push(t+': laatste knop onbereikbaar');e.scrollTop=0}
+     e.scrollTop=1e4;const q=[...e.querySelectorAll('button')].pop().getBoundingClientRect();if(q.bottom>innerHeight-56)bad.push(t+': laatste knop onbereikbaar');e.scrollTop=0}
     tab('buy');pause(false);return bad});T('alleen de lijst scrolt',!vast.length,vast.join(', '))}
   // counters: the announced wave comes, a rider breaks through the front line, and a shield stops arrows
   T('aangekondigde golf klopt',await p.evaluate(()=>{for(let i=0;i<30;i++){start(5);const nx=G.nx;wave();const c=G.sq.filter(s=>s.t==nx).length;if(c<Math.ceil(G.sq.length*.5)||G.nx==nx)return false}return true}));

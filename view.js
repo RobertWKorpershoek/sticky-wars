@@ -21,7 +21,9 @@ function fit(){
  if(G&&G.msg)G.msg.lines=null;
  HUD.chk=1; // re-measure whether #info fits in the top bar
 }
-addEventListener('resize',()=>{fit();drawDoor()});
+// the height you can really see: on some phones a browser or navigation bar covers part of what the page thinks it has
+function seen(){const v=window.visualViewport;if(!v||v.scale>1.01)return;document.documentElement.style.setProperty('--seen',Math.min(innerHeight,v.height)+'px')}
+addEventListener('resize',()=>{seen();fit();drawDoor()});if(window.visualViewport)visualViewport.addEventListener('resize',seen);seen();
 if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);
 
 // camera: drag/swipe (pointer events: touch, pen and mouse), keyboard, mouse at the edge, minimap

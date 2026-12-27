@@ -29,6 +29,7 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 
+- 27-12-2026 · De onderste knop van een lijst (Monk, laatste Research) lag op Robert zijn telefoon buiten bereik. Het spel volgt nu de zichtbare hoogte en elke lijst scrolt 64 px verder door.
 - 27-12-2026 · Gekantelde telefoon met camera-uitsparing: de knoppenkolom werd half zo breed. Kolom heeft nu een vaste breedte en het veld vult de rest.
 - 27-12-2026 · De tweede ster van level 1 leverde door afronding nul punten op; nu 2, 3 en 4 punten.
 - 27-12-2026 · Dagelijkse uitdaging: elke dag een vreemde regel, voor iedereen gelijk, met een deelknop. Geeft geen punten, zodat de economie gelijk blijft. In de simulator wint op 59 van de eerste 60 dagen minstens één bot.
