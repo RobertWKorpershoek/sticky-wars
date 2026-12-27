@@ -135,6 +135,12 @@ async function browser(){
   T('ruiter keert om na zijn prooi',await p.evaluate(()=>{start(5);G.wt=1e5;G.sq=[];const put=(m,t,x,h)=>{spawn(m,t,h);const u=G.u[G.u.length-1];u.x=x;return u};setMode('all','hold');const s=put(0,'sword',290,90),r=put(1,'rider',150,30);for(let i=0;i<40;i++)act(r,.05);const om=r.x>200&&G.pb==1000;G.u=[r];r.x=130;for(let i=0;i<60;i++)act(r,.05);return om&&G.pb<1000}));
   // towers: an archer on top, and the reach shows after building and after a tap
   T('bereik van de torens',await p.evaluate(()=>{start(1);G.wt=1e5;G.gold=900;buyB('tower');if(!G.reach||G.reach.team!=0)return false;draw();for(let i=0;i<100;i++)update(.05);if(G.reach)return false;cam=0;tapField({x:PB+90,y:GY-40});const a=G.reach&&G.reach.team===0;cam=W-VW;tapField({x:etx(0)-cam,y:GY-40});draw();const b=G.reach.team===1;G.reach=null;tapField({x:300,y:GY-40});return a&&b&&!G.reach}));
+  // research: the next step takes the place of the one before, and a double tap does not buy both
+  const res=await p.evaluate(async()=>{const bad=[],ids=()=>[...$('res').children].map(b=>b.id.slice(2));start(8);ui();const a=ids();if(a.includes('eco2')||a.includes('mil2'))bad.push('te vroeg');
+   G.kn=1000;refresh();$('r-eco').click();const e=$('r-eco2');if(!e||$('r-eco')||ids().indexOf('eco2')!=a.indexOf('eco'))bad.push('Economy II niet op de plek');e&&e.click();if(G.r.eco2)bad.push('dubbele tik koopt door');
+   await new Promise(r=>setTimeout(r,550));$('r-eco2').click();if(!G.r.eco2||!$('r-eco2').textContent.includes('✓'))bad.push('Economy II niet te koop');
+   $('r-mil').click();if(ids().indexOf('mil2')!=a.indexOf('mil')||$('r-mil')||!$('r-arm'))bad.push('Military II niet op de plek');if(ids().length!=a.length+1)bad.push('aantal knoppen');return bad});
+  T('onderzoek op een plek',!res.length,res.join(', '));
   // achievements: each one can be earned in its own way, not in the wrong way, and it is kept
   const prijs=await p.evaluate(()=>{const bad=[],old=JSON.stringify(save);const win=(li,f=()=>{},d=0)=>{save.ach={};save.done=0;save.goals={};save.dw={};save.diff=d;start(li);G.wt=1e5;f();G.eb=0;if(G.L.survive)G.t=G.L.survive;update(.05);return Object.keys(save.ach)};
    const want=(id,has,l)=>{if(l.includes(id)!=has)bad.push((has?'niet ':'onterecht ')+id)},many=n=>()=>{for(let i=0;i<n;i++)spawn(0,'sword')};
