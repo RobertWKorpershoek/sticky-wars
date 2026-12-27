@@ -130,7 +130,9 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 **Onderzoek**: naast het bestaande onderzoek is er een tweede rang die pas verschijnt als de eerste klaar is: Militair II (+20% schade, 110 K, na Militair), Economie II (+20% inkomen, 100 K, na Economie) en Pantser (+20% HP, ook voor units die al op het veld staan, 90 K, na Militair). Zo heeft Knowledge ook laat in een level nog nut.
 
-**Permanente upgrades**: 8 upgrades van 5 rangen. Een rang kost 1, 1, 2, 2 en 3 punten (9 per upgrade, 72 voor alles). Alle levels met 3 sterren levert 99 punten op, dus je kunt op zijn vroegst rond level 8 alles maxen. Respec geeft precies terug wat je betaald hebt.
+**Permanente upgrades**: 8 upgrades van 5 rangen. Een rang kost 1, 1, 2, 2 en 3 punten (9 per upgrade, 72 voor alles). Alle levels met 3 sterren levert 99 punten op, dus je kunt op zijn vroegst rond level 8 alles maxen. **Alle punten terug** geeft precies terug wat je betaald hebt.
+
+Je koopt ze in het **legerkamp** (via het menu of het scherm na een level). Elke upgrade is daar een plek die met elke rang zichtbaar groeit: een schatkist, marktkraam, boekenhoek, wervingstent, bouwplaats, smederij, premiebord en harnasmaker.
 
 | Upgrade | Per rang |
 |---|---|
@@ -152,6 +154,7 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 - `index.html`: opmaak in papier-en-inkt-stijl, ook voor telefoon (tabbladen, liggende indeling)
 - `game.js`: data (units, levels, onderzoek, upgrades), spelregels, opslag en knoppen
+- `camp.js`: het legerkamp, waar je de permanente upgrades koopt
 - `view.js`: tekenen op het canvas (scherp op high-DPI-schermen), camera, muis/touch/toetsen en de game loop
 - `sound.js`: geluidseffecten met WebAudio
 - `sim2.js`, `simlib.js`: balanssimulator

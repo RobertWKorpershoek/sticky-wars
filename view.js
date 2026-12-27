@@ -18,7 +18,7 @@ function fit(){
  if(G&&G.msg)G.msg.lines=null;
  HUD.chk=1; // re-measure whether #info fits in the top bar
 }
-addEventListener('resize',fit);
+addEventListener('resize',()=>{fit();drawDoor()});
 if(window.ResizeObserver)new ResizeObserver(fit).observe(cv);
 
 // camera: drag/swipe (pointer events: touch, pen and mouse), keyboard, mouse at the edge, minimap
@@ -287,6 +287,7 @@ function loop(n){
   clampCam();
  }
  const paused=PZ||OV.style.display=='block';
+ if(camp&&OV.style.display=='block')campStep(dt);
  if(DEMO&&OV.style.display=='block'){demoStep(dt);drawDemo()}
  if(G){if(!paused)for(let i=0;i<speed;i++)update(dt);if(G.over)G.endT=(G.endT||0)+dt;
   draw();if((uit+=dt)>.25){uit=0;if(!G.over)refresh()}}
