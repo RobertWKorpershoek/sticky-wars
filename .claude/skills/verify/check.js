@@ -50,7 +50,9 @@ async function browser(){
   await tab('res');await press('#r-eco');T('onderzoek',await p.evaluate(()=>!!G.r.eco));
   await tab('grp');await press('#mh-all');T('alles op Hold',await p.evaluate(()=>Object.values(G.mode).every(m=>m=='hold')));
   await press('#pz');const t0=await p.evaluate(()=>G.t);await p.waitForTimeout(300);T('pauze zet het spel stil',await p.evaluate(t=>PZ&&G.t===t,t0));
-  await press('#pz');await p.waitForTimeout(300);T('spel loopt weer',await p.evaluate(t=>G.t>t,t0));
+  await press('#pmenu .main');T('Verder vanaf pauze',await p.waitForFunction(t=>G.t>t,t0).then(()=>p.evaluate(()=>!PZ&&G.b.market===1&&army()===1&&$('pmenu').hidden)));await press('#pz');
+  await shot('6-pauze');await press('#again');T('opnieuw beginnen vanaf pauze',await p.evaluate(()=>!PZ&&G.li===0&&G.t<1&&G.b.market===0&&army()===0&&$('pmenu').hidden));await press('#pz');
+  await press('#pz');await p.waitForTimeout(300);T('spel loopt weer',await p.evaluate(()=>!PZ&&G.t>.2));
   // layout, measured in the middle of a busy fight
   await p.evaluate(()=>{pause(true);start(8);G.gold=12345;for(let i=0;i<12;i++){spawn(0,PU[i%PU.length]);spawn(1,T4[i%4])}for(let i=0;i<160&&!G.over;i++)update(.05);pause(true);refresh()});
   await tab('buy');await p.waitForTimeout(200);await shot('2-gevecht');
@@ -68,6 +70,24 @@ async function browser(){
   const hits=await p.evaluate(()=>{const out=[];for(let i=0;i<=LEVELS.length;i++){start(i);G.wave=48;HUD.chk=1;draw();draw();if(!HUD.onField)continue;
    if(infoLines().some(l=>VW-10-ctx.measureText(l).width<MM.x+MM.w+6))out.push(i<LEVELS.length?i+1:'Eindeloos')}return out});
   T('leveltekst vrij van de minimap',!hits.length,'level '+hits.join(', '));
+  // clock and goals on the field: fits, and says the same as the rule that gives the star
+  const strip=await p.evaluate(()=>{const bad=[];for(let i=0;i<LEVELS.length;i++)for(const x of[0,1]){start(i);for(const [k,v] of LEVELS[i].goals){
+    if(x)Object.assign(G,{t:900,lost:99,cn:99,miss:9,hitT:100,pb:100,bought:{sword:1}}),G.b.tower=4;
+    if(k!='rush'&&(LIVE[k](v)[0]>0)!==!!GOAL[k][1](v))bad.push(i+1+' '+k);if(k=='rush'&&x&&LIVE[k](v)[0]>0)bad.push('rush')}
+    draw();if(HUD.gw>VW-20)bad.push(i+1+' te breed')}return bad});
+  T('klok en sterdoelen in beeld',!strip.length,strip.join(', '));
+  // a slanted swipe keeps moving the camera and a fast flick does not shoot away
+  if(opt.hasTouch){await p.evaluate(()=>{start(0);pause(true);cam=600;camV=0});const cd=await c.newCDPSession(p),r=await p.evaluate(()=>{const q=cv.getBoundingClientRect();return[q.left+q.width*.7,q.top+q.height*.5,q.width]});
+   const swipe=async(dx,dy,n)=>{await p.evaluate(()=>{cam=600;camV=0});await cd.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:r[0],y:r[1]}]});
+    for(let i=1;i<=n;i++){await cd.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:r[0]+dx*i/n,y:r[1]+dy*i/n}]});await p.waitForTimeout(10)}
+    await cd.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await p.waitForTimeout(900);return p.evaluate(()=>cam)};
+   const want=600+100*960/r[2],a=await swipe(-100,100,12),f=await swipe(-100,0,5);
+   T('schuin vegen scrolt door',a>=want-5,`${Math.round(a)} van ${Math.round(want)}`);T('snelle veeg schiet niet door',f>=want-5&&f<=want+260,Math.round(f-want));await p.evaluate(()=>pause(false))}
+  // phones: only the open list scrolls, the page never does, and the last button of every list can be reached
+  if(opt.hasTouch){const vast=await p.evaluate(()=>{const bad=[],d=document.scrollingElement;start(8);pause(true);for(const k in RES)G.r[k]=1;ui();
+    for(const t of['buy','grp','bld','res']){tab(t);const e=$('p-'+t),y=cv.getBoundingClientRect().top;scrollTo(0,500);if(d.scrollTop||cv.getBoundingClientRect().top!=y)bad.push(t+': pagina schuift');
+     e.scrollTop=1e4;const q=[...e.querySelectorAll('button')].pop().getBoundingClientRect();if(q.bottom>innerHeight+1)bad.push(t+': laatste knop onbereikbaar');e.scrollTop=0}
+    tab('buy');pause(false);return bad});T('alleen de lijst scrolt',!vast.length,vast.join(', '))}
   // counters: the announced wave comes, a rider breaks through the front line, and a shield stops arrows
   T('aangekondigde golf klopt',await p.evaluate(()=>{for(let i=0;i<30;i++){start(5);const nx=G.nx;wave();const c=G.sq.filter(s=>s.t==nx).length;if(c<Math.ceil(G.sq.length*.5)||G.nx==nx)return false}return true}));
   // every level after the first introduces one unit: a card with a demo fight, once, and the unit is out of sight before that
