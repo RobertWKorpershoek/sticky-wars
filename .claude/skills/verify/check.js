@@ -139,7 +139,7 @@ async function browser(){
   const res=await p.evaluate(async()=>{const bad=[],ids=()=>[...$('res').children].map(b=>b.id.slice(2));start(8);ui();const a=ids();if(a.includes('eco2')||a.includes('mil2'))bad.push('te vroeg');
    G.kn=1000;refresh();$('r-eco').click();const e=$('r-eco2');if(!e||$('r-eco')||ids().indexOf('eco2')!=a.indexOf('eco'))bad.push('Economy II niet op de plek');e&&e.click();if(G.r.eco2)bad.push('dubbele tik koopt door');
    await new Promise(r=>setTimeout(r,550));$('r-eco2').click();if(!G.r.eco2||!$('r-eco2').textContent.includes('✓'))bad.push('Economy II niet te koop');
-   $('r-mil').click();if(ids().indexOf('mil2')!=a.indexOf('mil')||$('r-mil')||!$('r-arm'))bad.push('Military II niet op de plek');if(ids().length!=a.length+1)bad.push('aantal knoppen');return bad});
+   $('r-mil').click();if(ids().indexOf('mil2')!=a.indexOf('mil')||$('r-mil')||armor()!=1.2||milM()!=1)bad.push('Military II niet op de plek');if(ids().length!=a.length)bad.push('aantal knoppen');return bad});
   T('onderzoek op een plek',!res.length,res.join(', '));
   // achievements: each one can be earned in its own way, not in the wrong way, and it is kept
   const prijs=await p.evaluate(()=>{const bad=[],old=JSON.stringify(save);const win=(li,f=()=>{},d=0)=>{save.ach={};save.done=0;save.goals={};save.dw={};save.diff=d;start(li);G.wt=1e5;f();G.eb=0;if(G.L.survive)G.t=G.L.survive;update(.05);return Object.keys(save.ach)};

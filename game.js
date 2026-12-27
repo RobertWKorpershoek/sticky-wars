@@ -113,13 +113,13 @@ const BLD={
  tower:{n:'Archer Tower',cost:150,desc:'Defends the base (max 4)'}
 };
 const RES={
- eco:{n:'Economy +20%',cost:40,next:'eco2'},mil:{n:'Military +20% dmg',cost:50,next:'mil2'},rsc:{n:'Research +30% Knowledge',cost:40},
+ eco:{n:'Economy +20%',cost:40,next:'eco2'},mil:{n:'Military +20% HP',cost:50,next:'mil2'},rsc:{n:'Research +30% Knowledge',cost:40},
  def:{n:'Towers +30% dmg',cost:45},spear:{n:'Unlock Spearman',lv:4,cost:60},mage:{n:'Unlock Mage',lv:5,cost:120},
  shield:{n:'Unlock Shield and Rider',lv:3,cost:60},
  monk:{n:'Unlock Monk',lv:7,cost:80},twr:{n:'Towers +40% range',cost:70},
  // second tier: only shown once the research in need is done, so Knowledge keeps a use late in a level.
  // next: once this is done, its button makes way for the next step, in the same place (see resList)
- mil2:{n:'Military II +20% dmg',cost:110,need:'mil'},eco2:{n:'Economy II +20%',cost:100,need:'eco'},arm:{n:'Armour +20% HP',cost:90,need:'mil'}
+ mil2:{n:'Military II +20% dmg',cost:110,need:'mil'},eco2:{n:'Economy II +20%',cost:100,need:'eco'}
 };
 // Save data. Older saves only have {pts,done,meta}; missing fields get defaults, unknown fields are kept.
 const SKEY='stickywars';
@@ -194,7 +194,7 @@ const UNLOCK=['spear','mage','shield','monk']; // the daily challenge starts wit
 const resOpen=k=>!(G.L.daily&&UNLOCK.includes(k))&&!(G.L.noTower&&(k=='def'||k=='twr'))&&(RES[k].lv||0)<=G.li&&(!RES[k].need||G.r[RES[k].need]);
 const resList=()=>{const up=k=>G.r[k]&&RES[k].next&&resOpen(RES[k].next)?RES[k].next:k,steps=Object.values(RES).map(r=>r.next);return Object.keys(RES).filter(k=>!steps.includes(k)&&resOpen(k)).map(up)};
 const resName=k=>k=='shield'&&G.li<=UT.rider.lv?'Unlock Shieldbearer':RES[k].n;
-const armor=()=>G.r.arm?1.2:1;
+const armor=()=>G.r.mil?1.2:1;
 const towerRange=()=>260*(G.r.twr?1.4:1);
 // difficulty: enemy HP and damage (units and towers). Stars and points are the same on every difficulty;
 // the menu shows the hardest difficulty you won each level on
@@ -214,7 +214,7 @@ function spawn(team,t,hpm=1){
 }
 const elv=()=>G.L.el??G.li; // enemies get 5% stronger per level
 function dmgOf(u){let m=u.team==0?(1+.08*P('dmg'))*milM()*(1+.1*G.sm.w)*(G.L.ud||1):(1+elv()*.05)*dif().dmg;return UT[u.t].dmg*m}
-const milM=()=>1+(G.r.mil?.2:0)+(G.r.mil2?.2:0),ecoM=()=>1+(G.r.eco?.2:0)+(G.r.eco2?.2:0);
+const milM=()=>1+(G.r.mil2?.2:0),ecoM=()=>1+(G.r.eco?.2:0)+(G.r.eco2?.2:0);
 function income(){return G.L.noInc?0:(7+3*G.b.market)*(1+.15*P('inc'))*ecoM()*(G.L.incM||1)}
 function kincome(){return(.4+1.5*G.b.library)*(1+.15*P('kn'))*(G.r.rsc?1.3:1)*(G.L.knM||1)}
 const rcost=k=>Math.round(RES[k].cost*(G.L.resM||1));
@@ -454,7 +454,7 @@ function lossWhy(){
  if(b.tower==0)return['Your base had no towers at all.','One or two Archer Towers absorb the first waves while you build up.'];
  if(G.gold>=600)return[`You still had ${Math.floor(G.gold)} gold when your base fell.`,army()>=CAP-5?'Your army was full: spend gold at the Smith.':'Turn gold into units sooner. An army now beats gold for later.'];
  if(L.et>=4)return['The waves broke you before you could break through.','There are few waves here: use the quiet for 4 or 5 Markets and attack with 28 units or more.'];
- if(L.resM&&Object.keys(G.r).length<5)return[`Research you finished: ${Object.keys(G.r).length}.`,'Research is cheap here: build a Library early and get Military, Spearman and Armour.'];
+ if(L.resM&&Object.keys(G.r).length<5)return[`Research you finished: ${Object.keys(G.r).length}.`,'Research is cheap here: build a Library early and get both Military steps and the Spearman.'];
  if(Object.keys(G.r).length<3)return['Your units fell behind those of the enemy.','Build a Library and research Military and Spearman.'];
  if(G.wave>=12)return[`Wave ${G.wave} was too big.`,'The waves keep growing. Attack earlier, right after you beat a wave without heavy losses.'];
  return['The waves came faster than your army grew.','Let your units fight on Hold near your towers and attack only after beating a wave.'];
@@ -523,7 +523,7 @@ const n1=x=>String(Math.round(x*10)/10),FIELD='also for units on the field';
 const SUB={sword:'cheap, fights up close',archer:'shoots from a distance',shield:'slow, takes a beating',spear:'long reach, tough',mage:'hits a whole group',rider:'fast, breaks through',monk:'heals, does not fight',
  barracks:'a free Swordsman every 7 s',range:'a free Archer every 7 s',library:()=>`+${n1(1.5*(1+.15*P('kn'))*(G.r.rsc?1.3:1)*(G.L.knM||1))} Knowledge/s`,
  market:()=>G.L.noInc?'closed in this level':`+${n1(3*(1+.15*P('inc'))*ecoM()*(G.L.incM||1))} gold/s`,tower:'shoots by itself, near your base',
- smw:FIELD,sma:FIELD,eco:'more income and kill gold',eco2:'more income and kill gold',mil:FIELD,mil2:FIELD,arm:FIELD,rsc:'research goes faster',def:'also towers you have',twr:'also towers you have'};
+ smw:FIELD,sma:FIELD,eco:'more income and kill gold',eco2:'more income and kill gold',mil:FIELD,mil2:FIELD,rsc:'research goes faster',def:'also towers you have',twr:'also towers you have'};
 const sub=k=>{const s=SUB[k]||'';return`<span></span>${s?`<small>${typeof s=='function'?s():s}</small>`:''}`};
 // UI: ui() rebuilds the buttons (only when the set changes); refresh() only updates state, so clicks are never lost
 function ui(){
@@ -562,7 +562,7 @@ function buyB(k){const c=bcost(k);if(G.gold>=c&&bldOpen(k)&&!(k=='tower'&&G.b.to
 function showReach(team){G.reach={team,k:4}}
 // a double tap must not also buy the next step, which has just appeared under your finger
 function tapR(k){const t=performance.now(),n=RES[k].need;if(n&&RES[n].next==k&&t-(G.resAt||0)<500)return;if(!G.r[k]&&G.kn>=rcost(k))G.resAt=t;buyR(k)}
-function buyR(k){if(!G.r[k]&&resOpen(k)&&G.kn>=rcost(k)){G.kn-=rcost(k);G.r[k]=1;if(k=='twr'&&G.b.tower)showReach(0);if(k=='arm')for(const u of G.u)if(u.team==0){u.hp*=1.2;u.max*=1.2}sfx('build');const n=resName(k);say(n.startsWith('Unlock ')?n.slice(7)+' unlocked':'Research done: '+n,2.5);ui()}}
+function buyR(k){if(!G.r[k]&&resOpen(k)&&G.kn>=rcost(k)){G.kn-=rcost(k);G.r[k]=1;if(k=='twr'&&G.b.tower)showReach(0);if(k=='mil')for(const u of G.u)if(u.team==0){u.hp*=1.2;u.max*=1.2}sfx('build');const n=resName(k);say(n.startsWith('Unlock ')?n.slice(7)+' unlocked':'Research done: '+n,2.5);ui()}}
 // tabs (only visible on small screens; on desktop all panes are shown)
 function tab(k){for(const p of['buy','grp','bld','res']){$('p-'+p).classList.toggle('on',p==k);$('t-'+p).classList.toggle('on',p==k)}}
 function pause(on){if(!G||G.over)return;PZ=on==null?!PZ:on;labels()}
