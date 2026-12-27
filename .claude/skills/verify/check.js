@@ -106,6 +106,18 @@ async function browser(){
   T('golven: elke soort één keer per ronde',await p.evaluate(()=>{for(let i=0;i<40;i++){start(7);const s=[G.nx];for(let k=1;k<12;k++){pickNext();s.push(G.nx)}
    if(new Set(s.slice(0,6)).size!=6||new Set(s.slice(6)).size!=6||s.some((t,k)=>k&&t==s[k-1])||['mage','spear','rider'].includes(s[0]))return false}return true}));
   T('schild houdt pijlen tegen',await p.evaluate(()=>vs('archer','shield')<.5&&vs('spear','rider')==2&&vs('sword','archer')==1));
+  // the army camp: every upgrade can be bought up to its last rank for the right price, and respec pays everything back
+  const kamp=await p.evaluate(()=>{const bad=[],P=Object.keys(META);save.meta={};save.pts=72;showCamp();
+   if(Object.keys(CAMP).sort().join()!=[...P].sort().join())bad.push('niet elke upgrade heeft een plek');
+   for(const k of P){pick(k);for(let r=0;r<META[k][1];r++){$('kbuy').click();campStep(.05)}if(M(k)!=META[k][1])bad.push(k+' niet te maxen');if(!$('kbuy').disabled)bad.push(k+' nog te koop na max')}
+   if(save.pts)bad.push('prijzen kloppen niet: '+save.pts);respec();if(save.pts!=72||P.some(k=>M(k)))bad.push('punten niet terug');
+   save.pts=0;campUI();up('gold');if(M('gold')||!$('kbuy').disabled)bad.push('koopt zonder punten');save.pts=9;P.forEach((k,i)=>save.meta[k]=i%6);campUI();
+   const c=$('ovin');if(c.scrollWidth>c.clientWidth+1)bad.push('te breed');for(const b of document.querySelectorAll('.spots b'))if(b.scrollWidth>b.parentNode.clientWidth)bad.push(b.textContent+' past niet');
+   return bad});
+  T('legerkamp',!kamp.length,kamp.join(', '));await p.waitForTimeout(200);await shot('5-legerkamp');
+  if(opt.hasTouch)T('knoppen in het legerkamp groot genoeg',await p.evaluate(()=>[...document.querySelectorAll('#ovin button')].every(b=>{const q=b.getBoundingClientRect();return q.width>=44&&q.height>=44})));
+  await press('.chd button');await press('.door');T('van menu naar legerkamp',await p.evaluate(()=>!!camp&&!!$('yard')));
+  await p.evaluate(()=>{save.meta={};save.pts=0;$('ov').style.display='none'});
   // win and lose, and is the win saved?
   await p.evaluate(()=>{localStorage.removeItem(SKEY);save=loadSave();start(0);G.eb=0;update(.05)}); // the runs above may have won a level
 await p.waitForSelector('#ovin.win');await shot('3-gewonnen');

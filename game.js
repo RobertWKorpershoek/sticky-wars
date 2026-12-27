@@ -150,7 +150,7 @@ function fresh(li){
  return g;
 }
 function start(li){
- G=fresh(li);const L=G.L;DEMO=null;
+ camp=null; G=fresh(li);const L=G.L;DEMO=null;
  pickNext();cam=0;camV=0;PZ=false;$('ov').style.display='none';ui();labels();
  if(L.tip)say(L.tip,8);
  if(L.endless)say('Eindeloos: de vijandelijke basis valt niet. Overleef zoveel mogelijk golven. Record: '+(+save.endless||0)+' golven.',6);
@@ -433,7 +433,7 @@ function showEnd(win,pts){
  if(G.L.endless){$('ovin').innerHTML=`<div class="hd"><h1>Einde</h1><span>Eindeloos</span></div>
   <p>Je haalde <b>golf ${G.wave}</b>. ${G.rec?'<b>Nieuw record!</b>':'Je record is golf '+(+save.endless||0)+'.'}</p>
   <div class="stats"><span>Tijd<b>${fmt(G.t)}</b></span><span>Golven<b>${G.wave}</b></span><span>Verslagen<b>${G.kills}</b></span><span>Verloren<b>${G.lost}</b></span></div>
-  <p class="acts"><button class="main" onclick="go(${LEVELS.length})">Opnieuw</button><button onclick="showMenu()">Menu / upgrades</button></p>`;
+  <p class="acts"><button class="main" onclick="go(${LEVELS.length})">Opnieuw</button><button onclick="showMenu()">Menu</button></p>`;
   $('ov').style.display='block';return}
  const why=win?null:lossWhy(),left=Math.ceil(100*G.eb/G.ebMax),close=!win&&!G.L.survive&&left<=30;
  $('ovin').innerHTML=`<div class="hd"><h1>${win?'Overwinning!':'Nederlaag'}</h1><span>Level ${G.li+1}${save.diff?' · '+dif().n:''}</span></div>
@@ -441,7 +441,7 @@ function showEnd(win,pts){
  <p>${win?(pts?`Je ontvangt <b>${pts} upgradepunt${pts==1?'':'en'}</b>.`:G.fresh?'Nieuwe ster! De punten van dit level had je al.':bits(save.goals[G.li])<3?'Geen nieuwe ster deze keer. Een ander doel vraagt vaak een ander plan.':'Alle sterren van dit level zijn binnen.'):why[0]+(close?` De vijandelijke basis had nog maar ${left}%: je was dichtbij!`:'')}</p>${win?'':`<p class="tip"><b>Probeer dit:</b> ${why[1]}</p>`}
  <div class="stats"><span>Tijd<b>${fmt(G.t)}</b></span><span>Golven<b>${G.wave}</b></span><span>Verslagen<b>${G.kills}</b></span><span>Verloren<b>${G.lost}</b></span></div>
  ${win&&last?'<p><b>Je hebt alle levels uitgespeeld!</b></p>':''}${win&&newIn(G.li+1)=='king'?'<p>In het laatste level wacht iemand op je. Hij draagt een kroon.</p>':win&&newIn(G.li+1)?'<p>In het volgende level sluit iemand nieuws zich bij je aan.</p>':''}
- <p class="acts">${win&&!last?`<button class="main" onclick="go(${G.li+1})">Volgend level</button>`:''}<button onclick="go(${G.li})">Opnieuw</button><button onclick="showMenu()">Menu / upgrades</button></p>`;
+ <p class="acts">${win&&!last?`<button class="main" onclick="go(${G.li+1})">Volgend level</button>`:''}<button onclick="go(${G.li})">Opnieuw</button>${buyable()?'<button onclick="showCamp()">Legerkamp</button>':'<button onclick="showMenu()">Menu</button>'}</p>`;
  $('ov').style.display='block';
 }
 // the unit that level li introduces and you have not met yet (none in level 1: the tips there do that)
@@ -471,24 +471,19 @@ function demoStep(dt){
  G=real;
 }
 function showMenu(){
- DEMO=null;
+ DEMO=null;camp=null;
  $('ov').className='';$('ovin').className='in';$('ov').style.display='block';
  let h=`<span class="pts">Upgradepunten <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Bouw, onderzoek en breek de vijandelijke basis. Elk level heeft drie sterren. Ze hoeven niet in één potje.</p>
+ ${campDoor()}
  <h2>Moeilijkheid</h2><div class="dif">${DIFF.map((d,k)=>`<button class="${save.diff==k?'on':''}" aria-pressed="${save.diff==k}" onclick="setDiff(${k})">${d.n}</button>`).join('')}</div><p class="sub">${['Zoals bedoeld.','Vijanden 25% meer HP en 10% meer schade.','Vijanden 55% meer HP en 25% meer schade.'][save.diff]}</p>
  <h2>Levels</h2>`;
  LEVELS.forEach((L,i)=>{const b=+save.best[i],lk=i>save.done;
   h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${bits(save.goals[i])} van 3 sterren">${starTxt(bits(save.goals[i]))}</span>${+save.dw[i]?' '+DIFF[save.dw[i]].n:''}${b?' '+fmt(b):''}</span>`:''}<small>${L.survive?'overleef '+fmt(L.survive):'basis '+L.base+' HP'}${(()=>{const l=starPts(i,3)-(+save.paid[i]||0);return l>0?` · nog ${l} punten`:''})()}${lk?' · vergrendeld':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}${lk?'':goalList(i)}</span><button ${lk?'disabled':''} onclick="go(${i})">Start</button></div>`});
  {const lk=save.done<LEVELS.length,r=+save.endless||0;
   h+=`<div class="row${lk?' lk':''}"><span><b class="num">∞</b>&nbsp; Eindeloos${r?` <span class="ok">record golf ${r}</span>`:''}<small>${lk?'Win eerst level 9 · vergrendeld':'De vijandelijke basis valt niet: overleef zoveel mogelijk golven'}</small></span><button ${lk?'disabled':''} onclick="go(${LEVELS.length})">Start</button></div>`}
- h+=`<h2>Permanente upgrades</h2><p class="sub">Elke rang kost meer: 1, 1, 2, 2 en 3 punten.</p>`;
- for(const k in META){const mx=M(k)>=META[k][1],c=mx?0:rankCost(k);
-  h+=`<div class="row"><span>${META[k][0]}</span><span class="dots" aria-label="${M(k)} van ${META[k][1]}">${'●'.repeat(M(k))+'○'.repeat(META[k][1]-M(k))}</span><button aria-label="Upgrade ${META[k][0]}" ${mx||save.pts<c?'disabled':''} onclick="up('${k}')">${mx?'max':'+ '+c+' punt'+(c==1?'':'en')}</button></div>`}
- h+=`<p class="acts"><button onclick="respec()">Respec (alle punten terug, gratis)</button><button onclick="if(confirm('Alle voortgang wissen?')){localStorage.removeItem(SKEY);save=loadSave();showMenu()}">Reset</button>${G&&!G.over?'<button class="main" onclick="$(\'ov\').style.display=\'none\'">Verder spelen</button>':''}</p>`;
- $('ovin').innerHTML=h;
+ h+=`<p class="acts"><button onclick="if(confirm('Alle voortgang wissen?')){localStorage.removeItem(SKEY);save=loadSave();showMenu()}">Reset</button>${G&&!G.over?'<button class="main" onclick="$(\'ov\').style.display=\'none\'">Verder spelen</button>':''}</p>`;
+ $('ovin').innerHTML=h;drawDoor();
 }
-function up(k){if(M(k)>=META[k][1]||save.pts<rankCost(k))return;save.pts-=rankCost(k);save.meta[k]=M(k)+1;store();showMenu()}
-function respec(){for(const k in META)for(let i=0;i<M(k);i++)save.pts+=RANK[i];save.meta={};store();showMenu()}
-
 // UI: ui() rebuilds the buttons (only when the set changes); refresh() only updates state, so clicks are never lost
 function ui(){
  let h='';PU.forEach((t,i)=>{const d=UT[t];if(met(t))h+=`<button id="u-${t}" title="HP ${d.hp}, ${d.heal?'heelt '+d.heal:'schade '+d.dmg}, bereik ${d.rng} · toets ${i+1}" onclick="buyU('${t}')"></button>`});
