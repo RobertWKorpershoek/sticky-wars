@@ -4,7 +4,7 @@ Een kleine lane-strategy browsergame met stickmen. Koop units, bouw gebouwen, do
 
 ## Spelen
 
-Open `index.html` in een browser, op de computer, tablet of telefoon. Er is geen build en er zijn geen dependencies nodig. Voortgang wordt opgeslagen in `localStorage`.
+Open `index.html` in een browser, op de computer, tablet of telefoon. Het spel is in het Engels, deze documentatie in het Nederlands. Er is geen build en er zijn geen dependencies nodig. Voortgang wordt opgeslagen in `localStorage`.
 
 **Op de computer**
 
@@ -117,6 +117,8 @@ Winnen levert de helft van de punten van een level op (3 + 2 per level), elk doe
 
 **Eindeloos** (na level 9): de vijandelijke basis valt niet; je overleeft zoveel mogelijk golven. De golven worden steeds groter, met Reuzen en Katapulten, en de 4 vijandtorens slaan elke golf 15% harder, zodat kamperen bij de vijandelijke basis niet blijft werken. Je record (hoogste golf) staat in het menu. In de simulator haalt `tech` met alle upgrades golf 25 tot 55 (6 tot 15 minuten).
 
+**Dagelijkse uitdaging** (vanaf level 3 gewonnen, `daily.js`): elke dag één vreemde regel uit twaalf. De datum op je toestel bepaalt de regel, de vijanden en de golven, dus iedereen speelt hetzelfde zonder server. Iedereen speelt met rang 2 van elke upgrade op Normal. Winnen geeft sterren op tijd en een reeks (dagen achter elkaar gewonnen), geen punten. Verander je de volgorde of inhoud van `RULES`, dan verandert ook de uitdaging van vandaag.
+
 **Markets**: elke Market is 45% duurder dan de vorige (180, 261, 378, 549, 796, 1154 ...), in plaats van +30%. Daarvoor was zoveel mogelijk Markets kopen de sterkste aanpak: met volle upgrades verdiende een Market zich in ongeveer 12 seconden terug, en in de simulator won een bot die 10-12 Markets bouwde level 8 en 9 op Normaal altijd in ~3,5 minuut (en level 9 zelfs op Extreem). Nu verdienen de eerste 3-4 zich snel terug en is elke volgende een afweging tegen nu een leger; diezelfde bot wint level 8 en 9 nog in ~60%.
 
 **Smid** (tabblad Bouwen): als je leger aan de limiet zit, kun je goud omzetten in kwaliteit. Wapens (+10% schade) en harnas (+10% HP, ook voor units die al op het veld staan) voor je units in dit level; elke aankoop is 80% duurder dan de vorige (150, 270, 486 ...). Begint elk level opnieuw bij 0. Zo zit je niet klem met een berg goud als je te lang verdedigd hebt; aanvallen voor de golven te groot worden blijft nodig.
@@ -155,6 +157,7 @@ Je koopt ze in het **legerkamp** (via het menu of het scherm na een level). Elke
 
 - `index.html`: opmaak in papier-en-inkt-stijl, ook voor telefoon (tabbladen, liggende indeling)
 - `game.js`: data (units, levels, onderzoek, upgrades), spelregels, opslag en knoppen
+- `daily.js`: de dagelijkse uitdaging en de deelknop
 - `camp.js`: het legerkamp, waar je de permanente upgrades koopt
 - `view.js`: tekenen op het canvas (scherp op high-DPI-schermen), camera, muis/touch/toetsen en de game loop
 - `sound.js`: geluidseffecten met WebAudio

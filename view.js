@@ -78,12 +78,12 @@ function draw(){
  for(const c of G.dd)if(c.x>cam-60&&c.x<cam+VW+60)corpse(c);
  ctx.globalAlpha=1;
  for(const u of G.u)if(u.x>cam-60&&u.x<cam+VW+60)unit(u);
- slamPatch();hpBars();projectiles();effects();kingBar();
+ slamPatch();hpBars();projectiles();effects();kingBar();fog();
  ctx.setTransform(SC,0,0,SC,0,0); // screen coordinates
  minimap();
  if(HUD.onField){const l=infoLines();ctx.textAlign='right';ctx.fillStyle=INK;for(let i=0;i<l.length;i++)ctx.fillText(l[i],VW-10,MM.y+MM.h+i*15*TS)}
  nextWave();goalStrip();message();banner();
- if(PZ&&!G.over){ctx.fillStyle='rgba(22,19,15,.45)';ctx.fillRect(0,0,VW,VH);ctx.fillStyle=PAPER;ctx.font='700 '+Math.round(40*Math.min(TS,1.6))+'px '+HEAD;ctx.textAlign='center';ctx.fillText('PAUZE',VW/2,VH/2+12)}
+ if(PZ&&!G.over){ctx.fillStyle='rgba(22,19,15,.45)';ctx.fillRect(0,0,VW,VH);ctx.fillStyle=PAPER;ctx.font='700 '+Math.round(40*Math.min(TS,1.6))+'px '+HEAD;ctx.textAlign='center';ctx.fillText('PAUSED',VW/2,VH/2+12)}
  hud();
 }
 function rubble(x,w,c){ctx.fillStyle=c;ctx.strokeStyle=INK;ctx.lineWidth=2;
@@ -101,8 +101,8 @@ function castle(x,w,h,col,dark,flash,label,p){
  ctx.fillStyle=INK;ctx.font=FS.lab;ctx.textAlign='left';ctx.fillText(label,x,by-7);
 }
 function bases(){
- castle(PB-60,100,120,RED,RED2,G.pbf>0,`Jouw basis · ${Math.max(0,Math.ceil(G.pb))}`,G.pb/G.pbMax);
- castle(EB-40,100,130,'#3B352D',INK,G.ebf>0,G.L.endless||G.L.survive?'Vijand · onverwoestbaar':`Vijand · ${Math.max(0,Math.ceil(G.eb))}`,G.eb/G.ebMax);
+ castle(PB-60,100,120,RED,RED2,G.pbf>0,`Your base · ${Math.max(0,Math.ceil(G.pb))}`,G.pb/G.pbMax);
+ castle(EB-40,100,130,'#3B352D',INK,G.ebf>0,G.L.endless||G.L.survive?'Enemy · indestructible':`Enemy · ${Math.max(0,Math.ceil(G.eb))}`,G.eb/G.ebMax);
 }
 const BLAB={barracks:'B',range:'R',library:'L',market:'M'};
 function buildings(){
@@ -116,7 +116,7 @@ function buildings(){
 let ox=0,oy=0,sx=1,sy=1;
 const mv=(x,y)=>ctx.moveTo(ox+sx*x,oy+sy*y),ln=(x,y)=>ctx.lineTo(ox+sx*x,oy+sy*y);
 const circ=(x,y,r)=>{ctx.moveTo(ox+sx*x+r*sy,oy+sy*y);ctx.arc(ox+sx*x,oy+sy*y,r*sy,0,7)};
-function place(x,y,t,team,z=1){const s=(UT[t].sz||1)*z;ox=x;oy=GY+10+y;sx=s*(team?-1:1);sy=s;ctx.lineWidth=2.6*s;ctx.lineCap='round';ctx.lineJoin='round'}
+function place(x,y,t,team,z=1){const s=(UT[t].sz||1)*z*(team?1:G.L.usz||1);ox=x;oy=GY+10+y;sx=s*(team?-1:1);sy=s;ctx.lineWidth=2.6*s;ctx.lineCap='round';ctx.lineJoin='round'}
 // player units are red, enemies ink; the catapult keeps its wood colour
 const ucol=(t,team)=>t=='cat'?'#7a5230':team?INK:RED;
 function unit(u,z){
@@ -177,11 +177,11 @@ function slamPatch(){
 function kingBar(){
  const k=G.u.find(u=>u.t=='king'),b=$('flee');
  const on=!!k&&!G.over;if(b.hidden==on)b.hidden=!on;
- if(!on)return;const t=Object.values(G.mode).every(m=>m=='hold')?'Val aan!':'Terug!';if(b.textContent!=t)b.textContent=t;
+ if(!on)return;const t=Object.values(G.mode).every(m=>m=='hold')?'Attack!':'Fall back!';if(b.textContent!=t)b.textContent=t;
 }
 function hpBars(){
  for(const u of G.u)if(u.hp<u.max&&u.x>cam-60&&u.x<cam+VW+60){
-  const s=UT[u.t].sz||1,x=u.x-10*s,y=GY+10+u.y-(u.t=='king'?112:u.t=='cat'?36:u.t=='rider'?48:44*s),w=20*s;
+  const s=UT[u.t].sz||1,x=u.x-10*s,y=GY+10+u.y-(u.team?1:G.L.usz||1)*(u.t=='king'?112:u.t=='cat'?36:u.t=='rider'?48:44*s),w=20*s;
   ctx.fillStyle='#fff';ctx.fillRect(x-1,y-1,w+2,5);ctx.fillStyle=u.team?INK:RED;ctx.fillRect(x,y,w*Math.max(0,u.hp/u.max),3)}
 }
 function projectiles(){
@@ -205,7 +205,7 @@ function effects(){
   ctx.globalAlpha=1-p*p;ctx.strokeStyle=o.b?RED:INK;ctx.lineWidth=o.b?2.6:2;ctx.beginPath();
   for(let i=0;i<n;i++){const a=o.b?i*2*Math.PI/n:-2.4+i*.8;ctx.moveTo(o.x+Math.cos(a)*r0,y+Math.sin(a)*r0);ctx.lineTo(o.x+Math.cos(a)*r1,y+Math.sin(a)*r1)}ctx.stroke()}
  ctx.globalAlpha=1;
- // Pijlenregen: a curtain of red arrows over the screen where it was cast
+ // Arrow Rain: a curtain of red arrows over the screen where it was cast
  if(G.rain>0){const p=1-G.rain/.9;ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.beginPath();
   for(let x=G.rx+10;x<G.rx+VW;x+=26){const yy=-20+p*(GY+10),o=(x*7)%30;ctx.moveTo(x-6,yy-o-18);ctx.lineTo(x,yy-o)}ctx.stroke()}
  ctx.font=FS.ft;ctx.textAlign='center';
@@ -216,7 +216,7 @@ function minimap(){
  const k=MM.w/W;
  ctx.fillStyle='#fff';ctx.fillRect(MM.x,MM.y,MM.w,MM.h);ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.strokeRect(MM.x,MM.y,MM.w,MM.h);
  ctx.fillStyle=RED;for(const u of G.u)if(!u.team)ctx.fillRect(MM.x+u.x*k,MM.y+3,2.5,MM.h-6);
- ctx.fillStyle=INK;for(const u of G.u)if(u.team)ctx.fillRect(MM.x+u.x*k,MM.y+3,2.5,MM.h-6);
+ ctx.fillStyle=INK;for(const u of G.u)if(u.team&&u.x<sight())ctx.fillRect(MM.x+u.x*k,MM.y+3,2.5,MM.h-6);
  ctx.strokeStyle=RED;ctx.lineWidth=2;ctx.strokeRect(MM.x+cam*k,MM.y,VW*k,MM.h);
 }
 // level text on the field: one line next to the minimap, or two when it would run into it (upright phones)
@@ -226,10 +226,16 @@ function infoLines(){
   HUD.lines=ctx.measureText(s).width<=VW-20-MM.x-MM.w?[s]:[HUD.s1,HUD.s2]}
  return HUD.lines;
 }
+// daily rule 'Thick fog': nothing to see beyond sight()
+const sight=()=>G.L.fog?Math.max(PB+520,...G.u.filter(u=>!u.team).map(u=>u.x+G.L.fog)):1e9;
+function fog(){
+ const x=sight();if(x>cam+VW)return;
+ for(let i=0;i<4;i++){ctx.globalAlpha=.3+.23*i;ctx.fillStyle='#D8D1C3';const a=x-90+i*30;ctx.fillRect(a,0,30*(i<3)+(i==3)*(cam+VW-a+60),GY+80)}
+ ctx.globalAlpha=1}
 // scouts: the figure that leads the next wave, top right, under the level text. What to do about it is up to the player
 function nextWave(){
  if(G.over||G.L.types.length<3)return;
- const s='Op komst',k=Math.min(TS,1.7),h=34*k;ctx.font=FS.info;ctx.textAlign='left';
+ const s='Up next',k=Math.min(TS,1.7),h=34*k;ctx.font=FS.info;ctx.textAlign='left';
  if(HUD.nf!==FS.info){HUD.nf=FS.info;HUD.nw=ctx.measureText(s).width}
  const w=HUD.nw+20+46*k,x=VW-w-10,y=MM.y+MM.h+8+(HUD.onField?(infoLines().length-1)*15*TS:0);
  ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(x,y,w,h);ctx.strokeStyle=INK;ctx.lineWidth=1.5;ctx.strokeRect(x,y,w,h);
@@ -241,7 +247,7 @@ function goalStrip(){
  if(G.over)return;
  const L=G.L,parts=[[fmt(G.t),INK]];
  if(L.goals)for(const [k,v] of L.goals){const [st,s]=LIVE[k](v);parts.push([(st<0?'☆ ':'★ ')+s,st<0?'#8a7f70':INK,st>0?'#B8860B':st<0?'#8a7f70':'#CFC6B6',k=='t'&&st>0&&v-G.t<=30])}
- else parts.push(['record golf '+(+save.endless||0),INK]);
+ else parts.push(['record wave '+(+save.endless||0),INK]);
  ctx.font=FS.info;ctx.textAlign='left';const gap=11*Math.min(TS,1.5),h=17*TS,x=10,y=VH-h-1;
  // measured with zeros, so the box does not wobble while the clock runs
  const ws=parts.map(p=>ctx.measureText(p[0].replace(/\d/g,'0')).width),w=ws.reduce((a,b)=>a+b+gap*2,0);
@@ -283,20 +289,20 @@ function banner(){
  const k=Math.min(1,(G.endT||0)/.35),f=Math.round((26+30*k)*Math.min(TS,1.6));
  ctx.globalAlpha=Math.min(1,k*1.5);ctx.font='700 '+f+'px '+HEAD;ctx.textAlign='center';
  ctx.fillStyle='rgba(244,240,232,.85)';ctx.fillRect(0,VH/2-f*.9,VW,f*1.4);
- ctx.fillStyle=G.win?RED:INK;ctx.fillText(G.win?'OVERWINNING!':'NEDERLAAG',VW/2,VH/2+f*.2);
+ ctx.fillStyle=G.win?RED:INK;ctx.fillText(G.win?'VICTORY!':'DEFEAT',VW/2,VH/2+f*.2);
  ctx.globalAlpha=1;
 }
 // DOM texts only change when their values change. #info is shown on the field when the top bar has no room for it
 // (phones, or any width where it would be cut off), so level, wave and countdown are always fully visible.
 function hud(){
  const n=isNarrow(),g=Math.floor(G.gold),k=Math.floor(G.kn),gi=income(),ki=kincome(),wt=Math.ceil(G.wt),nc=n!==HUD.n;
- if(g!==HUD.g||nc){HUD.g=g;$('gv').textContent=n?g+'g':'Goud '+g}
+ if(g!==HUD.g||nc){HUD.g=g;$('gv').textContent=n?g+'g':'Gold '+g}
  if(gi!==HUD.gi||nc){HUD.gi=gi;$('gr').textContent=n?` +${gi.toFixed(1)}/s`:` (+${gi.toFixed(1)}/s)`}
  if(k!==HUD.k||nc){HUD.k=k;$('kv').textContent=n?k+'K':'Knowledge '+k}
  if(ki!==HUD.ki||nc){HUD.ki=ki;$('kr').textContent=n?` +${ki.toFixed(1)}/s`:` (+${ki.toFixed(1)}/s)`}
  const tw=twistTxt(),ar=army();
  if(wt!==HUD.wt||G.wave!==HUD.w||G.li!==HUD.li||tw!==HUD.tw||ar!==HUD.ar||nc||HUD.chk){HUD.wt=wt;HUD.w=G.wave;HUD.li=G.li;HUD.tw=tw;HUD.ar=ar;HUD.chk=0;
-  const lv=G.L.endless?'Eindeloos':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | Golf ${G.wave} | volgende in ${wt}s${tw?' | '+tw:''} | leger ${ar}/${CAP}`;HUD.s1=`${lv} · golf ${G.wave} · ${wt}s`;HUD.s2=`${tw?tw+' · ':''}⚔${ar}/${CAP}`;HUD.short=HUD.s1+' · '+HUD.s2;
+  const lv=G.L.endless?'Endless':G.L.daily?'Daily':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | Wave ${G.wave} | next in ${wt}s${tw?' | '+tw:''} | army ${ar}/${CAP}`;HUD.s1=`${lv} · wave ${G.wave} · ${wt}s`;HUD.s2=`${tw?tw+' · ':''}⚔${ar}/${CAP}`;HUD.short=HUD.s1+' · '+HUD.s2;
   HUD.onField=!(el.clientWidth>0&&el.scrollWidth<=el.clientWidth+1);el.style.visibility=HUD.onField?'hidden':''}
  HUD.n=n;
 }

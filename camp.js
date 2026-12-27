@@ -3,29 +3,29 @@
 // Loaded before view.js, so its palette and unit() may only be used inside functions.
 // CAMP.k: [short label, name of the spot, effect at rank r, what the quartermaster says at rank 0 / 1-4 / 5]
 const CAMP={
- gold:['Startgeld','De schatkist',r=>`+${40*r} startgeld`,['Er woont een mot in. Die betaalt geen huur.','Het rinkelt al als je hem optilt.','Hij gaat niet meer dicht. Luxeprobleem.']],
- inc:['Inkomen','De marktkraam',r=>`+${15*r}% inkomen`,['Eén appel. Vers van vorige week.','Er wordt zowaar afgerekend.','De rij staat tot achter de palissade.']],
- kn:['Knowledge','De boekenhoek',r=>`+${15*r}% Knowledge`,['Hij houdt het vel ondersteboven.','Hij is bij het boek met de plaatjes.','De uil leest nu ook mee.']],
- cu:['Goedkope units','De wervingstent',r=>`units ${r?'-':''}${5*r}% goud`,['Nog niemand. Misschien ligt het aan de poster.','Ze komen voor de soep en blijven voor de strijd.','Iedereen wil erbij. De soep raakt op.']],
- cb:['Goedkoop bouwen','De bouwplaats',r=>`gebouwen ${r?'-':''}${10*r}% goud`,['Eén plank en veel goede bedoelingen.','Het staat scheef, maar het staat.','Sneller klaar dan de tekening.']],
- dmg:['Schade','De smederij',r=>`+${8*r}% schade`,['Dit zwaard snijdt boter. Zachte boter.','Au. Hij is scherp.','Zo scherp dat kijken al pijn doet.']],
- bty:['Geld per kill','Het premiebord',r=>`+${10*r}% geld per kill`,['Een leeg bord. Niemand is iets waard.','Er staat een prijs op hun hoofd. Letterlijk.','We komen ruimte op het bord tekort.']],
- hp:['Taaie units','De harnasmaker',r=>`+${8*r}% HP`,['Zijn harnas is een goed humeur.','Hij loopt meteen een stuk rechter.','Hij krijgt het alleen nog warm.']]};
+ gold:['Starting gold','The treasure chest',r=>`+${40*r} starting gold`,['A moth lives in it. It pays no rent.','It jingles when you lift it.','It no longer closes. Nice problem to have.']],
+ inc:['Income','The market stall',r=>`+${15*r}% income`,['One apple. Fresh from last week.','Somebody actually paid for something.','The queue goes past the palisade.']],
+ kn:['Knowledge','The book corner',r=>`+${15*r}% Knowledge`,['He is holding it upside down.','He has reached the book with pictures.','The owl has started reading along.']],
+ cu:['Cheaper units','The recruiting tent',r=>`units cost ${r?'-':''}${5*r}%`,['Nobody yet. Maybe it is the poster.','They come for the soup and stay for the war.','Everyone wants in. We are running out of soup.']],
+ cb:['Cheaper buildings','The building site',r=>`buildings cost ${r?'-':''}${10*r}%`,['One plank and plenty of good intentions.','It leans, but it stands.','Finished before the drawing was.']],
+ dmg:['Damage','The smithy',r=>`+${8*r}% damage`,['This sword cuts butter. Soft butter.','Ouch. That one is sharp.','So sharp it hurts to look at.']],
+ bty:['Gold per kill','The bounty board',r=>`+${10*r}% gold per kill`,['An empty board. Nobody is worth a thing.','There is a price on their heads. Literally.','We are running out of board.']],
+ hp:['Tougher units','The armourer',r=>`+${8*r}% HP`,['His armour is a good mood.','He is already standing up straighter.','These days he only gets warm.']]};
 const CW=180,CH=138,CG=98; // one spot: width, height and ground line in drawing units
 let camp=null; // {sel,t,pop:{k:seconds left},fx:[]} while the camp is open
 const canBuy=k=>M(k)<META[k][1]&&save.pts>=rankCost(k);
 const buyable=()=>Object.keys(META).filter(canBuy).length;
-const pts=n=>n+' punt'+(n==1?'':'en');
+const pts=n=>n+' point'+(n==1?'':'s');
 
 function showCamp(){
  DEMO=null;const ks=Object.keys(CAMP);
  camp={sel:ks.find(canBuy)||ks[0],t:0,pop:{},fx:[]};
  const li=Math.min(save.done,LEVELS.length-1),on=G&&!G.over&&G.t>1;
  $('ov').className='';$('ovin').className='in camp';$('ov').style.display='block';$('ov').scrollTop=0;
- $('ovin').innerHTML=`<div class="chd"><button onclick="showMenu()" aria-label="Terug naar het menu">‹ Menu</button><h1>Legerkamp</h1><span class="pts">Punten <b id="cpts"></b></span></div>
+ $('ovin').innerHTML=`<div class="chd"><button onclick="showMenu()" aria-label="Back to the menu">‹ Menu</button><h1>Army camp</h1><span class="pts">Points <b id="cpts"></b></span></div>
  <div class="yard"><canvas id="yard" aria-hidden="true"></canvas><div class="spots">${ks.map(k=>`<button id="k-${k}" onclick="pick('${k}')"><i></i><b>${CAMP[k][0]}</b><small></small></button>`).join('')}</div></div>
  <div class="deal"><div id="deal" aria-live="polite"></div><button class="main" id="kbuy" onclick="up(camp.sel)"></button></div>
- <p class="acts">${on?`<button onclick="$('ov').style.display='none'">Verder spelen</button>`:`<button onclick="go(${li})">Speel level ${li+1}</button>`}<button onclick="respec()">Alle punten terug (gratis)</button></p>`;
+ <p class="acts">${on?`<button onclick="$('ov').style.display='none'">Resume game</button>`:`<button onclick="go(${li})">Play level ${li+1}</button>`}<button onclick="respec()">Refund all points (free)</button></p>`;
  campUI();drawCamp();
 }
 function pick(k){camp.sel=k;campUI()}
@@ -34,11 +34,11 @@ function campUI(){
  $('cpts').textContent=save.pts;
  for(const k in CAMP){const b=$('k-'+k),r=M(k),mx=r>=META[k][1],[tag,dots]=[b.querySelector('i'),b.querySelector('small')];
   b.className=(camp.sel==k?'sel ':'')+(mx?'mx':canBuy(k)?'can':'');b.setAttribute('aria-pressed',String(camp.sel==k));
-  b.setAttribute('aria-label',`${META[k][0]}, rang ${r} van ${META[k][1]}, ${mx?'klaar':pts(rankCost(k))}`);
+  b.setAttribute('aria-label',`${META[k][0]}, rank ${r} of ${META[k][1]}, ${mx?'done':pts(rankCost(k))}`);
   tag.textContent=mx?'MAX':rankCost(k)+' pt';dots.textContent='●'.repeat(r)+'○'.repeat(META[k][1]-r)}
  const k=camp.sel,c=CAMP[k],r=M(k),mx=r>=META[k][1],b=$('kbuy'),short=mx?0:rankCost(k)-save.pts;
  $('deal').innerHTML=`<b>${c[1]}</b><span>${mx?c[2](r):`${c[2](r)} <em>→</em> <strong>${c[2](r+1)}</strong>`}</span><q>${c[3][mx?2:r?1:0]}</q>`;
- b.disabled=!canBuy(k);b.textContent=mx?'Helemaal klaar':short>0?`Nog ${pts(short)} nodig`:`Koop · ${pts(rankCost(k))}`;
+ b.disabled=!canBuy(k);b.textContent=mx?'Fully upgraded':short>0?`${pts(short)} short`:`Buy · ${pts(rankCost(k))}`;
 }
 function up(k){
  if(!canBuy(k))return;save.pts-=rankCost(k);save.meta[k]=M(k)+1;store();sfx(M(k)>=META[k][1]?'win':'build');
@@ -102,7 +102,7 @@ const SPOT={
    for(let i=0;i<3;i++){const q=(t*.35+i/3)%1;ctx.globalAlpha=1-q;pen(1.4);dot(88+i*9+Math.sin(t*2+i)*4,-34-q*36,3,MIND);ctx.globalAlpha=1}}
  },
  cu(r,t){
-  pen();if(!r){path([[88,0],[88,-46]],null,0);box(70,-52,36,26,'#fff');ctx.fillStyle=RED;ctx.font='700 7px '+HEAD;ctx.textAlign='center';ctx.fillText('SOLDAAT',88,-42);ctx.fillText('GEZOCHT',88,-32);
+  pen();if(!r){path([[88,0],[88,-46]],null,0);box(70,-52,36,26,'#fff');ctx.fillStyle=RED;ctx.font='700 7px '+HEAD;ctx.textAlign='center';ctx.fillText('SOLDIERS',88,-42);ctx.fillText('WANTED',88,-32);
    const x=((t*14)%240)-30;pen(1.6);dot(x,-4,4,'#CFC6B6');path([[x-3,-7],[x+3,-1]],null,0);return}
   const s=.62+.1*r,x=52;
   path([[x-40*s,0],[x-30*s,-30*s],[x,-62*s],[x+30*s,-30*s],[x+40*s,0]],RED);path([[x-14*s,-46*s],[x,-62*s],[x+14*s,-46*s],[x+8*s,0],[x-8*s,0]],r>2?PAPER:RED2);path([[x-9*s,0],[x,-34*s],[x+9*s,0]],INK);
@@ -200,6 +200,6 @@ function campStep(dt){
 }
 // the way in from the menu: the whole camp as a small strip, as it looks now
 function campDoor(){
- const n=buyable();return`<button class="door" onclick="showCamp()"><canvas id="strip" aria-hidden="true"></canvas><span><b>Legerkamp</b><small>${n?`${pts(save.pts)} te besteden`:'Hier koop je upgrades met je punten'}</small><i>›</i></span></button>`;
+ const n=buyable();return`<button class="door" onclick="showCamp()"><canvas id="strip" aria-hidden="true"></canvas><span><b>Army camp</b><small>${n?`${pts(save.pts)} to spend`:'Spend your points on upgrades here'}</small><i>›</i></span></button>`;
 }
-function drawDoor(){const c=$('strip');if(c)drawSpots(c,isNarrow()?4:8,CG+8,1)}
+function drawDoor(){const c=$('strip');if(c)drawSpots(c,c.clientWidth<500?4:8,CG+8,1)}

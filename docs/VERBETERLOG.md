@@ -20,6 +20,8 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 
+- 27-12-2026 · Dagelijkse uitdaging: elke dag een vreemde regel, voor iedereen gelijk, met een deelknop. Geeft geen punten, zodat de economie gelijk blijft. In de simulator wint op 59 van de eerste 60 dagen minstens één bot.
+- 27-12-2026 · Alle speltekst in het Engels, omdat Robert het spel deelt.
 - 27-12-2026 · Vanaf pauze kun je het level opnieuw beginnen (wens van Robert).
 - 27-12-2026 · Klok en sterdoelen staan tijdens het spelen linksonder in beeld, omdat de tijd punten oplevert (wens van Robert).
 - 27-12-2026 · Scrollen: een schuine veeg breekt niet meer af en een snelle veeg schiet niet meer ver door. Op de telefoon staat de pagina vast en scrolt alleen de open lijst.

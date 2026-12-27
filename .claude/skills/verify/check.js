@@ -126,6 +126,24 @@ async function browser(){
   T('golven: elke soort één keer per ronde',await p.evaluate(()=>{for(let i=0;i<40;i++){start(7);const s=[G.nx];for(let k=1;k<12;k++){pickNext();s.push(G.nx)}
    if(new Set(s.slice(0,6)).size!=6||new Set(s.slice(6)).size!=6||s.some((t,k)=>k&&t==s[k-1])||['mage','spear','rider'].includes(s[0]))return false}return true}));
   T('schild houdt pijlen tegen',await p.evaluate(()=>vs('archer','shield')<.5&&vs('spear','rider')==2&&vs('sword','archer')==1));
+  // daily challenge: every rule runs, the same day gives the same waves, your own upgrades do not count, and the record and streak add up
+  const daily=await p.evaluate(()=>{const bad=[],f=makeDaily,D=dayNo,old=[save.done,save.meta,save.diff,save.pts];let day=1;save.done=9;save.diff=0;dayNo=()=>day;makeDaily=(n=day)=>f(n);
+   const names=new Set();let prev='';for(let n=1;n<=48;n++){const L=f(n);names.add(L.name);if(L.name==prev)bad.push('twee keer '+prev);prev=L.name}if(names.size!=RULES.length)bad.push('niet elke regel komt langs');
+   const play=()=>{start(DAILY_LI);const w=[];for(let k=0;k<1200&&!G.over;k++){const c=G.wave;update(.05);if(G.wave>c)w.push(G.sq.map(q=>q.t).join())}return[w.join('|'),G.gold]};
+   for(day=1;day<=12;day++){save.meta={};const a=play();save.meta={gold:5,inc:5,hp:5,dmg:5};save.diff=2;const b=play();save.diff=0;
+    if(a[0]!=b[0]||!a[0])bad.push('dag '+day+': andere golven');if(Math.abs(a[1]-b[1])>1)bad.push('dag '+day+': eigen upgrades tellen mee');
+    start(DAILY_LI);G.gold=9e3;for(const t of PU)if(!locked(t))buyU(t);for(let k=0;k<900&&!G.over;k++){update(.05);if(k%90==0)draw()}if(!G.u.every(u=>Number.isFinite(u.x)&&Number.isFinite(u.hp)))bad.push('dag '+day+': NaN')}
+   save.daily=null;save.pts=3;const win=(d,t,ok=1)=>{day=d;start(DAILY_LI);G.t=t;if(ok)G.eb=0;else G.pb=0;update(.05)};
+   win(1,600,0);win(1,500);win(1,100);if(save.daily.best>101||save.daily.stars!=3||save.daily.tries!=3||streak()!=1)bad.push('record klopt niet');
+   win(2,300);if(streak()!=2)bad.push('reeks telt niet door');day=4;if(streak()!=0)bad.push('reeks stopt niet');win(4,300);if(streak()!=1)bad.push('reeks begint niet opnieuw');
+   if(save.pts!=3||save.goals[DAILY_LI]||save.done!=9)bad.push('raakt de voortgang');if(!dailyText(4).includes(LINK)||!levelText(0).includes(LINK))bad.push('geen link in het bericht');
+   start(0);if(CAP!=50)bad.push('legerlimiet blijft hangen');dayNo=D;makeDaily=f;save.daily=null;[save.done,save.meta,save.diff,save.pts]=old;return bad});
+  T('dagelijkse uitdaging',!daily.length,daily.join(', '));
+  await p.evaluate(()=>{const d=save.done;save.done=9;showMenu();save.done=d});await shot('7-daily');
+  // nothing Dutch left on the main screens
+  const nl=await p.evaluate(()=>{save.met={};const out=[];const look=w=>{const m=(document.body.innerText+[...document.querySelectorAll('[title],[aria-label]')].map(e=>e.title+' '+(e.getAttribute('aria-label')||'')).join(' ')).match(/\b(de|het|een|je|niet|met|voor|goud|golf|basis|vijand|onderzoek|koop|punten)\b/i);if(m)out.push(w+': '+m[0])};
+   showMenu();look('menu');showCamp();for(const k in CAMP){pick(k);look('camp')}for(let i=0;i<9;i++){start(i);ui();look('level '+(i+1));const w=lossWhy().join(' ');if(/\b(de|het|een|je)\b/i.test(w))out.push('uitleg '+(i+1))}$('ov').style.display='none';return[...new Set(out)]});
+  T('alles in het Engels',!nl.length,nl.join(', '));
   // the army camp: every upgrade can be bought up to its last rank for the right price, and respec pays everything back
   const kamp=await p.evaluate(()=>{const bad=[],P=Object.keys(META);save.meta={};save.pts=72;showCamp();
    if(Object.keys(CAMP).sort().join()!=[...P].sort().join())bad.push('niet elke upgrade heeft een plek');

@@ -16,7 +16,7 @@ Lees dit voordat je iets aan het spel verandert. Bij twijfel gaat dit voor op ee
 
 - Papier en inkt: jouw units rood, vijanden zwart, met de bestaande kleuren en lettertypen.
 - De telefoon telt het zwaarst, staand en liggend. Knoppen zijn minstens 44 px hoog.
-- Teksten zijn Nederlands, kort en concreet.
+- Alle teksten in het spel zijn Engels, kort en concreet, met droge humor. Documentatie in deze map blijft Nederlands.
 
 ## Techniek
 
