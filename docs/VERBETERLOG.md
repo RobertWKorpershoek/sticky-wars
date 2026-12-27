@@ -7,8 +7,8 @@ Geheugen voor de automatische verbeterronde. Lees dit eerst, zodat je niets dubb
 Robert mag dit lijstje altijd aanvullen, schrappen of omgooien.
 
 0. Wensen van testspeler Sven (27-12-2026), nog niet gebouwd: Robert wil eerst zien of meer spelers hetzelfde zeggen. Bouwplaten staan op de branch `idee/feedback-sven`.
-   - Level 2 is erg zwaar voor een nieuwe speler (simulator: 3 van de 5 speelstijlen winnen het nooit)
-   - Onduidelijk wat Library, Market en Archer Tower doen; mooiere gebouwen; knoppen met tekening, kleur en animatie
+   - (Sander vindt Normal juist goed) Level 2 is erg zwaar voor een nieuwe speler (simulator: 3 van de 5 speelstijlen winnen het nooit)
+   - Mooiere gebouwen; knoppen met tekening, kleur en animatie
    - Research: één knop per soort die je vaker koopt, in plaats van Economy en Economy II los
    - Tikt op een knop die nog te duur is om hem meteen te hebben. Idee: één tik zet de aankoop klaar en hij gaat door zodra er genoeg goud is
    - Staand: compactere knoppen en een groter veld; duidelijker dat sterren je leger sterker maken
@@ -30,6 +30,7 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 
+- 27-12-2026 · Uitleg: het eerste potje wijst goud, Knowledge, Pijlenregen en Groups aan, en elke knop heeft één regel over wat hij doet. Sven en Sander misten dit allebei. Counters en "Hold is beter" staan er bewust niet bij.
 - 27-12-2026 · Op de telefoon stond "Q" op de Pijlenregen; Sander ontdekte hem daardoor pas aan het eind. Nu goud zodra hij klaar is.
 - 27-12-2026 · Dagelijkse uitdaging heeft naast Rush ook Survive, omdat de sterren op tijd snel aanvallen beloonden en Robert juist wil opbouwen. In de simulator (60 dagen) komt wie een economie bouwt het verst, daarna torens en archers, en alleen units kopen het minst ver; elk potje eindigt vanzelf.
 - 27-12-2026 · Snel tikken op een knop die nog te duur is zoomde op de iPhone in. Zoomen staat nu uit; snel kopen mist geen tik.
