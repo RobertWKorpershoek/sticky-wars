@@ -99,12 +99,15 @@ const LEVELS=[
 const ENDLESS={name:'Endless',endless:1,iv:15,n:4,g:.5,types:T6,sp:{giant:4,cat:5},et:4,hp:1.7,base:1e9,gold:350};
 // The catapult stops at x<=615; towers stand at x=180/235/290/345 (range 260, with research 364), so only towers 3 and 4 reach it
 const WARN={king:'The Giant King!',giant:'A Giant approaches! Slow, but very strong.',cat:'A Catapult! It shells your base from beyond your towers: attack it, or build at least 3 towers and research Towers +40% range.'};
-// permanent upgrades: 5 ranks each, the next rank costs RANK[current rank] points (1-1-2-2-3 = 9 per upgrade, 72 in total)
-const RANK=[1,1,2,2,3];
+// permanent upgrades: one star is one point, so there are 27. Six ranks each, the next one costs RANK[current rank] points
+// (12 for a full upgrade): you cannot have everything, so what you leave out matters too.
+// A rank that costs more also does more (WORTH, in first ranks), so going deep is as good a plan as spreading out.
+// STEP: what the first rank is worth, in the units the formulas use (see P). The daily challenge gives everybody DCAMP units
+const RANK=[1,1,2,2,3,3],WORTH=[0,1,2,3.5,5,7,9],STEP={gold:2,inc:5/3,kn:2,cu:1.4,cb:.8,dmg:2.25,bty:2,hp:2.25};
 const META={
- gold:['More starting gold (+40)',5],inc:['Passive income (+15%)',5],kn:['Knowledge production (+15%)',5],
- cu:['Cheaper units (-5%)',5],cb:['Cheaper buildings (-10%)',5],dmg:['Stronger units (+8%)',5],bty:['Gold per kill (+10%)',5],
- hp:['Tougher units (+8% HP)',5]};
+ gold:['More starting gold',6],inc:['Passive income',6],kn:['Knowledge production',6],
+ cu:['Cheaper units',6],cb:['Cheaper buildings',6],dmg:['Stronger units',6],bty:['Gold per kill',6],
+ hp:['Tougher units',6]};
 const BLD={
  barracks:{n:'Barracks',cost:220,desc:'Produces Swordsmen'},
  range:{n:'Archery Range',lv:1,cost:300,desc:'Produces Archers'},
@@ -133,17 +136,15 @@ function loadSave(){
  if(!s.ach||typeof s.ach!='object')s.ach={}; // achievements, see achieve.js
  if(!s.coach||typeof s.coach!='object')s.coach={}; // explanations you have seen, see coach.js
  if(!s.best||typeof s.best!='object')s.best={};
- // v2: ranks cost 1-1-2-2-3 instead of 1 each. Old saves get their spent points back once and choose again
- if(!(s.v>=2)){for(const k in s.meta)s.pts+=Math.max(0,+s.meta[k]||0);s.meta={};s.v=2}
- // goals: per level the stars you have, as bits (1 won, 2 and 4 the goals of the level); paid: the points it has paid out.
- // Older saves had 1-3 stars for speed. They keep every point and level; the new goals start open, except a time that
- // was already good enough. A level only pays more than it already did
- if(!s.goals||typeof s.goals!='object'||!s.paid||typeof s.paid!='object'){const o=s.stars&&typeof s.stars=='object'?s.stars:null;s.goals={};s.paid={};
-  for(let i=0;i<Math.min(s.done,LEVELS.length);i++){const n=o?Math.max(0,Math.min(3,+o[i]||0)):3,g=LEVELS[i].goals;s.paid[i]=Math.round((3+2*i)*n/3);
+ // goals: per level the stars you have, as bits (1 won, 2 and 4 the goals of the level). Every star is one point.
+ // Older saves had 1-3 stars for speed. They keep every level; the new goals start open, except a time that
+ // was already good enough
+ if(!s.goals||typeof s.goals!='object'){s.goals={};
+  for(let i=0;i<Math.min(s.done,LEVELS.length);i++){const g=LEVELS[i].goals;
    s.goals[i]=1|(g[0][0]=='t'&&+s.best[i]&&+s.best[i]<=g[0][1]?2:0)}
   delete s.stars}
- // level 1 used to pay 3 points for three stars and nothing for the second one: make up the difference
- if(s.goals[0]){const w=1+(s.goals[0]&1)+(s.goals[0]>>1&1)+(s.goals[0]>>2&1);if(w>(+s.paid[0]||0)){s.pts+=w-(+s.paid[0]||0);s.paid[0]=w}}
+ // v3: one star is one point, ranks cost 1-1-2-2-3-3. Older saves get a point for every star and choose again; news: say so once
+ if(!(s.v>=3)){const had=s.pts>0||Object.keys(s.meta).length>0;s.pts=Object.values(s.goals).reduce((n,g)=>n+(g&1)+(g>>1&1)+(g>>2&1),0);s.meta={};delete s.paid;s.v=3;if(had)s.news=1}
  // difficulty (0 Normaal, 1 Zwaar, 2 Extreem) and per level the hardest difficulty you won it on
  s.diff=[0,1,2].includes(s.diff)?s.diff:0;if(!s.dw||typeof s.dw!='object')s.dw={};
  return s;
@@ -151,6 +152,7 @@ function loadSave(){
 let save=loadSave();
 const store=()=>{try{localStorage.setItem(SKEY,JSON.stringify(save))}catch(e){}};
 const M=k=>Math.min(META[k]?META[k][1]:0,+save.meta[k]||0);
+const gives=(k,r=M(k))=>WORTH[r]*STEP[k];
 const rankCost=k=>RANK[M(k)];
 // kill gold is 70% of the unit's bounty value, so winning one fight snowballs less
 const BTY=.7;
@@ -163,9 +165,9 @@ const AB={dmg:32,cd:45,first:15};
 // fresh state of a level
 const levelOf=li=>li<LEVELS.length?LEVELS[li]:li==LEVELS.length?ENDLESS:li==DAILY_LI?makeDaily(DAY||dayNo()):makeSurvive(DAY||dayNo());
 // upgrades that count in this game: the daily challenge gives everybody the same ones
-const P=k=>G&&G.L.daily?DCAMP:M(k),rnd=()=>G.rng?G.rng():Math.random();
+const P=k=>G&&G.L.daily?DCAMP:gives(k),rnd=()=>G.rng?G.rng():Math.random();
 function fresh(li){
- const L=levelOf(li),g={li,L,t:0,rng:L.daily?seeded(L.daily*40503+11):null,gold:L.gold+(L.daily?DCAMP:M('gold'))*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
+ const L=levelOf(li),g={li,L,t:0,rng:L.daily?seeded(L.daily*40503+11):null,gold:L.gold+(L.daily?DCAMP:gives('gold'))*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
   mode:{},sm:{w:0,a:0},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},reach:null,
   r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,hitT:0,miss:0,bought:{},slam:null,nx:'',bag:[],mf:0,front:0,kills:0,lost:0,seen:{},
   pr:[],ft:[],dd:[],px:[],bx:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0,tip:0,tipT:0};
@@ -411,10 +413,7 @@ function tips(dt){
  G.tipT-=dt;if(G.tipT>0||G.msg)return;
  if(TIPS[G.tip][0]()){say(TIPS[G.tip][1],7);G.tip++;G.tipT=8}
 }
-// A win pays half of the points of a level (3+2 per level), every goal a quarter. From about level 5 you need some goals
 const bits=n=>(n&1)+(n>>1&1)+(n>>2&1);
-// (level 1 has 2-3-4, because a rounded 3 points made its second star worth nothing)
-const starPts=(li,n)=>!li?n&&n+1:Math.round((3+2*li)*[0,.5,.75,1][n]);
 const goalsMet=()=>1|(G.L.goals[0]&&GOAL[G.L.goals[0][0]][1](G.L.goals[0][1])?2:0)|(GOAL[G.L.goals[1][0]][1](G.L.goals[1][1])?4:0);
 const goalTxt=(li,k)=>k?GOAL[LEVELS[li].goals[k-1][0]][0](LEVELS[li].goals[k-1][1]):'win the level';
 // the three stars of a level as a list; now: bits earned in the game that just ended
@@ -425,8 +424,8 @@ function end(win){
  G.over=true;G.win=win;let pts=0;
  if(G.L.daily)dailyDone(win);
  if(G.L.endless&&!G.L.daily){G.rec=G.wave>(+save.endless||0);if(G.rec){save.endless=G.wave;store()}}
- if(win&&!G.L.daily){const old=save.goals[G.li]|0,now=goalsMet(),all=old|now,paid=+save.paid[G.li]||0;G.now=now;G.fresh=bits(all)-bits(old);G.stars=bits(now);
-  pts=Math.max(0,starPts(G.li,bits(all))-paid);save.goals[G.li]=all;save.paid[G.li]=paid+pts;if(save.diff>(+save.dw[G.li]||0))save.dw[G.li]=save.diff;
+ if(win&&!G.L.daily){const old=save.goals[G.li]|0,now=goalsMet(),all=old|now;G.now=now;G.fresh=bits(all)-bits(old);G.stars=bits(now);
+  pts=G.fresh;save.goals[G.li]=all;if(save.diff>(+save.dw[G.li]||0))save.dw[G.li]=save.diff;
   save.pts+=pts;save.done=Math.max(save.done,G.li+1);
   const b=+save.best[G.li];if(!b||G.t<b)save.best[G.li]=Math.round(G.t);store()}
  if(win)achWin();chEnd(win);
@@ -471,7 +470,7 @@ function showEnd(win,pts){
  const why=win?null:lossWhy(),left=Math.ceil(100*G.eb/G.ebMax),close=!win&&!G.L.survive&&left<=30;
  $('ovin').innerHTML=`<div class="hd"><h1>${win?'Victory!':'Defeat'}</h1><span>Level ${G.li+1}${save.diff?' · '+dif().n:''}</span></div>
  ${win?`<p class="stars" aria-label="${bits(save.goals[G.li])} of 3 stars">${starTxt(bits(save.goals[G.li]))}</p>${goalList(G.li,G.now)}`:''}
- <p>${win?(pts?`You receive <b>${pts} upgrade point${pts==1?'':'s'}</b>.`:G.fresh?'New star! You already had the points of this level.':bits(save.goals[G.li])<3?'No new star this time. Another goal often needs another plan.':'You have every star of this level.'):why[0]+(close?` The enemy base had only ${left}% left: so close!`:'')}</p>${win?'':`<p class="tip"><b>Try this:</b> ${why[1]}</p>`}
+ <p>${win?(pts?`${pts==1?'A new star':pts+' new stars'}: <b>${pts} upgrade point${pts==1?'':'s'}</b>.`:bits(save.goals[G.li])<3?'No new star this time. Another goal often needs another plan.':'You have every star of this level.'):why[0]+(close?` The enemy base had only ${left}% left: so close!`:'')}</p>${win?'':`<p class="tip"><b>Try this:</b> ${why[1]}</p>`}
  <div class="stats"><span>Time<b>${fmt(G.t)}</b>${G.L.goals[0][0]=='t'?`<small>goal ${fmt(G.L.goals[0][1])}</small>`:''}</span><span>Waves<b>${G.wave}</b></span><span>Killed<b>${G.kills}</b></span><span>Lost<b>${G.lost}</b></span></div>
  ${win&&last?'<p><b>You have finished every level!</b></p>':''}${win&&newIn(G.li+1)=='king'?'<p>Someone is waiting for you in the last level. He wears a crown.</p>':win&&newIn(G.li+1)?'<p>Someone new joins you in the next level.</p>':''}
  <p class="acts">${win&&!last?`<button class="main" onclick="go(${G.li+1})">Next level</button>`:''}${win?`<button onclick="share(levelText(${G.li}),this)">Share</button>`:''}<button onclick="go(${G.li})">Again</button>${buyable()?'<button onclick="showCamp()">Army camp</button>':'<button onclick="showMenu()">Menu</button>'}</p>`;
@@ -507,12 +506,13 @@ function showMenu(){
  for(const id of achSave())save.ach[id]=1;
  DEMO=null;camp=null;
  $('ov').className='';$('ovin').className='in';$('ov').style.display='block';
- let h=`<span class="pts">Upgrade points <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Build, research and break the enemy base. Every level has three stars. You need not get them all in one go.</p>
+ let h=`<span class="pts">Upgrade points <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Build, research and break the enemy base. Every star is one upgrade point, and you need not get all three in one go.</p>
+ ${save.news?'<p class="tip"><b>New:</b> one star is now one upgrade point, and every upgrade does more. You have all your points back, so pick again in the Army camp.</p>':''}
  ${chRow()}${campDoor()}${dailyRow()}${chPaste()}${achDoor()}
  <h2>Difficulty</h2><div class="dif">${DIFF.map((d,k)=>`<button class="${save.diff==k?'on':''}" aria-pressed="${save.diff==k}" onclick="setDiff(${k})">${d.n}</button>`).join('')}</div><p class="sub">${['As intended.','Enemies have 25% more HP and 10% more damage.','Enemies have 55% more HP and 25% more damage.'][save.diff]}</p>
  <h2>Levels</h2>`;
  LEVELS.forEach((L,i)=>{const b=+save.best[i],lk=i>save.done;
-  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${bits(save.goals[i])} of 3 stars">${starTxt(bits(save.goals[i]))}</span>${+save.dw[i]?' '+DIFF[save.dw[i]].n:''}${b?' best '+fmt(b):''}</span>`:''}<small>${L.survive?'survive '+fmt(L.survive):'base '+L.base+' HP'}${(()=>{const l=starPts(i,3)-(+save.paid[i]||0);return l>0?` · ${l} point${l==1?'':'s'} left`:''})()}${lk?' · locked':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}${lk?'':goalList(i)}</span><button ${lk?'disabled':''} onclick="go(${i})">Start</button></div>`});
+  h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${bits(save.goals[i])} of 3 stars">${starTxt(bits(save.goals[i]))}</span>${+save.dw[i]?' '+DIFF[save.dw[i]].n:''}${b?' best '+fmt(b):''}</span>`:''}<small>${L.survive?'survive '+fmt(L.survive):'base '+L.base+' HP'}${lk?' · locked':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}${lk?'':goalList(i)}</span><button ${lk?'disabled':''} onclick="go(${i})">Start</button></div>`});
  {const lk=save.done<LEVELS.length,r=+save.endless||0;
   h+=`<div class="row${lk?' lk':''}"><span><b class="num">∞</b>&nbsp; Endless${r?` <span class="ok">record wave ${r}</span>`:''}<small>${lk?'Win level 9 first · locked':'The enemy base cannot fall: survive as many waves as you can'}</small></span><button ${lk?'disabled':''} onclick="go(${LEVELS.length})">Start</button></div>`}
  h+=`<p class="acts"><button onclick="if(confirm('Erase all progress?')){localStorage.removeItem(SKEY);save=loadSave();showMenu()}">Reset</button>${G&&!G.over?'<button class="main" onclick="$(\'ov\').style.display=\'none\'">Resume game</button>':''}</p>`;

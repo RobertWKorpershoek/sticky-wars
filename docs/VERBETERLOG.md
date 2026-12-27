@@ -30,6 +30,7 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 
+- 28-12-2026 · Eén ster is één upgradepunt (Robert): intuïtief, en je houdt niets over. 27 punten, rangen kosten 1-1-2-2-3-3, dure rangen geven meer. Alles gelijk verdelen of vijf upgrades kiezen werkt ongeveer even goed. Simulator met alle sterren op level 7 en 9: 61 en 92% (was 57 en 84%); met de helft van de punten 36% (was 27%).
 - 27-12-2026 · Military is nu eerst +20% HP, dan +20% dmg, op één knop; de losse Armour-knop is weg (Robert). Simulator (20 potjes per level): slim 84 -> 87%, economie 37 -> 32%, alleen units 23 -> 22%.
 - 27-12-2026 · Het spel mag hierna rusten: alleen fouten herstellen. Kan later: vóór een level een leger kiezen (Horde, Fortress, Order), als spelers uit zichzelf terugkomen.
 - 27-12-2026 · Economy II en Military II komen op de plek van Economy en Military zodra die klaar zijn (Sven, Robert vindt het ook). Kosten en werking gelijk.

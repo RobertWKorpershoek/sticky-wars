@@ -168,9 +168,11 @@ async function browser(){
   // the defeat screen has an answer for every way to lose
   T('uitleg bij elke nederlaag',await p.evaluate(()=>{for(let i=0;i<LEVELS.length;i++)for(const by of[{},{cat:9},{king:9},{sword:9}])for(const t of[20,130,300,600])for(const x of[0,1])for(const kb of[{},{rider:20},{mage:20},{spear:20},{archer:20}]){
     start(i);Object.assign(G,{t,by,kb,lost:30,boss:x,miss:x,cn:x*4,gold:x*900,wave:x*20});G.b.tower=x*3;if(x)spawn(1,'king',1);const w=lossWhy();if(!w||w.length!=2||!w.every(s=>typeof s=='string'&&s.length>10))return false}return true}));
-  T('sterren tellen op over potjes',await p.evaluate(()=>{save.goals={};save.paid={};save.pts=0;save.done=0;const win=f=>{start(0);f();G.eb=0;update(.05);return save.goals[0]};
-   const a=win(()=>{G.t=400;G.b.tower=1}),b=win(()=>{G.t=100;G.b.tower=1}),c=win(()=>{G.t=400}),d=save.pts;win(()=>{});start(0);return a==1&&b==3&&c==7&&d==4&&save.pts==4}));
-  T('elke ster levert punten op',await p.evaluate(()=>LEVELS.every((L,i)=>[1,2,3].every(n=>starPts(i,n)>starPts(i,n-1)))));
+  T('sterren tellen op over potjes',await p.evaluate(()=>{save.goals={};save.pts=0;save.done=0;const win=f=>{start(0);f();G.eb=0;update(.05);return save.goals[0]};
+   const a=win(()=>{G.t=400;G.b.tower=1}),b=win(()=>{G.t=100;G.b.tower=1}),c=win(()=>{G.t=400}),d=save.pts;win(()=>{});start(0);return a==1&&b==3&&c==7&&d==3&&save.pts==3}));
+  T('een ster is een punt, ook in een oude save',await p.evaluate(()=>{const old=localStorage.getItem(SKEY),ld=s=>{localStorage.setItem(SKEY,JSON.stringify(s));return loadSave()};
+   const a=ld({v:2,pts:8,done:9,meta:{gold:5,hp:5},goals:{0:7,1:3,2:5,3:1},paid:{0:4}}),b=ld({v:2,pts:0,done:0,meta:{},goals:{},paid:{}}),c=ld(a);if(old==null)localStorage.removeItem(SKEY);else localStorage.setItem(SKEY,old);
+   return a.pts==8&&!Object.keys(a.meta).length&&a.news==1&&a.done==9&&b.pts==0&&!b.news&&c.pts==8&&c.v==3}));
   T('golven: elke soort één keer per ronde',await p.evaluate(()=>{for(let i=0;i<40;i++){start(7);const s=[G.nx];for(let k=1;k<12;k++){pickNext();s.push(G.nx)}
    if(new Set(s.slice(0,6)).size!=6||new Set(s.slice(6)).size!=6||s.some((t,k)=>k&&t==s[k-1])||['mage','spear','rider'].includes(s[0]))return false}return true}));
   T('schild houdt pijlen tegen',await p.evaluate(()=>vs('archer','shield')<.5&&vs('spear','rider')==2&&vs('sword','archer')==1));
@@ -221,11 +223,11 @@ async function browser(){
    showMenu();look('menu');showCamp();for(const k in CAMP){pick(k);look('camp')}for(let i=0;i<9;i++){start(i);ui();look('level '+(i+1));const w=lossWhy().join(' ');if(/\b(de|het|een|je)\b/i.test(w))out.push('uitleg '+(i+1))}$('ov').style.display='none';return[...new Set(out)]});
   T('alles in het Engels',!nl.length,nl.join(', '));
   // the army camp: every upgrade can be bought up to its last rank for the right price, and respec pays everything back
-  const kamp=await p.evaluate(()=>{const bad=[],P=Object.keys(META);save.meta={};save.pts=72;showCamp();
+  const kamp=await p.evaluate(()=>{const bad=[],P=Object.keys(META);save.meta={};save.pts=96;showCamp();
    if(Object.keys(CAMP).sort().join()!=[...P].sort().join())bad.push('niet elke upgrade heeft een plek');
    for(const k of P){pick(k);for(let r=0;r<META[k][1];r++){$('kbuy').click();campStep(.05)}if(M(k)!=META[k][1])bad.push(k+' niet te maxen');if(!$('kbuy').disabled)bad.push(k+' nog te koop na max')}
-   if(save.pts)bad.push('prijzen kloppen niet: '+save.pts);respec();if(save.pts!=72||P.some(k=>M(k)))bad.push('punten niet terug');
-   save.pts=0;campUI();up('gold');if(M('gold')||!$('kbuy').disabled)bad.push('koopt zonder punten');save.pts=9;P.forEach((k,i)=>save.meta[k]=i%6);campUI();
+   if(save.pts)bad.push('prijzen kloppen niet: '+save.pts);respec();if(save.pts!=96||P.some(k=>M(k)))bad.push('punten niet terug');
+   save.pts=0;campUI();up('gold');if(M('gold')||!$('kbuy').disabled)bad.push('koopt zonder punten');save.pts=9;P.forEach((k,i)=>save.meta[k]=i%7);campUI();
    const c=$('ovin');if(c.scrollWidth>c.clientWidth+1)bad.push('te breed');for(const b of document.querySelectorAll('.spots b'))if(b.scrollWidth>b.parentNode.clientWidth)bad.push(b.textContent+' past niet');
    return bad});
   T('legerkamp',!kamp.length,kamp.join(', '));await p.waitForTimeout(200);await shot('5-legerkamp');
@@ -236,7 +238,7 @@ async function browser(){
   await p.evaluate(()=>{localStorage.removeItem(SKEY);save=loadSave();start(0);G.eb=0;update(.05)}); // the runs above may have won a level
 await p.waitForSelector('#ovin.win');await shot('3-gewonnen');
   await p.evaluate(()=>{start(1);G.pb=0;update(.05)});await p.waitForSelector('#ovin.lose .tip');await shot('4-verloren');
-  await p.reload();T('voortgang bewaard na herladen',await p.evaluate(()=>save.done===1&&save.pts===4&&save.goals[0]===7));
+  await p.reload();T('voortgang bewaard na herladen',await p.evaluate(()=>save.done===1&&save.pts===3&&save.goals[0]===7));
   if(name=='desktop')for(const [what,s] of[['kapotte','{oeps'],['lege','{}'],['oude','{"pts":2,"done":3,"meta":{"gold":1}}'],['vorige','{"v":2,"pts":4,"done":3,"stars":{"0":3,"1":2,"2":1},"best":{"0":150}}']]){
    await p.evaluate(s=>localStorage.setItem('stickywars',s),s);await p.reload();
    T(what+' save laadt',await p.evaluate(()=>Number.isFinite(save.pts)&&!!document.querySelector('#ov .row')))}

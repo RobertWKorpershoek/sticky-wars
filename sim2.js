@@ -1,6 +1,6 @@
 // Balance check: runs bots over all levels N times and prints win rate and average time of the wins.
 // Usage: node sim2.js [metaJSON | prof | half]
-//  prof: per level the upgrades a player has after winning every earlier level once (L1 0 points ... L9 80);
+//  prof: per level the upgrades a player has with three stars on every earlier level (L1 0 points ... L9 24);
 //  half: the same with half those points (a player who spent badly or replays nothing)
 // env: N=runs per level (default 10), LV=only this level index, DBG=1 trace per 10 s (runs serially), J=worker threads,
 //      PRE=JS run before each level starts, for what-if tests (e.g. PRE="LEVELS[6].base=3500")
@@ -83,11 +83,11 @@ bots.spam=`
 const SMID=`\n if(army()>=CAP-3){const k=G.sm.w<=G.sm.a?'w':'a';if(G.gold>=smCost(k))buySm(k)}`;
 for(const n of['tech','smart','eco','spam'])bots[n]+=SMID;
 // the eco bot builds a Market only while it pays back within 45 s, like a player who looks at the price
-bots.eco=bots.eco.replace("let want=null;for(const [k,n] of order)if(bldOpen(k)&&G.b[k]<n){want=k;break}","let want=null;for(const [k,n] of order)if(bldOpen(k)&&G.b[k]<n&&!(k=='market'&&bcost('market')/(3*(1+.15*M('inc'))*ecoM())>45)){want=k;break}");
-// spend the points of the first wins of all earlier levels (3+2i each) round-robin; ranks cost 1-1-2-2-3
-const RANK=[1,1,2,2,3],ORD=['dmg','hp','bty','inc','cu','gold','kn','cb'];
-function profile(li,f){let p=Math.floor(li*(li+2)*f);const m={};let go=true;
- while(go){go=false;for(const k of ORD){const r=m[k]||0;if(r<5&&p>=RANK[r]){p-=RANK[r];m[k]=r+1;go=true}}}return m}
+bots.eco=bots.eco.replace("let want=null;for(const [k,n] of order)if(bldOpen(k)&&G.b[k]<n){want=k;break}","let want=null;for(const [k,n] of order)if(bldOpen(k)&&G.b[k]<n&&!(k=='market'&&bcost('market')/(3*(1+.15*P('inc'))*ecoM())>45)){want=k;break}");
+// spend a point for every star of all earlier levels round-robin; ranks cost 1-1-2-2-3-3
+const RANK=[1,1,2,2,3,3],ORD=['dmg','hp','bty','inc','cu','gold','kn','cb'];
+function profile(li,f){let p=Math.floor(3*li*f);const m={};let go=true;
+ while(go){go=false;for(const k of ORD){const r=m[k]||0;if(r<6&&p>=RANK[r]){p-=RANK[r];m[k]=r+1;go=true}}}return m}
 const metaFor=(meta,li)=>meta=='prof'?profile(li,1):meta=='half'?profile(li,.5):meta;
 function runJob(j,meta){let w=0,t=0;for(let i=0;i<j.k;i++){const r=run(j.li,bots[j.n],metaFor(meta,j.li),1200,process.env.PRE||'');if(r.win){w++;t+=r.t}}return{w,t}}
 module.exports={bots,run,profile};
