@@ -153,6 +153,8 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
  .pane .btns{flex-direction:column;align-items:stretch;flex-wrap:nowrap}
  #grp{grid-template-columns:1fr}
 }
+/* paused: go on or start this level again */
+#pmenu{position:absolute;left:0;right:0;top:60%;display:flex;justify-content:center;gap:10px}#pmenu[hidden]{display:none}#pmenu button{min-height:44px;padding:6px 16px;font-size:15px}
 /* phones: the page itself never moves. Only the open list scrolls, so the field always stays in view */
 @media (max-width:760px),(orientation:landscape) and (max-height:540px){
  html,body{height:100%;overflow:hidden}
@@ -172,7 +174,7 @@ h1,h2{margin:0 0 8px}h1{font-size:34px;color:var(--ink)}h1 b{color:var(--red)}h2
 <div class="bar top"><span class="logo"><b>STICKY</b> WARS</span>
 <span class="res" id="gold"><span id="gv"></span><span class="rate" id="gr"></span></span><span class="res" id="know"><span id="kv"></span><span class="rate" id="kr"></span></span><span id="info"></span>
 <span class="tb"><button id="ab" title="Pijlenregen: schade aan alle vijanden in beeld (toets Q)" aria-label="Pijlenregen"></button><button id="pz" title="Pauze (spatie)" aria-label="Pauze"></button><button id="spd" title="Snelheid (toets X)"></button><button id="snd" title="Geluid aan/uit" aria-label="Geluid aan/uit"></button><button id="menu" aria-label="Menu"><span class="mi">☰ </span>Menu</button></span></div>
-<div id="stage"><canvas id="c" width="960" height="420" aria-label="Slagveld"></canvas><button id="flee" onclick="flee()" hidden></button></div>
+<div id="stage"><canvas id="c" width="960" height="420" aria-label="Slagveld"></canvas><button id="flee" onclick="flee()" hidden></button><div id="pmenu" hidden><button class="main" onclick="pause(false)">Verder</button><button id="again" onclick="start(G.li)">Opnieuw beginnen</button></div></div>
 <div class="bar" id="tabs"><button id="t-buy" class="on" onclick="tab('buy')">Units</button><button id="t-grp" onclick="tab('grp')">Groepen</button><button id="t-bld" onclick="tab('bld')">Bouwen</button><button id="t-res" onclick="tab('res')">Onderzoek</button></div>
 <div class="bar pane on" id="p-buy"><span class="lbl">Units kopen</span><div class="btns" id="buy"></div></div>
 <div class="bar pane" id="p-grp"><span class="lbl">Groepen</span><div class="btns" id="grp"></div></div>

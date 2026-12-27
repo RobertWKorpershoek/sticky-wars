@@ -50,7 +50,9 @@ async function browser(){
   await tab('res');await press('#r-eco');T('onderzoek',await p.evaluate(()=>!!G.r.eco));
   await tab('grp');await press('#mh-all');T('alles op Hold',await p.evaluate(()=>Object.values(G.mode).every(m=>m=='hold')));
   await press('#pz');const t0=await p.evaluate(()=>G.t);await p.waitForTimeout(300);T('pauze zet het spel stil',await p.evaluate(t=>PZ&&G.t===t,t0));
-  await press('#pz');await p.waitForTimeout(300);T('spel loopt weer',await p.evaluate(t=>G.t>t,t0));
+  await press('#pmenu .main');T('Verder vanaf pauze',await p.evaluate(()=>!PZ&&G.t>1&&$('pmenu').hidden));await press('#pz');
+  await shot('6-pauze');await press('#again');T('opnieuw beginnen vanaf pauze',await p.evaluate(()=>!PZ&&G.li===0&&G.t<1&&G.b.market===0&&army()===0&&$('pmenu').hidden));await press('#pz');
+  await press('#pz');await p.waitForTimeout(300);T('spel loopt weer',await p.evaluate(()=>!PZ&&G.t>.2));
   // layout, measured in the middle of a busy fight
   await p.evaluate(()=>{pause(true);start(8);G.gold=12345;for(let i=0;i<12;i++){spawn(0,PU[i%PU.length]);spawn(1,T4[i%4])}for(let i=0;i<160&&!G.over;i++)update(.05);pause(true);refresh()});
   await tab('buy');await p.waitForTimeout(200);await shot('2-gevecht');

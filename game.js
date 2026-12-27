@@ -533,6 +533,7 @@ function tab(k){for(const p of['buy','grp','bld','res']){$('p-'+p).classList.tog
 function pause(on){if(!G||G.over)return;PZ=on==null?!PZ:on;labels()}
 function fast(){speed=speed==1?2:1;labels()}
 function labels(){
+ $('pmenu').hidden=!PZ||!G||G.over;
  $('pz').textContent=PZ?'▶':'⏸';$('pz').title=PZ?'Verder (spatie)':'Pauze (spatie)';$('pz').setAttribute('aria-pressed',String(PZ));
  $('spd').innerHTML=`<span class="long">Snelheid </span>x${speed}`;
  $('snd').innerHTML=`${muted?'🔇':'🔊'}<span class="long"> Geluid ${muted?'uit':'aan'}</span>`;$('snd').setAttribute('aria-pressed',String(!muted));
