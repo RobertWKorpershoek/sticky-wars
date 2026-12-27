@@ -19,7 +19,7 @@ const ACH=[
  ['caveman','Caveman','Win level 3 or later on Extreme without any research.','Older than the Stone Age. And much, much harder.']];
 let achNew=[]; // earned in this game, for the end card
 function ach(id){
- if(!G||G.demo||save.ach[id])return;const a=ACH.find(x=>x[0]==id);save.ach[id]=1;store();achNew.push(a[1]);
+ if(!G||G.demo||save.ach[id])return;const a=ACH.find(x=>x[0]==id);save.ach[id]=1;store();achNew.push(a);
  if(!G.over){sfx('win');say('Achievement: '+a[1]+'!',3.5)}}
 const achCount=()=>ACH.filter(a=>save.ach[a[0]]).length;
 // what follows from the save alone; also for who already had it before there were achievements
@@ -38,10 +38,11 @@ function achWin(){
  if(army()>=50)ach('full');if(G.pb<G.pbMax*.25)ach('close');
  if(l>=4&&(G.top||0)<=15)ach('small');if(l>=4&&!built)ach('nomad');if(l>=4&&!res)ach('stone');
  if(l>=6&&kinds==1&&!made)ach('pony');if(l>=7&&!G.casts)ach('dry');if(l>=3&&save.diff==2&&!res)ach('caveman')}
-// on the end card, above the buttons
+// on the end card, above the buttons: the name and what you did for it, also for a hidden one
 function achCard(){
  const a=$('ovin').querySelector('.acts');if(!achNew.length||!a)return;
- const p=document.createElement('p');p.className='got';p.innerHTML=`<i>★</i> ${achNew.length>1?'Achievements':'Achievement'}: <b>${achNew.join(', ')}</b>`;a.before(p)}
+ const p=document.createElement('p');p.className='got';
+ p.innerHTML=achNew.map(([,name,text])=>`<span><i>★</i> Achievement: <b>${name}</b><small>${text}</small></span>`).join('');a.before(p)}
 function showAch(){
  DEMO=null;camp=null;const n=achCount();
  $('ov').className='';$('ovin').className='in ach';$('ov').style.display='block';$('ov').scrollTop=0;

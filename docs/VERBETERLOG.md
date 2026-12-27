@@ -31,6 +31,7 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 
+- 27-12-2026 · Na het potje staat bij een behaalde achievement ook wat je ervoor deed, ook bij een verborgen (Robert). Eerst stond er alleen de naam.
 - 27-12-2026 · Een uitdaging blijft bewaard: score en dag zitten in de link, het menu telt af tot je mag, daarna zie je of je je vriend verslagen hebt. Eerst zag een nieuwe speler alleen een grijs vak. Een iPhone opent links nooit in een app op het beginscherm, daarom kun je het bericht daar ook plakken.
 - 27-12-2026 · Achievements (idee van Sander): vijftien, waarvan vijf verborgen. Elk vraagt een andere speelstijl; geen haast en geen punten. Haalbaarheid met de simulator bepaald.
 - 27-12-2026 · De melding bij de Giant King zei ook in Survive en Endless dat je de basis moet breken, terwijl die niet kan vallen.
