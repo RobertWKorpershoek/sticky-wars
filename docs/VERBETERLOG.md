@@ -13,6 +13,7 @@ Robert mag dit lijstje altijd aanvullen, schrappen of omgooien.
    - Staand: compactere knoppen en een groter veld; duidelijker dat sterren je leger sterker maken
 1. Grote gevechten: poppetjes lopen door elkaar, waardoor je counters slecht ziet werken. Geef ze wat ruimte.
 2. Reus en Katapult krijgen nog een tekstmelding. Geef ze ook een introductiekaart, zoals de Reuzenkoning.
+3. Fout: je kunt midden in een level via het menu de moeilijkheid wisselen. Wie vlak voor de winst Extreme kiest, krijgt het level als Extreme gewonnen, met de achievements erbij. Laat een lopend potje zijn eigen moeilijkheid houden.
 
 ## Afgewezen
 
@@ -30,6 +31,7 @@ Zet hier wat Robert niet wilde, met de reden, en stel het niet opnieuw voor.
 
 Nieuwste boven: datum, wat en waarom, wat verify liet zien.
 
+- 30-12-2026 · Fout hersteld: je record in Endless werd pas bewaard als je basis viel. Wie via het menu stopte, opnieuw begon of de app zag sluiten, was het kwijt. Nu bij elke nieuwe golf, net als bij Survive. Gekozen boven idee 1 en 2, omdat het spel mag rusten en alleen fouten nog aan de beurt zijn. Verify groen, met een nieuwe controle hiervoor.
 - 28-12-2026 · Eén ster is één upgradepunt (Robert): intuïtief, en je houdt niets over. 27 punten, rangen kosten 1-1-2-2-3-3, dure rangen geven meer. Alles gelijk verdelen of vijf upgrades kiezen werkt ongeveer even goed. Simulator met alle sterren op level 7 en 9: 61 en 92% (was 57 en 84%); met de helft van de punten 36% (was 27%).
 - 27-12-2026 · Military is nu eerst +20% HP, dan +20% dmg, op één knop; de losse Armour-knop is weg (Robert). Simulator (20 potjes per level): slim 84 -> 87%, economie 37 -> 32%, alleen units 23 -> 22%.
 - 27-12-2026 · Het spel mag hierna rusten: alleen fouten herstellen. Kan later: vóór een level een leger kiezen (Horde, Fortress, Order), als spelers uit zichzelf terugkomen.
