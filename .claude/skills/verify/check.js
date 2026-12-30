@@ -151,7 +151,7 @@ async function browser(){
    save.ach={};start(5);G.wt=1e5;cam=500;for(let i=0;i<8;i++){spawn(1,'archer');Object.assign(G.u[G.u.length-1],{x:700,hp:5})}G.ab=0;cast();want('rain',true,Object.keys(save.ach));for(let i=0;i<10;i++)spawn(0,'monk');G.miss=5;update(.05);want('monks',true,Object.keys(save.ach));want('matador',true,Object.keys(save.ach));
    if(JSON.parse(localStorage.getItem(SKEY)).ach.monks!=1)bad.push('niet bewaard');save.ach={};start(SURV_LI);G.wave=25;update(.05);want('stubborn',true,Object.keys(save.ach));
    save.ach={};start(DAILY_LI);G.eb=0;update(.05);if(['stone','nomad','small'].some(k=>save.ach[k]))bad.push('telt in de daily');
-   save.ach={};save.done=9;for(let i=0;i<9;i++)save.goals[i]=7;showMenu();want('stars',true,Object.keys(save.ach));showAch();const t=$('ovin').innerText;if(t.includes('Caveman')||!t.includes('Older than'))bad.push('verklapt verborgen');if($('ovin').scrollWidth>$('ovin').clientWidth+1)bad.push('te breed');
+   save.ach={};save.done=9;for(let i=0;i<LEVELS.length;i++)save.goals[i]=7;showMenu();want('stars',true,Object.keys(save.ach));showAch();const t=$('ovin').innerText;if(t.includes('Caveman')||!t.includes('Older than'))bad.push('verklapt verborgen');if($('ovin').scrollWidth>$('ovin').clientWidth+1)bad.push('te breed');
    save.ach={};start(5);ach('rain');ach('baby');showEnd(false,0);achCard();const e=$('ovin').innerText;if(!e.includes('Beat 8 enemies')||!e.includes('Win your first level'))bad.push('einde legt niet uit');
    save.ach.caveman=1;showAch();if(!$('ovin').innerText.includes('Caveman'))bad.push('toont niet wat je hebt');if(!achText().includes(LINK))bad.push('geen link');
    start(SURV_LI);G.msg=null;spawn(1,'king');if(/break the base/.test(G.msg.s))bad.push('koning: verkeerde melding');start(8);G.msg=null;spawn(1,'king');if(!/break the base/.test(G.msg.s))bad.push('koning: melding weg');
@@ -165,6 +165,23 @@ async function browser(){
    g=game(true);if(g.lost>200)bad.push('wegrennen helpt niet');if(!(g.k.st>3)||G.miss!=1)bad.push('knots zit niet vast');
    const h=g.k.hp;hit(g.k,10);if(h-g.k.hp!=20)bad.push('geen dubbele schade');draw();if($('flee').hidden)bad.push('geen knop');flee();if(G.mode.sword!='attack')bad.push('knop werkt niet');return bad});
   T('klap van de Reuzenkoning',!king.length,king.join(', '));
+  // Night: camps sleep until somebody comes near or hits them, one camp at a time, and you do not see them beyond your own men
+  const nacht=await p.evaluate(()=>{const bad=[],put=(t,x)=>{spawn(0,t,9);const u=G.u[G.u.length-1];u.x=x;return u},zz=id=>G.u.filter(u=>u.zz==id).length,run=n=>{for(let i=0;i<n;i++)update(.05)};
+   const go9=()=>{start(9);G.wt=1e5;setMode('all','hold')},n=LEVELS[9].camps.n,first=()=>Math.min(...G.u.filter(u=>u.zz==1).map(u=>u.x));
+   go9();const x0=G.u.map(u=>u.x)+'';run(100);if(G.u.map(u=>u.x)+''!=x0||zz(1)!=n||zz(2)!=n||zz(3)!=n)bad.push('kampen slapen niet');if(sight()>first())bad.push('kamp meteen te zien');
+   const s=put('sword',first()-WAKE-20);update(.01);if(!zz(1))bad.push('te vroeg wakker');if(sight()<first())bad.push('verkenner ziet niets');cam=s.x-200;draw();
+   s.x+=40;run(1);if(zz(1)||zz(2)!=n||G.woke!=1)bad.push('kamp 1 wordt niet apart wakker');const a=first=>G.u.find(u=>u.team&&!u.zz).x,b=a();s.hp=0;run(20);if(!(a()<b))bad.push('wakker kamp komt niet');
+   go9();hit(G.u.find(u=>u.zz==2),1);if(zz(2)||zz(1)!=n)bad.push('pijl maakt niet wakker');const p1=(start(9),G.u[0].x);if(Array.from({length:5},()=>(start(9),G.u[0].x)).every(x=>x==p1))bad.push('altijd dezelfde plek');return bad});
+  T('nacht: slapende kampen',!nacht.length,nacht.join(', '));await p.evaluate(()=>{start(9);setMode('all','hold');const x=Math.min(...G.u.filter(u=>u.zz==1).map(u=>u.x));for(let i=0;i<5;i++){spawn(0,i%2?'archer':'sword');G.u[G.u.length-1].x=x-WAKE-15-i*22}for(let i=0;i<9;i++){G.t+=.1}G.msg=null;G.t=.9;pause(false);coach=1;cam=x-VW*.55;clampCam()});await p.waitForTimeout(150);await shot('9-nacht');await p.evaluate(()=>{coach=null});
+  // Two crowns: the brother comes after the first king, once, and there is never more than one club in the air
+  const broer=await p.evaluate(()=>{const bad=[],kings=()=>G.u.filter(u=>u.t=='king').length,st=()=>{start(10);G.wt=1e5;G.pb=G.pbMax=1e9};
+   st();G.eb=G.ebMax*.55;update(.05);if(kings()!=1)bad.push('eerste komt niet');update(.05);if(kings()!=1)bad.push('broer meteen');G.eb=G.ebMax*.29;update(.05);update(.05);if(kings()!=2)bad.push('broer komt niet onder 30%');
+   st();G.t=LEVELS[10].boss.t;update(.05);G.t+=LEVELS[10].boss2.dt+1;update(.05);G.t+=500;update(.05);if(kings()!=2)bad.push('broer komt niet op tijd');
+   for(let i=0;i<10;i++){spawn(0,'shield',99);G.u[G.u.length-1].x=1500}const ks=G.u.filter(u=>u.t=='king');ks.forEach((k,i)=>{k.x=1540+i*20;k.hp=k.max=1e6});G.sq=[];const did=new Set();
+   for(let i=0;i<900;i++){update(.05);const up=ks.filter(k=>k.sl>0);if(up.length>1||up.length&&(!G.slam||G.slam.u!=up[0])){bad.push('twee knotsen tegelijk');break}up.forEach(k=>did.add(k))}if(did.size!=2)bad.push('een koning slaat nooit');return bad});
+  T('twee koningen',!broer.length,broer.join(', '));
+  // who had won everything before there were more levels keeps Endless and can go on with level 10
+  T('oude save: Endless open en level 10 speelbaar',await p.evaluate(()=>{const d=save.done;save.done=9;showMenu();const b=[...document.querySelectorAll('#ovin .row button')],f=n=>b.find(x=>x.getAttribute('onclick')==`go(${n})`),r=!f(LEVELS.length).disabled&&!f(9).disabled&&f(10).disabled;start(LEVELS.length);const e=G.L.endless&&elv()==9;save.done=d;$('ov').style.display='none';return r&&e}));
   // the defeat screen has an answer for every way to lose
   T('uitleg bij elke nederlaag',await p.evaluate(()=>{for(let i=0;i<LEVELS.length;i++)for(const by of[{},{cat:9},{king:9},{sword:9}])for(const t of[20,130,300,600])for(const x of[0,1])for(const kb of[{},{rider:20},{mage:20},{spear:20},{archer:20}]){
     start(i);Object.assign(G,{t,by,kb,lost:30,boss:x,miss:x,cn:x*4,gold:x*900,wave:x*20});G.b.tower=x*3;if(x)spawn(1,'king',1);const w=lossWhy();if(!w||w.length!=2||!w.every(s=>typeof s=='string'&&s.length>10))return false}return true}));
@@ -220,7 +237,7 @@ async function browser(){
   await p.evaluate(()=>{delete save.ch;store()});
   // nothing Dutch left on the main screens
   const nl=await p.evaluate(()=>{save.met={};const out=[];const look=w=>{const m=(document.body.innerText+[...document.querySelectorAll('[title],[aria-label]')].map(e=>e.title+' '+(e.getAttribute('aria-label')||'')).join(' ')).match(/\b(de|het|een|je|niet|met|voor|goud|golf|basis|vijand|onderzoek|koop|punten)\b/i);if(m)out.push(w+': '+m[0])};
-   showMenu();look('menu');showCamp();for(const k in CAMP){pick(k);look('camp')}for(let i=0;i<9;i++){start(i);ui();look('level '+(i+1));const w=lossWhy().join(' ');if(/\b(de|het|een|je)\b/i.test(w))out.push('uitleg '+(i+1))}$('ov').style.display='none';return[...new Set(out)]});
+   showMenu();look('menu');showCamp();for(const k in CAMP){pick(k);look('camp')}for(let i=0;i<LEVELS.length;i++){start(i);ui();look('level '+(i+1));const w=lossWhy().join(' ');if(/\b(de|het|een|je)\b/i.test(w))out.push('uitleg '+(i+1))}$('ov').style.display='none';return[...new Set(out)]});
   T('alles in het Engels',!nl.length,nl.join(', '));
   // the army camp: every upgrade can be bought up to its last rank for the right price, and respec pays everything back
   const kamp=await p.evaluate(()=>{const bad=[],P=Object.keys(META);save.meta={};save.pts=96;showCamp();

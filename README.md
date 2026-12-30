@@ -88,8 +88,14 @@ Elk level na het eerste heeft een eigen twist, zodat niet steeds dezelfde aanpak
 | 7 | Wapenwedloop | half inkomen, 2,5x Knowledge, onderzoek half zo duur | 3800 | 250 | 1 | 3 | Reus |
 | 8 | Tegenaanval | elke treffer op de vijandelijke basis stuurt een extra golf van 1,8x de grootte (hooguit elke 12 s) | 4400 | 300 | 2 | 3 | Katapult |
 | 9 | Eindstrijd | 45 s belegering, daarna de Reuzenkoning (3000 HP): hij komt zodra de basis onder 40% zakt, of na 7:00 | 5200 | 400 | 2 | 3 | Reuzenkoning |
+| 10 | Nacht | je ziet niet verder dan je eigen linie; drie slapende kampen van 9 units op een steeds andere plek | 4800 | 400 | 2 | 3 | |
+| 11 | Twee kronen | de Reuzenkoning komt onder 60% of na 5:30, zijn broer onder 30% of 75 s later | 7000 | 500 | 3 | 3 | |
 
 **Reuzenkoning** (level 9): een eindbaas met 3000 HP (keer de HP-factor van het level). Hij komt zodra de basis onder 40% zakt, of na 7:00. Zijn truc is de klap: hij heft zijn knots en een rode vlek laat zien waar die neerkomt (2,4 s, sneller onder de helft van zijn HP). Units op Hold rennen eruit; met de knop *Terug!* (toets R) doe je dat met je hele leger tegelijk. Raakt hij niemand, dan zit zijn knots 5 seconden vast en krijgt hij dubbele schade. Een introductiekaart laat dat zien zonder het uit te leggen. Getallen in `SLAM`.
+
+**Slapende kampen** (level 10): een kamp wordt wakker als een unit van jou binnen 130 px komt, of als het geraakt wordt. Wie één unit vooruit stuurt, lokt een kamp naar zijn torens; wie met een klein leger oprukt, maakt ze achter elkaar wakker. Getallen in `camps` en `WAKE`.
+
+**Twee koningen** (level 11): ze kunnen samen op het veld staan, maar er is altijd maar één knots tegelijk in de lucht.
 
 **Sterren**: elk level heeft drie sterren. De eerste is voor winnen, de andere twee zijn doelen die een ander plan vragen (`goals` per level, soorten in `GOAL`). Ze hoeven niet in één potje.
 
@@ -104,8 +110,10 @@ Elk level na het eerste heeft een eigen twist, zodat niet steeds dezelfde aanpak
 | 7 | binnen 3:45 | koop geen Swordsman |
 | 8 | binnen 4:45 | lok hoogstens 3 extra golven uit |
 | 9 | binnen 5:45 | laat de Reuzenkoning 2 keer misslaan |
+| 10 | binnen 3:45 | verlies hoogstens 50 units |
+| 11 | binnen 5:30 | laat de Reuzenkoningen samen 4 keer misslaan |
 
-Elke ster is één upgradepunt, dus alle levels samen zijn 27 punten. Saves van voor 28-12-2026 krijgen één punt per ster en kiezen hun upgrades opnieuw; levels, sterren en records blijven.
+Elke ster is één upgradepunt, dus alle levels samen zijn 33 punten. Saves van voor 28-12-2026 krijgen één punt per ster en kiezen hun upgrades opnieuw; levels, sterren en records blijven.
 
 **Hold is een opstelling**: vechters vooraan, Ruiters ernaast, Archers en Mages erachter en Monniken achteraan. Komt een vijand binnen 190 px van de linie, dan valt iedereen aan en blijven de schutters achter de voorste vechter. Is het veld leeg, dan gaat iedereen terug naar zijn plek. De plekken staan in `RANK_X`.
 
@@ -133,7 +141,7 @@ Komt er voor het eerst een Reus of Katapult aan, dan verschijnt een melding in h
 
 **Onderzoek**: naast het bestaande onderzoek is er een tweede rang die pas verschijnt als de eerste klaar is: Militair II (+20% schade, 110 K, na Militair), Economie II (+20% inkomen, 100 K, na Economie) en Pantser (+20% HP, ook voor units die al op het veld staan, 90 K, na Militair). Zo heeft Knowledge ook laat in een level nog nut.
 
-**Permanente upgrades**: 8 upgrades van 6 rangen. Een rang kost 1, 1, 2, 2, 3 en 3 punten (12 per upgrade). Met 27 punten kun je dus niet alles kopen: kiezen hoort erbij. Een rang die meer kost, doet ook meer: rang 1 tot 6 zijn samen 1, 2, 3,5, 5, 7 en 9 keer de eerste rang waard (`WORTH`). **Alle punten terug** geeft precies terug wat je betaald hebt.
+**Permanente upgrades**: 8 upgrades van 6 rangen. Een rang kost 1, 1, 2, 2, 3 en 3 punten (12 per upgrade). Met 33 punten kun je dus niet alles kopen: kiezen hoort erbij. Een rang die meer kost, doet ook meer: rang 1 tot 6 zijn samen 1, 2, 3,5, 5, 7 en 9 keer de eerste rang waard (`WORTH`). **Alle punten terug** geeft precies terug wat je betaald hebt.
 
 Je koopt ze in het **legerkamp** (via het menu of het scherm na een level). Elke upgrade is daar een plek die met elke rang zichtbaar groeit: een schatkist, marktkraam, boekenhoek, wervingstent, bouwplaats, smederij, premiebord en harnasmaker.
 
@@ -184,7 +192,7 @@ Je koopt ze in het **legerkamp** (via het menu of het scherm na een level). Elke
 
 Upgrades geef je mee als JSON, of als profiel:
 
-- `prof`: per level de upgrades die je hebt na het winnen van alle eerdere levels met 3 sterren (level 1: 0 punten, level 5: 12, level 9: 24), rond verdeeld over de upgrades
+- `prof`: per level de upgrades die je hebt na het winnen van alle eerdere levels met 3 sterren (level 1: 0 punten, level 5: 12, level 9: 24, level 11: 30), rond verdeeld over de upgrades
 - `half`: hetzelfde met de helft van die punten (ongeveer: alle eerdere levels met 1 of 2 sterren)
 
 De bots spelen niet voor de doelen. Een mens haalt level 1-4 zonder upgrades; daarna zijn sterren nodig.
