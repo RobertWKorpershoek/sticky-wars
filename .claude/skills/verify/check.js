@@ -71,6 +71,12 @@ async function browser(){
   const hits=await p.evaluate(()=>{const out=[];for(let i=0;i<=LEVELS.length;i++){start(i);G.wave=48;HUD.chk=1;draw();draw();if(!HUD.onField)continue;
    if(infoLines().some(l=>VW-10-ctx.measureText(l).width<MM.x+MM.w+6))out.push(i<LEVELS.length?i+1:'Eindeloos')}return out});
   T('leveltekst vrij van de minimap',!hits.length,'level '+hits.join(', '));
+  // Endless: a new record survives leaving through the menu and a reload, a shorter game never lowers it
+  await p.evaluate(()=>{save.endless=3;store();start(LEVELS.length);G.wave=0;for(let i=0;i<3;i++)wave()});
+  const e1=await p.evaluate(()=>[!!G.rec,save.endless]);
+  const e2=await p.evaluate(()=>{for(let i=0;i<4;i++)wave();const o=[!!G.rec,loadSave().endless];showMenu();o.push($('ovin').textContent.includes('record wave 7'));$('ov').style.display='none';
+   end(false);showEnd(false,0);o.push($('ovin').textContent.includes('New record!'));start(LEVELS.length);wave();o.push(loadSave().endless);end(false);showEnd(false,0);o.push($('ovin').textContent.includes('Your record is wave 7'));$('ov').style.display='none';delete save.endless;store();return o});
+  T('record van Eindeloos blijft bewaard',e1+''=='false,3'&&e2+''=='true,7,true,true,7,true',e1+' / '+e2);
   // clock and goals on the field: fits, and says the same as the rule that gives the star
   const strip=await p.evaluate(()=>{const bad=[];for(let i=0;i<LEVELS.length;i++)for(const x of[0,1]){start(i);for(const [k,v] of LEVELS[i].goals){
     if(x)Object.assign(G,{t:900,lost:99,cn:99,miss:9,hitT:100,pb:100,bought:{sword:1}}),G.b.tower=4;

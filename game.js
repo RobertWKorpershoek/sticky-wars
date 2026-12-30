@@ -250,8 +250,10 @@ function pickNext(){
   if(!G.nx&&T.length>2){const l=T.filter(t=>UT[t].bounty<=35),f=G.bag.filter(t=>l.includes(t)).slice(0,2);G.bag=[...f,...G.bag.filter(t=>!f.includes(t))]}}
  G.nx=G.bag.shift();
 }
+// Endless: the record is kept at every new wave, so it also counts when you stop early or the phone closes the app
+function record(){if(G.wave>(+save.endless||0)){G.rec=true;save.endless=G.wave;store()}}
 function wave(x=1){
- G.wave++;G.wt=G.L.iv;if(G.L.surv)survived();
+ G.wave++;G.wt=G.L.iv;if(G.L.surv)survived();else if(G.L.endless)record();
  const n=Math.floor((G.L.n+G.wave*(G.L.g||.7))*x),hpm=G.L.hp*(1+G.wave*.05)*(G.L.esc?1+(G.wave/G.L.esc)**2:1);
  for(let i=0;i<n;i++)G.sq.push({at:i*.5,t:i<Math.ceil(n*.6)?G.nx:G.L.types[Math.floor(rnd()*G.L.types.length)],hpm});
  pickNext();
@@ -442,7 +444,6 @@ const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function end(win){
  G.over=true;G.win=win;let pts=0;
  if(G.L.daily)dailyDone(win);
- if(G.L.endless&&!G.L.daily){G.rec=G.wave>(+save.endless||0);if(G.rec){save.endless=G.wave;store()}}
  if(win&&!G.L.daily){const old=save.goals[G.li]|0,now=goalsMet(),all=old|now;G.now=now;G.fresh=bits(all)-bits(old);G.stars=bits(now);
   pts=G.fresh;save.goals[G.li]=all;if(save.diff>(+save.dw[G.li]||0))save.dw[G.li]=save.diff;
   save.pts+=pts;save.done=Math.max(save.done,G.li+1);
