@@ -494,7 +494,7 @@ function showEnd(win,pts){
  <p>${win?(pts?`${pts==1?'A new star':pts+' new stars'}: <b>${pts} upgrade point${pts==1?'':'s'}</b>.`:bits(save.goals[G.li])<3?'No new star this time. Another goal often needs another plan.':'You have every star of this level.'):why[0]+(close?` The enemy base had only ${left}% left: so close!`:'')}</p>${win?'':`<p class="tip"><b>Try this:</b> ${why[1]}</p>`}
  <div class="stats"><span>Time<b>${fmt(G.t)}</b>${G.L.goals[0][0]=='t'?`<small>goal ${fmt(G.L.goals[0][1])}</small>`:''}</span><span>Waves<b>${G.wave}</b></span><span>Killed<b>${G.kills}</b></span><span>Lost<b>${G.lost}</b></span></div>
  ${win&&last?'<p><b>You have finished every level!</b></p>':''}${win&&newIn(G.li+1)=='king'?'<p>Someone is waiting for you in the next level. He wears a crown.</p>':win&&newIn(G.li+1)?'<p>Someone new joins you in the next level.</p>':''}
- <p class="acts">${win&&!last?`<button class="main" onclick="go(${G.li+1})">Next level</button>`:''}${win?`<button onclick="share(levelText(${G.li}),this)">Share</button>`:''}<button onclick="go(${G.li})">Again</button>${buyable()?'<button onclick="showCamp()">Army camp</button>':'<button onclick="showMenu()">Menu</button>'}</p>`;
+ <p class="acts">${win&&!last?`<button class="main" onclick="go(${G.li+1})">Next level</button>`:''}${win?`<button onclick="share(levelText(${G.li}),this)">Share</button>`:''}<button onclick="go(${G.li})">Again</button>${save.pts?'<button onclick="showCamp()">Army camp</button>':'<button onclick="showMenu()">Menu</button>'}</p>`;
  $('ov').style.display='block';
 }
 // the unit that level li introduces and you have not met yet (none in level 1: the tips there do that)

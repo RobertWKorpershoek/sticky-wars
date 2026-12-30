@@ -201,6 +201,6 @@ function campStep(dt){
 }
 // the way in from the menu: the whole camp as a small strip, as it looks now
 function campDoor(){
- const n=buyable();return`<button class="door" onclick="showCamp()"><canvas id="strip" aria-hidden="true"></canvas><span><b>Army camp</b><small>${n?`${pts(save.pts)} to spend`:'Spend your points on upgrades here'}</small><i>›</i></span></button>`;
+ const n=buyable();return`<button class="door" onclick="showCamp()"><canvas id="strip" aria-hidden="true"></canvas><span><b>Army camp</b><small>${n?`${pts(save.pts)} to spend`:save.pts?`${pts(save.pts)} saved, the next upgrade costs more`:'Spend your points on upgrades here'}</small><i>›</i></span></button>`;
 }
 function drawDoor(){const c=$('strip');if(c)drawSpots(c,c.clientWidth<500?4:8,CG+8,1)}

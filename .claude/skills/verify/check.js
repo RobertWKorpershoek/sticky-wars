@@ -188,6 +188,11 @@ async function browser(){
   T('twee koningen',!broer.length,broer.join(', '));
   // who had won everything before there were more levels keeps Endless and can go on with level 10
   T('oude save: Endless open en level 10 speelbaar',await p.evaluate(()=>{const d=save.done;save.done=9;showMenu();const b=[...document.querySelectorAll('#ovin .row button')],f=n=>b.find(x=>x.getAttribute('onclick')==`go(${n})`),r=!f(LEVELS.length).disabled&&!f(9).disabled&&f(10).disabled;start(LEVELS.length);const e=G.L.endless&&elv()==9;save.done=d;$('ov').style.display='none';return r&&e}));
+  // points from the new levels buy upgrades, and the way to the camp stays when you are still saving
+  T('punten van level 10 zijn upgrades',await p.evaluate(()=>{const old=JSON.stringify(save),o=[];save.done=9;save.pts=0;save.diff=0;save.goals={};save.meta={dmg:3,hp:3,bty:3,inc:3,cu:3,gold:2,kn:2,cb:2};
+   const win=(t,l)=>{start(9);G.t=t;G.lost=l;G.eb=0;update(.05);showEnd(true,1);return $('ovin').textContent.includes('Army camp')};
+   o.push(win(900,99),save.pts==1);showMenu();o.push($('ovin').textContent.includes('1 point saved'));o.push(win(100,0),save.pts==3);showCamp();$('kbuy').click();o.push(save.pts==1,M('gold')==3);
+   save=JSON.parse(old);store();camp=null;$('ov').style.display='none';return o.every(Boolean)}));
   // the defeat screen has an answer for every way to lose
   T('uitleg bij elke nederlaag',await p.evaluate(()=>{for(let i=0;i<LEVELS.length;i++)for(const by of[{},{cat:9},{king:9},{sword:9}])for(const t of[20,130,300,600])for(const x of[0,1])for(const kb of[{},{rider:20},{mage:20},{spear:20},{archer:20}]){
     start(i);Object.assign(G,{t,by,kb,lost:30,boss:x,miss:x,cn:x*4,gold:x*900,wave:x*20});G.b.tower=x*3;if(x)spawn(1,'king',1);const w=lossWhy();if(!w||w.length!=2||!w.every(s=>typeof s=='string'&&s.length>10))return false}return true}));
