@@ -47,6 +47,7 @@ const MEET={
 //  counter: hitting the enemy base sends an extra wave, cx times the normal size (at most every counter s)
 //  boss: {f,t} the Giant King comes when the enemy base drops under f of its HP, or at t s, whichever is first
 //  boss2: {f,dt} his brother comes under f, or dt s after the first one
+//  rival: the enemy plays the game himself instead of sending waves, see rival.js
 //  camps: groups of n enemies asleep at a random spot between a and b. A group wakes up when one of your units comes
 //  within WAKE, or when it gets hurt      fog: how far you see past your front unit      night: the fog is dark
 // goals: the second and third star; the first is for winning. [kind, value], see GOAL. They pull in different directions,
@@ -102,14 +103,17 @@ const LEVELS=[
   tip:'You see no further than your front line. Three camps are asleep out there, somewhere else every time. Try not to wake everybody at once.'},
  {name:'Two crowns',iv:16,n:4,g:.36,types:T6,sp:{giant:5,cat:5},et:3,hp:3.3,base:7000,gold:500,goals:[['t',330],['miss',4]],
   boss:{f:.6,t:330},boss2:{f:.3,dt:75},
-  tip:'The Giant King comes when the enemy base drops below 60%, or at 5:30. He has a brother, who comes below 30%, or 75 seconds later. They do not take turns politely.'}
+  tip:'The Giant King comes when the enemy base drops below 60%, or at 5:30. He has a brother, who comes below 30%, or 75 seconds later. They do not take turns politely.'},
+ {name:'The rival',iv:1e9,n:0,types:T6,et:1,hp:1,base:4500,gold:400,goals:[['t',240],['tower',0]],
+  rival:{gold:700,inc:2.4,hpm:2.65,eye:.7,nerve:1.1},
+  tip:'No waves today. This one has gold of his own: he buys, builds, saves up and picks his moment. Whatever he builds, you can break.'}
 ];
 const KING_LI=8,ENDLESS_FROM=9; // the level where you first meet the king, and the levels to win before Endless opens
 // endless mode (after level 9): the enemy base cannot fall, survive as many waves as you can. Record in save.endless
 const ENDLESS={name:'Endless',endless:1,el:9,iv:15,n:4,g:.5,types:T6,sp:{giant:4,cat:5},et:4,hp:1.7,base:1e9,gold:350};
 // The catapult stops at x<=615; towers stand at x=180/235/290/345 (range 260, with research 364), so only towers 3 and 4 reach it
 const WARN={king:'The Giant King!',giant:'A Giant approaches! Slow, but very strong.',cat:'A Catapult! It shells your base from beyond your towers: attack it, or build at least 3 towers and research Towers +40% range.'};
-// permanent upgrades: one star is one point, so there are 33. Six ranks each, the next one costs RANK[current rank] points
+// permanent upgrades: one star is one point, so there are 36. Six ranks each, the next one costs RANK[current rank] points
 // (12 for a full upgrade): you cannot have everything, so what you leave out matters too.
 // A rank that costs more also does more (WORTH, in first ranks), so going deep is as good a plan as spreading out.
 // STEP: what the first rank is worth, in the units the formulas use (see P). The daily challenge gives everybody DCAMP units
@@ -179,9 +183,9 @@ const P=k=>G&&G.L.daily?DCAMP:gives(k),rnd=()=>G.rng?G.rng():Math.random();
 function fresh(li){
  const L=levelOf(li),g={li,L,t:0,rng:L.daily?seeded(L.daily*40503+11):null,gold:L.gold+(L.daily?DCAMP:gives('gold'))*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
   mode:{},sm:{w:0,a:0},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},reach:null,
-  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,hitT:0,miss:0,bought:{},slam:null,bossT:0,woke:0,nx:'',bag:[],mf:0,front:0,kills:0,lost:0,seen:{},
+  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,hitT:0,miss:0,bought:{},slam:null,bossT:0,woke:0,R:null,nx:'',bag:[],mf:0,front:0,kills:0,lost:0,seen:{},
   pr:[],ft:[],dd:[],px:[],bx:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0,tip:0,tipT:0};
- for(const t of PU)g.mode[t]='attack';
+ for(const t of PU)g.mode[t]='attack';if(L.rival)g.R=rivalNew(L.rival);
  return g;
 }
 function start(li){
@@ -231,7 +235,7 @@ function pitch(id,x){const c=G.L.camps;for(let i=0;i<c.n;i++){spawn(1,G.L.types[
 function wake(id){for(const u of G.u)if(u.zz==id)u.zz=0;G.woke++;say(['','You woke up a camp!','Another camp is awake!','Everybody is awake now.'][G.woke]||'',2.5)}
 function sleepers(){for(const u of G.u)if(u.zz&&u.hp>0&&G.u.some(o=>!o.team&&o.hp>0&&Math.abs(o.x-u.x)<WAKE))wake(u.zz)}
 const elv=()=>G.L.el??G.li; // enemies get 5% stronger per level
-function dmgOf(u){let m=u.team==0?(1+.08*P('dmg'))*milM()*(1+.1*G.sm.w)*(G.L.ud||1):(1+elv()*.05)*dif().dmg;return UT[u.t].dmg*m}
+function dmgOf(u){let m=u.team==0?(1+.08*P('dmg'))*milM()*(1+.1*G.sm.w)*(G.L.ud||1):(1+elv()*.05)*dif().dmg*(G.R?1+.1*G.R.w:1);return UT[u.t].dmg*m}
 const milM=()=>1+(G.r.mil2?.2:0),ecoM=()=>1+(G.r.eco?.2:0)+(G.r.eco2?.2:0);
 function income(){return G.L.noInc?0:(7+3*G.b.market)*(1+.15*P('inc'))*ecoM()*(G.L.incM||1)}
 function kincome(){return(.4+1.5*G.b.library)*(1+.15*P('kn'))*(G.r.rsc?1.3:1)*(G.L.knM||1)}
@@ -265,7 +269,7 @@ function update(dt){
  if(!G||G.over)return;
  G.t+=dt;G.gold+=income()*dt;G.kn+=kincome()*dt;
  G.ab=Math.max(0,G.ab-dt);tips(dt);G.rain=Math.max(0,G.rain-dt);
- if((G.wt-=dt)<=0)wave();
+ if(G.R)rivalStep(dt);else if((G.wt-=dt)<=0)wave();
  twists(dt);achStep();
  for(const s of G.sq)if((s.at-=dt)<=0)spawn(1,s.t,s.hpm);prune(G.sq,queued);
  for(const k of['barracks','range']){const c=G.b[k];if(c){G.bt[k]=Math.min(7,G.bt[k]+dt*c);if(G.bt[k]>=7&&army()<CAP){G.bt[k]=0;spawn(0,k=='barracks'?'sword':'archer')}}}
@@ -314,11 +318,13 @@ function twistTxt(){
 // enemy that comes within ZONE of the line, shooters and monks stay behind the front fighter, and all return afterwards
 const RANK_X={sword:4,shield:12,spear:-8,rider:-40,archer:-82,mage:-106,monk:-146},ZONE=190;
 const post=u=>HOLD+RANK_X[u.t]-(u.y%9); // y differs per unit, so a rank does not stand on one spot
+// the rival's units at home do the same, seen in the mirror
 function holdMove(u,d,tgt,near,dt){
- const back=d.heal||d.shot,on=G.foeX<HOLD+ZONE;let to=post(u);
- if(on&&d.heal)to=Math.max(to,G.mf-90);
- else if(on&&tgt&&tgt.x<HOLD+ZONE){if(back)to=Math.max(to,G.mf-(u.t=='mage'?56:38));else if(near)return;else to=tgt.x-(d.rng-4)*Math.sign(tgt.x-u.x||1)}
- const dx=to-u.x,st=d.spd*(G.L.spd||1)*dt;if(Math.abs(dx)>3)u.x+=Math.sign(dx)*Math.min(st,Math.abs(dx));
+ const R=u.team?G.R:null,m=x=>R?mirror(x):x,Z=R?R.zone:ZONE,mf=R?R.mf:G.mf,tx=tgt?m(tgt.x):0,x=m(u.x);
+ const back=d.heal||d.shot,on=(R?R.foeX:G.foeX)<HOLD+Z;let to=post(u);
+ if(on&&d.heal)to=Math.max(to,mf-90);
+ else if(on&&tgt&&tx<HOLD+Z){if(back)to=Math.max(to,mf-(u.t=='mage'?56:38));else if(near)return;else to=tx-(d.rng-4)*Math.sign(tx-x||1)}
+ const dx=to-x,st=d.spd*(G.L.spd||1)*dt;if(Math.abs(dx)>3)u.x+=(R?-1:1)*Math.sign(dx)*Math.min(st,Math.abs(dx));
 }
 // the slam of the Giant King; true while he is busy with it
 function slam(u,dt){
@@ -350,17 +356,18 @@ function act(u,dt){
  let back=false;if(u.team&&u.t=='rider'&&!pr&&tgt&&tgt.x>u.x&&best<320){pr=tgt;back=true}
  const bx=u.team?PB:EB,baseD=Math.abs(bx-u.x);
  const near=!d.siege&&tgt&&best<=rng,inR=near,baseIn=baseD<=rng+25&&!back;
- const hold=u.team==0&&G.mode[u.t]=='hold';
+ const hold=u.team==0?G.mode[u.t]=='hold':!!G.R&&!u.go,wall=G.R&&!u.team&&!near&&!pr?rivalWall(u,rng):null;
  if(d.heal){if(u.cd<=0&&pat){u.cd=d.cd;u.at=1;pat.hp=Math.min(pat.max,pat.hp+d.heal);G.ft.push({x:pat.x,y:pat.y,s:'+',c:'#1a9c3a',k:.7});sfx('heal',u.x)}}
- else if(u.cd<=0&&(inR||baseIn)){
+ else if(u.cd<=0&&(inR||baseIn||wall)){
   u.cd=d.cd;u.at=1;const dm=dmgOf(u);
   if(d.siege)shoot(u,bx,null,dm,1);
   else if(inR){{const m=vs(u.t,tgt.t);hit(tgt,dm*m,d.shot,u.t);if(G.L.leech)u.hp=Math.min(u.max,u.hp+dm*m*G.L.leech);spark(tgt,m)}if(d.splash)for(const o of G.u)if(o!=tgt&&o.team!=u.team&&Math.abs(o.x-tgt.x)<d.splash)hit(o,dm*.6*vs(u.t,o.t),d.shot,u.t);
    if(d.shot)shoot(u,tgt.x,tgt);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
+  else if(wall){hitWall(wall,dm);if(d.shot)shoot(u,wall.x,null,0);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
   else{if(u.team)pbHit(dm,u.t);else ebHit(dm);if(d.shot)shoot(u,bx,null,0,1);else baseHit(u.team);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
  }
  // monks only advance behind the front line
- const stop=near||baseIn||(d.heal&&u.team==0&&G.front<u.x+30);
+ const stop=near||baseIn||(wall&&!d.heal)||(d.heal&&u.team==0&&G.front<u.x+30);
  if(hold)holdMove(u,d,tgt,near,dt);
  else if(!stop)u.x+=(pr?Math.sign(pr.x-u.x):dir)*d.spd*(G.L.spd||1)*dt*(u.team==1?.9:1);
  // animation state: walk phase, walk amount, attack swing, hit flash
@@ -411,7 +418,7 @@ function hit(o,dm,ranged,by){
  o.hp-=dm;if(!ranged)o.fl=.12;if(o.zz)wake(o.zz);
  if(o.hp<=0&&!o.dead){o.dead=1;
   if(o.team==1){const g=UT[o.t].bounty*(G.L.bty||BTY)*(1+.1*P('bty'))*ecoM();G.gold+=g;G.kills++;G.ft.push({x:o.x,y:o.y,s:'+'+Math.round(g),c:'#9a6b00',k:1})}
-  else{G.lost++;if(by&&vs(by,o.t)>1)G.kb[by]=(G.kb[by]||0)+1}}
+  else{G.lost++;if(G.R)G.R.gold+=UT[o.t].bounty*BTY;if(by&&vs(by,o.t)>1)G.kb[by]=(G.kb[by]||0)+1}}
 }
 function cast(){
  if(!G||G.over||G.ab>0)return;
@@ -466,6 +473,7 @@ function lossWhy(){
  if(share('cat')>.35)return[`Catapults did ${Math.round(100*share('cat'))}% of the damage to your base, from beyond your towers.`,'Send your units at them as soon as one approaches, or build 3 towers and research Towers +40% range.'];
  if(L.boss&&G.boss&&(share('king')>.2||G.u.some(u=>u.t=='king'&&u.hp>0)))return G.miss?['The Giant King was too strong for your army.',`Keep the enemy base above ${100*L.boss.f}% until you have about 30 units and Military II. Then push through in one go.`]:['The club of the Giant King kept hitting your whole army.','When he lifts it, you want to be somewhere else.'];
  if(G.woke>=2)return['The camps you woke up came for you together.','Wake one at a time. A single unit is enough for that, and your towers are good at receiving guests.'];
+ if(L.rival)return G.R.lost<2?['He had time to build whatever he wanted.','His Markets pay for all of it, and they stand in front of his base. Right after a failed attack nobody is home.']:['He picked the moment when your army was small or far away.','He counts your units and towers before he marches. Give him something to count.'];
  if(L.counter&&G.cn>=3)return[`Your attacks triggered ${G.cn} extra waves.`,'Stay on Hold until you have 25 units or more, then break through in one blow.'];
  if(L.survive)return[`You held out for ${fmt(G.t)} of ${fmt(L.survive)}.`,b.tower<4?`You had ${b.tower} of the 4 towers. Build them all and keep your units on Hold.`:'Keep everyone on Hold, and research Towers +30% dmg and the Monk.'];
  // half of your losses to one kind of enemy that beats what you built: a nudge, not the answer
@@ -492,7 +500,7 @@ function showEnd(win,pts){
  $('ovin').innerHTML=`<div class="hd"><h1>${win?'Victory!':'Defeat'}</h1><span>Level ${G.li+1}${save.diff?' · '+dif().n:''}</span></div>
  ${win?`<p class="stars" aria-label="${bits(save.goals[G.li])} of 3 stars">${starTxt(bits(save.goals[G.li]))}</p>${goalList(G.li,G.now)}`:''}
  <p>${win?(pts?`${pts==1?'A new star':pts+' new stars'}: <b>${pts} upgrade point${pts==1?'':'s'}</b>.`:bits(save.goals[G.li])<3?'No new star this time. Another goal often needs another plan.':'You have every star of this level.'):why[0]+(close?` The enemy base had only ${left}% left: so close!`:'')}</p>${win?'':`<p class="tip"><b>Try this:</b> ${why[1]}</p>`}
- <div class="stats"><span>Time<b>${fmt(G.t)}</b>${G.L.goals[0][0]=='t'?`<small>goal ${fmt(G.L.goals[0][1])}</small>`:''}</span><span>Waves<b>${G.wave}</b></span><span>Killed<b>${G.kills}</b></span><span>Lost<b>${G.lost}</b></span></div>
+ <div class="stats"><span>Time<b>${fmt(G.t)}</b>${G.L.goals[0][0]=='t'?`<small>goal ${fmt(G.L.goals[0][1])}</small>`:''}</span><span>${G.R?'Attacks':'Waves'}<b>${G.wave}</b></span><span>Killed<b>${G.kills}</b></span><span>Lost<b>${G.lost}</b></span></div>
  ${win&&last?'<p><b>You have finished every level!</b></p>':''}${win&&newIn(G.li+1)=='king'?'<p>Someone is waiting for you in the next level. He wears a crown.</p>':win&&newIn(G.li+1)?'<p>Someone new joins you in the next level.</p>':''}
  <p class="acts">${win&&!last?`<button class="main" onclick="go(${G.li+1})">Next level</button>`:''}${win?`<button onclick="share(levelText(${G.li}),this)">Share</button>`:''}<button onclick="go(${G.li})">Again</button>${save.pts?'<button onclick="showCamp()">Army camp</button>':'<button onclick="showMenu()">Menu</button>'}</p>`;
  $('ov').style.display='block';
