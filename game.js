@@ -46,6 +46,9 @@ const MEET={
 //  etd: enemy tower damage multiplier                                incM/knM/resM: income, Knowledge and research cost multipliers
 //  counter: hitting the enemy base sends an extra wave, cx times the normal size (at most every counter s)
 //  boss: {f,t} the Giant King comes when the enemy base drops under f of its HP, or at t s, whichever is first
+//  boss2: {f,dt} his brother comes under f, or dt s after the first one
+//  camps: groups of n enemies asleep at a random spot between a and b. A group wakes up when one of your units comes
+//  within WAKE, or when it gets hurt      fog: how far you see past your front unit      night: the fog is dark
 // goals: the second and third star; the first is for winning. [kind, value], see GOAL. They pull in different directions,
 // so you usually need another plan for each, and they add up over several games
 const GOAL={
@@ -93,13 +96,20 @@ const LEVELS=[
   tip:'Every time you hit the enemy base, the enemy sends an extra big wave (at most every 12 s). Break through in one blow. New: the Catapult, which shells your base from beyond your towers.'},
  {name:'Final battle',iv:16,n:4,g:.37,types:T6,sp:{giant:4,cat:4},et:2,hp:2.65,base:5200,gold:400,goals:[['t',345],['miss',2]],
   siege:{dur:45,iv:9,n:3},boss:{f:.4,t:420},
-  tip:'First an attack, then the Giant King: he comes when the enemy base drops below 40%, or at 7:00. Too early and you wake him, too late and he comes anyway. Be ready.'}
+  tip:'First an attack, then the Giant King: he comes when the enemy base drops below 40%, or at 7:00. Too early and you wake him, too late and he comes anyway. Be ready.'},
+ {name:'Night',iv:17,n:4,g:.4,types:T6,sp:{giant:5},et:2,hp:3.2,base:4800,gold:400,goals:[['t',225],['lost',50]],
+  night:1,fog:190,camps:{n:9,hpm:1.2,at:[[950,1150],[1300,1500],[1650,1850]]},
+  tip:'You see no further than your front line. Three camps are asleep out there, somewhere else every time. Try not to wake everybody at once.'},
+ {name:'Two crowns',iv:16,n:4,g:.36,types:T6,sp:{giant:5,cat:5},et:3,hp:3.3,base:7000,gold:500,goals:[['t',330],['miss',4]],
+  boss:{f:.6,t:330},boss2:{f:.3,dt:75},
+  tip:'The Giant King comes when the enemy base drops below 60%, or at 5:30. He has a brother, who comes below 30%, or 75 seconds later. They do not take turns politely.'}
 ];
+const KING_LI=8,ENDLESS_FROM=9; // the level where you first meet the king, and the levels to win before Endless opens
 // endless mode (after level 9): the enemy base cannot fall, survive as many waves as you can. Record in save.endless
-const ENDLESS={name:'Endless',endless:1,iv:15,n:4,g:.5,types:T6,sp:{giant:4,cat:5},et:4,hp:1.7,base:1e9,gold:350};
+const ENDLESS={name:'Endless',endless:1,el:9,iv:15,n:4,g:.5,types:T6,sp:{giant:4,cat:5},et:4,hp:1.7,base:1e9,gold:350};
 // The catapult stops at x<=615; towers stand at x=180/235/290/345 (range 260, with research 364), so only towers 3 and 4 reach it
 const WARN={king:'The Giant King!',giant:'A Giant approaches! Slow, but very strong.',cat:'A Catapult! It shells your base from beyond your towers: attack it, or build at least 3 towers and research Towers +40% range.'};
-// permanent upgrades: one star is one point, so there are 27. Six ranks each, the next one costs RANK[current rank] points
+// permanent upgrades: one star is one point, so there are 33. Six ranks each, the next one costs RANK[current rank] points
 // (12 for a full upgrade): you cannot have everything, so what you leave out matters too.
 // A rank that costs more also does more (WORTH, in first ranks), so going deep is as good a plan as spreading out.
 // STEP: what the first rank is worth, in the units the formulas use (see P). The daily challenge gives everybody DCAMP units
@@ -169,13 +179,14 @@ const P=k=>G&&G.L.daily?DCAMP:gives(k),rnd=()=>G.rng?G.rng():Math.random();
 function fresh(li){
  const L=levelOf(li),g={li,L,t:0,rng:L.daily?seeded(L.daily*40503+11):null,gold:L.gold+(L.daily?DCAMP:gives('gold'))*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
   mode:{},sm:{w:0,a:0},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},reach:null,
-  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,hitT:0,miss:0,bought:{},slam:null,nx:'',bag:[],mf:0,front:0,kills:0,lost:0,seen:{},
+  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,hitT:0,miss:0,bought:{},slam:null,bossT:0,woke:0,nx:'',bag:[],mf:0,front:0,kills:0,lost:0,seen:{},
   pr:[],ft:[],dd:[],px:[],bx:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0,tip:0,tipT:0};
  for(const t of PU)g.mode[t]='attack';
  return g;
 }
 function start(li){
  achNew=[]; if(coach)coachEnd(); camp=null; G=fresh(li);const L=G.L;CAP=L.cap||50;if(L.rain)G.ab=L.rain;DEMO=null;
+ if(L.camps)L.camps.at.forEach(([a,b],i)=>pitch(i+1,a+rnd()*(b-a)));
  pickNext();cam=0;camV=0;PZ=false;$('ov').style.display='none';ui();labels();
  if(L.tip)say(L.tip,8);
  if(L.endless&&!L.daily)say('Endless: the enemy base cannot fall. Survive as many waves as you can. Record: '+(+save.endless||0)+' waves.',6);
@@ -214,6 +225,11 @@ function spawn(team,t,hpm=1){
  G.u.push({team,t,x:team?EB-30:PB+30,hp,max:hp,cd:0,y:Math.random()*30,dm:hpm,ph:0,ma:0,at:0,fl:0});
  if(team&&d.foe&&!G.seen[t]){G.seen[t]=1;say(WARN[t]+(t!='king'?'':G.L.endless?' Beat him, or he walks right into your base.':' Beat him and break the base.'))}
 }
+// Night: a camp of sleeping enemies (u.zz: number of the camp, u.zl: the one you hear snoring)
+const WAKE=130;
+function pitch(id,x){const c=G.L.camps;for(let i=0;i<c.n;i++){spawn(1,G.L.types[Math.floor(rnd()*G.L.types.length)],G.L.hp*c.hpm);const u=G.u[G.u.length-1];u.x=x+i*14;u.zz=id;u.zl=i==0}}
+function wake(id){for(const u of G.u)if(u.zz==id)u.zz=0;G.woke++;say(['','You woke up a camp!','Another camp is awake!','Everybody is awake now.'][G.woke]||'',2.5)}
+function sleepers(){for(const u of G.u)if(u.zz&&u.hp>0&&G.u.some(o=>!o.team&&o.hp>0&&Math.abs(o.x-u.x)<WAKE))wake(u.zz)}
 const elv=()=>G.L.el??G.li; // enemies get 5% stronger per level
 function dmgOf(u){let m=u.team==0?(1+.08*P('dmg'))*milM()*(1+.1*G.sm.w)*(G.L.ud||1):(1+elv()*.05)*dif().dmg;return UT[u.t].dmg*m}
 const milM=()=>1+(G.r.mil2?.2:0),ecoM=()=>1+(G.r.eco?.2:0)+(G.r.eco2?.2:0);
@@ -270,7 +286,7 @@ function update(dt){
  G.pbf-=dt;G.ebf-=dt;
 }
 function twists(dt){
- const L=G.L;G.ccd-=dt;
+ const L=G.L;G.ccd-=dt;if(L.camps)sleepers();
  if(L.siege&&G.t<L.siege.dur&&(G.st-=dt)<=0){G.st=L.siege.iv;const st=L.siege.types||L.types;
   for(let i=0;i<L.siege.n;i++)G.sq.push({at:i*.5,t:st[Math.floor(rnd()*st.length)],hpm:L.hp})}
  if(L.deadline){const left=L.deadline-G.t;
@@ -280,7 +296,8 @@ function twists(dt){
    const a=L.army;for(let i=0;i<a.n;i++)G.sq.push({at:i*.35,t:a.types[i%a.types.length],hpm:L.hp*a.hpm})}}
  if(L.boss&&!G.boss){const left=L.boss.t-G.t;
   if(G.warn==0&&left<=60){G.warn=1;say('The Giant King comes in 1 minute.',3)}
-  if(G.eb<G.ebMax*L.boss.f||left<=0){G.boss=1;spawn(1,'king',L.hp);wave();say('The Giant King is coming!',3.5)}}
+  if(G.eb<G.ebMax*L.boss.f||left<=0){G.boss=1;G.bossT=G.t;spawn(1,'king',L.hp);wave();say('The Giant King is coming!',3.5)}}
+ else if(L.boss2&&G.boss==1&&(G.eb<G.ebMax*L.boss2.f||G.t-G.bossT>=L.boss2.dt)){G.boss=2;spawn(1,'king',L.hp);wave();say('His brother is here. Same crown, same club.',3.5)}
  if(L.survive&&G.t>=L.survive&&G.pb>0)end(true);
 }
 // what the HUD shows about the level twist (empty when there is nothing to count down)
@@ -290,6 +307,7 @@ function twistTxt(){
  if(L.deadline&&G.t<L.deadline)return'main army '+fmt(L.deadline-G.t);
  if(L.survive)return'hold '+fmt(Math.max(0,L.survive-G.t));
  if(L.boss&&!G.boss)return'king '+fmt(Math.max(0,L.boss.t-G.t));
+ if(L.boss2&&G.boss==1)return'brother '+fmt(Math.max(0,L.boss2.dt-G.t+G.bossT));
  return'';
 }
 // Hold is a formation: fighters in front, riders beside them, shooters behind, monks at the back. Everybody goes for an
@@ -312,12 +330,13 @@ function slam(u,dt){
   G.px.push({x:(S.a+S.b)/2,y:GY+20,k:.4});sfx('boom',u.x);
   if(n<=1){G.miss++;u.st=SLAM.stuck;if(!G.demo)say(G.miss==1?'Missed! His club is stuck. Now!':'Missed!',2)}else u.st=.7;
   return true}
- if((u.sc=(u.sc??2)-dt)<=0&&G.u.some(o=>!o.team&&o.hp>0&&u.x-o.x<SLAM.r-25&&o.x<u.x+20)){
+ // one club at a time (there is one G.slam): a second king waits for his turn
+ if((u.sc=(u.sc??2)-dt)<=0&&!G.slam&&G.u.some(o=>!o.team&&o.hp>0&&u.x-o.x<SLAM.r-25&&o.x<u.x+20)){
   // below half his HP he is angry and faster
   u.sl=u.hp<u.max*.5?SLAM.warn*.85:SLAM.warn;G.slam={a:u.x-SLAM.r,b:u.x+25,T:u.sl,u};sfx('spell',u.x);return true}
  return false}
 function act(u,dt){
- const d=UT[u.t],dir=u.team?-1:1,rng=d.rng,ox=u.x;u.cd-=dt;
+ if(u.zz)return;const d=UT[u.t],dir=u.team?-1:1,rng=d.rng,ox=u.x;u.cd-=dt;
  if(u.t=='king'&&slam(u,dt)){u.ma*=.8;if(u.fl>0)u.fl-=dt;return}
  // run for it: a group on Hold leaves the red patch
  if(G.slam&&!u.team&&G.mode[u.t]=='hold'&&u.x>G.slam.a-12&&u.x<G.slam.b+12){u.x-=d.spd*1.3*(G.L.spd||1)*dt;u.ph+=d.spd*(G.L.spd||1)*dt*.16;u.ma+=(1-u.ma)*Math.min(1,dt*8);if(u.fl>0)u.fl-=dt;return}
@@ -389,7 +408,7 @@ function baseHit(team){if(team)G.pbf=.12;else G.ebf=.12}
 function spark(o,m){if(m!=1&&G.bx.length<12)G.bx.push({x:o.x,y:o.y-(m>1?18:16),b:m>1,k:.3})}
 function hit(o,dm,ranged,by){
  if(o.st>0)dm*=2;if(G.L.dm)dm*=G.L.dm;
- o.hp-=dm;if(!ranged)o.fl=.12;
+ o.hp-=dm;if(!ranged)o.fl=.12;if(o.zz)wake(o.zz);
  if(o.hp<=0&&!o.dead){o.dead=1;
   if(o.team==1){const g=UT[o.t].bounty*(G.L.bty||BTY)*(1+.1*P('bty'))*ecoM();G.gold+=g;G.kills++;G.ft.push({x:o.x,y:o.y,s:'+'+Math.round(g),c:'#9a6b00',k:1})}
   else{G.lost++;if(by&&vs(by,o.t)>1)G.kb[by]=(G.kb[by]||0)+1}}
@@ -445,7 +464,8 @@ function lossWhy(){
  if(L.siege&&G.t<L.siege.dur+25)return['Your base fell during the siege.','Buy two towers and some units first, put everyone on Hold, and only then work on your economy.'];
  if(L.deadline&&G.t>=L.deadline)return['The main army arrived before you broke the enemy base.','Build one Market and one Barracks, and attack around 1:40 with everything you have.'];
  if(share('cat')>.35)return[`Catapults did ${Math.round(100*share('cat'))}% of the damage to your base, from beyond your towers.`,'Send your units at them as soon as one approaches, or build 3 towers and research Towers +40% range.'];
- if(L.boss&&G.boss&&(share('king')>.2||G.u.some(u=>u.t=='king'&&u.hp>0)))return G.miss?['The Giant King was too strong for your army.','Keep the enemy base above 40% until you have about 30 units and Military II. Then push through in one go.']:['The club of the Giant King kept hitting your whole army.','When he lifts it, you want to be somewhere else.'];
+ if(L.boss&&G.boss&&(share('king')>.2||G.u.some(u=>u.t=='king'&&u.hp>0)))return G.miss?['The Giant King was too strong for your army.',`Keep the enemy base above ${100*L.boss.f}% until you have about 30 units and Military II. Then push through in one go.`]:['The club of the Giant King kept hitting your whole army.','When he lifts it, you want to be somewhere else.'];
+ if(G.woke>=2)return['The camps you woke up came for you together.','Wake one at a time. A single unit is enough for that, and your towers are good at receiving guests.'];
  if(L.counter&&G.cn>=3)return[`Your attacks triggered ${G.cn} extra waves.`,'Stay on Hold until you have 25 units or more, then break through in one blow.'];
  if(L.survive)return[`You held out for ${fmt(G.t)} of ${fmt(L.survive)}.`,b.tower<4?`You had ${b.tower} of the 4 towers. Build them all and keep your units on Hold.`:'Keep everyone on Hold, and research Towers +30% dmg and the Monk.'];
  // half of your losses to one kind of enemy that beats what you built: a nudge, not the answer
@@ -473,12 +493,12 @@ function showEnd(win,pts){
  ${win?`<p class="stars" aria-label="${bits(save.goals[G.li])} of 3 stars">${starTxt(bits(save.goals[G.li]))}</p>${goalList(G.li,G.now)}`:''}
  <p>${win?(pts?`${pts==1?'A new star':pts+' new stars'}: <b>${pts} upgrade point${pts==1?'':'s'}</b>.`:bits(save.goals[G.li])<3?'No new star this time. Another goal often needs another plan.':'You have every star of this level.'):why[0]+(close?` The enemy base had only ${left}% left: so close!`:'')}</p>${win?'':`<p class="tip"><b>Try this:</b> ${why[1]}</p>`}
  <div class="stats"><span>Time<b>${fmt(G.t)}</b>${G.L.goals[0][0]=='t'?`<small>goal ${fmt(G.L.goals[0][1])}</small>`:''}</span><span>Waves<b>${G.wave}</b></span><span>Killed<b>${G.kills}</b></span><span>Lost<b>${G.lost}</b></span></div>
- ${win&&last?'<p><b>You have finished every level!</b></p>':''}${win&&newIn(G.li+1)=='king'?'<p>Someone is waiting for you in the last level. He wears a crown.</p>':win&&newIn(G.li+1)?'<p>Someone new joins you in the next level.</p>':''}
- <p class="acts">${win&&!last?`<button class="main" onclick="go(${G.li+1})">Next level</button>`:''}${win?`<button onclick="share(levelText(${G.li}),this)">Share</button>`:''}<button onclick="go(${G.li})">Again</button>${buyable()?'<button onclick="showCamp()">Army camp</button>':'<button onclick="showMenu()">Menu</button>'}</p>`;
+ ${win&&last?'<p><b>You have finished every level!</b></p>':''}${win&&newIn(G.li+1)=='king'?'<p>Someone is waiting for you in the next level. He wears a crown.</p>':win&&newIn(G.li+1)?'<p>Someone new joins you in the next level.</p>':''}
+ <p class="acts">${win&&!last?`<button class="main" onclick="go(${G.li+1})">Next level</button>`:''}${win?`<button onclick="share(levelText(${G.li}),this)">Share</button>`:''}<button onclick="go(${G.li})">Again</button>${save.pts?'<button onclick="showCamp()">Army camp</button>':'<button onclick="showMenu()">Menu</button>'}</p>`;
  $('ov').style.display='block';
 }
 // the unit that level li introduces and you have not met yet (none in level 1: the tips there do that)
-const newIn=li=>[...PU,'king'].find(t=>(t=='king'?LEVELS.length-1:UT[t].lv)==li&&MEET[t]&&!save.met[t]);
+const newIn=li=>[...PU,'king'].find(t=>(t=='king'?KING_LI:UT[t].lv)==li&&MEET[t]&&!save.met[t]);
 // every Start button: first meet the new unit (once), then play
 function go(li){
  const t=li<LEVELS.length&&li<=save.done?newIn(li):null;start(li);if(!t)return;
@@ -514,7 +534,7 @@ function showMenu(){
  <h2>Levels</h2>`;
  LEVELS.forEach((L,i)=>{const b=+save.best[i],lk=i>save.done;
   h+=`<div class="row${lk?' lk':''}"><span><b class="num">${i+1}</b>&nbsp; ${L.name}${i<save.done?` <span class="ok"><span class="st" aria-label="${bits(save.goals[i])} of 3 stars">${starTxt(bits(save.goals[i]))}</span>${+save.dw[i]?' '+DIFF[save.dw[i]].n:''}${b?' best '+fmt(b):''}</span>`:''}<small>${L.survive?'survive '+fmt(L.survive):'base '+L.base+' HP'}${lk?' · locked':''}</small>${L.tip&&!lk?`<small>${L.tip}</small>`:''}${lk?'':goalList(i)}</span><button ${lk?'disabled':''} onclick="go(${i})">Start</button></div>`});
- {const lk=save.done<LEVELS.length,r=+save.endless||0;
+ {const lk=save.done<ENDLESS_FROM,r=+save.endless||0;
   h+=`<div class="row${lk?' lk':''}"><span><b class="num">∞</b>&nbsp; Endless${r?` <span class="ok">record wave ${r}</span>`:''}<small>${lk?'Win level 9 first · locked':'The enemy base cannot fall: survive as many waves as you can'}</small></span><button ${lk?'disabled':''} onclick="go(${LEVELS.length})">Start</button></div>`}
  h+=`<p class="acts"><button onclick="if(confirm('Erase all progress?')){localStorage.removeItem(SKEY);save=loadSave();showMenu()}">Reset</button>${G&&!G.over?'<button class="main" onclick="$(\'ov\').style.display=\'none\'">Resume game</button>':''}</p>`;
  $('ovin').innerHTML=h;drawDoor();

@@ -1,6 +1,6 @@
 // Balance check: runs bots over all levels N times and prints win rate and average time of the wins.
 // Usage: node sim2.js [metaJSON | prof | half]
-//  prof: per level the upgrades a player has with three stars on every earlier level (L1 0 points ... L9 24);
+//  prof: per level the upgrades a player has with three stars on every earlier level (L1 0 points ... L11 30);
 //  half: the same with half those points (a player who spent badly or replays nothing)
 // env: N=runs per level (default 10), LV=only this level index, DBG=1 trace per 10 s (runs serially), J=worker threads,
 //      PRE=JS run before each level starts, for what-if tests (e.g. PRE="LEVELS[6].base=3500")
@@ -42,6 +42,7 @@ const smart=`
  if(L.survive){order=[['tower',1],['market',1],['tower',2],['library',1],['tower',3],['tower',4],['market',2],['market',3]];hold=true}
  if(L.et>=4){order=[['market',1],['library',1],['tower',1],['market',2],['market',3],['tower',2],['market',4],['market',5],['tower',3]];thr=Math.max(28,thr)}
  if(L.counter)thr=Math.max(26,thr);
+ if(L.camps)thr=Math.max(24,thr);
  if(L.boss)thr=G.boss?thr:(G.eb<G.ebMax*(L.boss.f+.15)?32:thr);
  let want=null;for(const [k,n] of order)if(bldOpen(k)&&G.b[k]<n){want=k;break}
  if(want&&G.gold>=bcost(want))buyB(want);

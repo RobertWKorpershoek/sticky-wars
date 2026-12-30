@@ -24,7 +24,7 @@ function ach(id){
 const achCount=()=>ACH.filter(a=>save.ach[a[0]]).length;
 // what follows from the save alone; also for who already had it before there were achievements
 function achSave(){
- const s=save,got=[];if(s.done>0)got.push('baby');if(+s.dw[LEVELS.length-1]>0)got.push('hard');if(LEVELS.every((L,i)=>(s.goals[i]&7)==7))got.push('stars');
+ const s=save,got=[];if(s.done>0)got.push('baby');if(+s.dw[KING_LI]>0)got.push('hard');if(LEVELS.every((L,i)=>(s.goals[i]&7)==7))got.push('stars');
  if(s.daily&&s.daily.wave>=25)got.push('stubborn');return got}
 // during the game: the biggest army so far, monks, and a king who misses
 function achStep(){

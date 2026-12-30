@@ -76,12 +76,13 @@ addEventListener('blur',()=>{keys={};mx=-1});
 // background hills (parallax 0.25) as a fixed polyline, built once
 const HILL=[];for(let x=0;x<=W*.6+1300;x+=40)HILL.push(GY-60-26*Math.sin(x*.008)-14*Math.sin(x*.023));
 function draw(){
- const t=G.t;
+ const t=G.t,night=G.L.night;
  ctx.setTransform(SC,0,0,SC,0,0);
  ctx.fillStyle=PAPER;ctx.fillRect(0,0,VW,GY);
+ if(night){ctx.fillStyle='#DCD5C8';ctx.fillRect(0,0,VW,GY);ctx.fillStyle='#fff';ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.beginPath();ctx.arc(VW*.45,78,20,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#DCD5C8';ctx.beginPath();ctx.arc(VW*.45+9,72,16,0,7);ctx.fill()}
  // clouds (parallax 0.5, drifting slowly)
  ctx.fillStyle='#fff';
- for(let i=0;i<6;i++){const cx=((i*430+t*5)%(W+400))-200-cam*.5,cy=40+(i%3)*30;if(cx<-100||cx>VW+100)continue;
+ if(!night)for(let i=0;i<6;i++){const cx=((i*430+t*5)%(W+400))-200-cam*.5,cy=40+(i%3)*30;if(cx<-100||cx>VW+100)continue;
   ctx.beginPath();ctx.ellipse(cx,cy,46,12,0,0,7);ctx.ellipse(cx+22,cy-8,26,10,0,0,7);ctx.fill()}
  ctx.fillStyle='#E9E2D4';ctx.beginPath();ctx.moveTo(0,GY);const h0=Math.floor(cam*.25/40);
  for(let i=h0;i<HILL.length&&i*40-cam*.25<VW+40;i++)ctx.lineTo(i*40-cam*.25,HILL[i]);
@@ -94,10 +95,10 @@ function draw(){
  for(const c of G.dd)if(c.x>cam-60&&c.x<cam+VW+60)corpse(c);
  ctx.globalAlpha=1;
  for(const u of G.u)if(u.x>cam-60&&u.x<cam+VW+60)unit(u);
- slamPatch();hpBars();projectiles();effects();kingBar();fog();
+ snore();slamPatch();hpBars();projectiles();effects();kingBar();fog();
  ctx.setTransform(SC,0,0,SC,0,0); // screen coordinates
  minimap();
- if(HUD.onField){const l=infoLines();ctx.textAlign='right';ctx.fillStyle=INK;for(let i=0;i<l.length;i++)ctx.fillText(l[i],VW-10,MM.y+MM.h+i*15*TS)}
+ if(HUD.onField){const l=infoLines();ctx.textAlign='right';if(night){const w=Math.max(...l.map(s=>ctx.measureText(s).width));ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(VW-14-w,MM.y+MM.h-12*TS,w+10,l.length*15*TS+2);}ctx.fillStyle=INK;for(let i=0;i<l.length;i++)ctx.fillText(l[i],VW-10,MM.y+MM.h+i*15*TS)}
  nextWave();goalStrip();message();banner();
  if(PZ&&!G.over){ctx.fillStyle='rgba(22,19,15,.45)';ctx.fillRect(0,0,VW,VH);ctx.fillStyle=PAPER;ctx.font='700 '+Math.round(40*Math.min(TS,1.6))+'px '+HEAD;ctx.textAlign='center';ctx.fillText('PAUSED',VW/2,VH/2+12)}
  hud();
@@ -254,7 +255,12 @@ function infoLines(){
 const sight=()=>G.L.fog?Math.max(PB+520,...G.u.filter(u=>!u.team).map(u=>u.x+G.L.fog)):1e9;
 function fog(){
  const x=sight();if(x>cam+VW)return;
- for(let i=0;i<4;i++){ctx.globalAlpha=.3+.23*i;ctx.fillStyle='#D8D1C3';const a=x-90+i*30;ctx.fillRect(a,0,30*(i<3)+(i==3)*(cam+VW-a+60),GY+80)}
+ for(let i=0;i<4;i++){ctx.globalAlpha=i<3?.3+.23*i:1;ctx.fillStyle=G.L.night?'#2B2721':'#D8D1C3';const a=x-90+i*30;ctx.fillRect(a,0,30*(i<3)+(i==3)*(cam+VW-a+60),GY+80)}
+ ctx.globalAlpha=1}
+// a camp that sleeps: z's above it, in the light of your own men
+function snore(){
+ if(!G.L.camps)return;ctx.font='700 '+Math.round(15*TS)+'px '+HEAD;ctx.textAlign='center';ctx.fillStyle=INK;
+ for(const u of G.u)if(u.zl&&u.zz)for(let i=0;i<3;i++){const p=(G.t*.5+i/3)%1;ctx.globalAlpha=1-p;ctx.fillText('z',u.x+p*22,GY-34-p*34)}
  ctx.globalAlpha=1}
 // scouts: the figure that leads the next wave, top right, under the level text. What to do about it is up to the player
 function nextWave(){
