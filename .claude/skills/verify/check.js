@@ -188,6 +188,17 @@ async function browser(){
   T('twee koningen',!broer.length,broer.join(', '));
   // who had won everything before there were more levels keeps Endless and can go on with level 10
   T('oude save: Endless open en level 10 speelbaar',await p.evaluate(()=>{const d=save.done;save.done=9;showMenu();const b=[...document.querySelectorAll('#ovin .row button')],f=n=>b.find(x=>x.getAttribute('onclick')==`go(${n})`),r=!f(LEVELS.length).disabled&&!f(9).disabled&&f(10).disabled;start(LEVELS.length);const e=G.L.endless&&elv()==9;save.done=d;$('ov').style.display='none';return r&&e}));
+  // the rival: spends only what he has, saves up and marches, comes home, and his buildings can be broken for good
+  const rivaal=await p.evaluate(()=>{const bad=[],put=(m,t,x,h=9)=>{spawn(m,t,h);const u=G.u[G.u.length-1];u.x=x;return u},run=n=>{for(let i=0;i<n&&!G.over;i++)update(.05)};
+   start(11);G.pb=G.pbMax=1e9;let min=1e9,big=0,march=0,t0=0;for(let i=0;i<4000;i++){update(.05);min=Math.min(min,G.R.gold);big=Math.max(big,G.R.b.length);if(G.wave&&!march){march=G.u.filter(u=>u.go).length;t0=G.t}if(G.wave==1)for(const u of G.u)if(u.go)u.hp=0}
+   if(min<0)bad.push('koopt op de pof');if(big<5||G.etcd.length<3)bad.push('kamp groeit niet');if(march<7)bad.push('valt niet met een groep aan');if(t0<60)bad.push('valt te vroeg aan');if(G.wave<2)bad.push('valt maar een keer aan');if(rArmy()>CAP)bad.push('te veel units');if(![G.R.gold,...G.u.map(u=>u.x)].every(Number.isFinite))bad.push('NaN');
+   const quiet=()=>{start(11);G.R.think=1e9;G.R.gold=0;G.ab=99};
+   quiet();const h=put(1,'sword',EB-600);run(300);if(Math.abs(h.x-(EB-200))>30)bad.push('gaat niet naar huis: '+Math.round(h.x));
+   quiet();G.R.gold=1e4;rivalBuild('market');rivalBuild('barracks');const inc=rIncome(),w=G.R.b[0];G.R.gold=0;G.etcd=[];cam=W-VW;draw();for(let i=0;i<8;i++)put(0,'sword',w.x-300,50);G.gold=0;const g=G.gold;for(let i=0;i<1500&&G.R.b.length>1;i++)update(.05);if(G.R.b.length>1||rIncome()>=inc&&G.R.b.every(b=>b.k!='market'))bad.push('gebouw gaat niet stuk');draw();
+   quiet();G.R.gold=1e4;rivalBuild('market');G.etcd=[];const d=put(1,'sword',EB-200,50),a=put(0,'archer',G.R.b[0].x-160,50);G.u.forEach(u=>u.cd=0);run(100);if(d.x>EB-230)bad.push('verdedigt zijn kamp niet');
+   start(8);if(G.R)bad.push('rivaal in een ander level');return bad});
+  T('rivaal speelt mee',!rivaal.length,rivaal.join(', '));
+  await p.evaluate(()=>{start(11);G.pb=G.pbMax=1e9;setMode('all','hold');G.gold=3000;for(let i=0;i<9;i++)buyU(['sword','archer'][i%2]);while(G.t<75&&!G.wave)update(.05);G.pb=G.pbMax=1000;G.msg=null;G.reach=null;tab('buy');coach=1;cam=EB-VW+60;clampCam();$('ov').style.display='none'});await p.waitForTimeout(150);await shot('10-rivaal');await p.evaluate(()=>{coach=null});
   // points from the new levels buy upgrades, and the way to the camp stays when you are still saving
   T('punten van level 10 zijn upgrades',await p.evaluate(()=>{const old=JSON.stringify(save),o=[];save.done=9;save.pts=0;save.diff=0;save.goals={};save.meta={dmg:3,hp:3,bty:3,inc:3,cu:3,gold:2,kn:2,cb:2};
    const win=(t,l)=>{start(9);G.t=t;G.lost=l;G.eb=0;update(.05);showEnd(true,1);return $('ovin').textContent.includes('Army camp')};
