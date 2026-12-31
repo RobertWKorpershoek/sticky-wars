@@ -105,8 +105,8 @@ const LEVELS=[
   boss:{f:.6,t:330},boss2:{f:.3,dt:75},
   tip:'The Giant King comes when the enemy base drops below 60%, or at 5:30. He has a brother, who comes below 30%, or 75 seconds later. They do not take turns politely.'},
  {name:'The rival',iv:1e9,n:0,types:T6,et:1,hp:1,base:4500,gold:400,goals:[['t',240],['tower',0]],
-  rival:{gold:700,inc:2.4,hpm:2.65,eye:.7,nerve:1.1},
-  tip:'No waves today. This one has gold of his own: he buys, builds, saves up and picks his moment. Whatever he builds, you can break.'}
+  rival:{gold:700,inc:2.7,hpm:2.9,eye:.85,nerve:1.1,guard:.25},
+  tip:'No waves today. This one has gold of his own: he buys, builds, saves up and picks his moment. Whatever he builds, you can break. He has the same plans for yours.'}
 ];
 const KING_LI=8,ENDLESS_FROM=9; // the level where you first meet the king, and the levels to win before Endless opens
 // endless mode (after level 9): the enemy base cannot fall, survive as many waves as you can. Record in save.endless
@@ -183,7 +183,7 @@ const P=k=>G&&G.L.daily?DCAMP:gives(k),rnd=()=>G.rng?G.rng():Math.random();
 function fresh(li){
  const L=levelOf(li),g={li,L,t:0,rng:L.daily?seeded(L.daily*40503+11):null,gold:L.gold+(L.daily?DCAMP:gives('gold'))*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
   mode:{},sm:{w:0,a:0},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},reach:null,
-  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,hitT:0,miss:0,bought:{},slam:null,bossT:0,woke:0,R:null,nx:'',bag:[],mf:0,front:0,kills:0,lost:0,seen:{},
+  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,hitT:0,miss:0,bought:{},slam:null,bossT:0,woke:0,R:null,own:[],tw:[],ruin:{},razed:0,nx:'',bag:[],mf:0,front:0,kills:0,lost:0,seen:{},
   pr:[],ft:[],dd:[],px:[],bx:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0,tip:0,tipT:0};
  for(const t of PU)g.mode[t]='attack';if(L.rival)g.R=rivalNew(L.rival);
  return g;
@@ -201,7 +201,7 @@ const ucost=t=>Math.round(cm('cu',UT[t].cost)*(G.L.uc||1));
 // fastest way through every level); Markets 45% (stacking ten or more of them won every level, also on Extreem;
 // now the first 3-4 pay back fast and every next one is a real choice against an army now); towers +25%, the rest +30%
 const PROD={barracks:1.6,range:1.6,market:1.45};
-const bcost=k=>Math.round(cm('cb',BLD[k].cost)*(k=='tower'?1+.25*G.b.tower:PROD[k]?Math.pow(PROD[k],G.b[k]):1+.3*G.b[k]));
+const bcost=k=>Math.round(cm('cb',BLD[k].cost)*(k=='tower'?1+.25*G.b.tower:PROD[k]?Math.pow(PROD[k],G.b[k]):1+.3*G.b[k])*(G.ruin[k]?.5:1));
 // army limit: you can't buy units, and Barracks/Range pause, while you have CAP units on the field
 let CAP=50;const army=()=>{let n=0;for(const u of G.u)if(u.team==0&&u.hp>0)n++;return n};
 const met=t=>UT[t].lv<=G.li&&(!G.L.only||G.L.only.includes(t)); // introduced in this level or earlier; other units stay out of sight
@@ -317,13 +317,13 @@ function twistTxt(){
 // Hold is a formation: fighters in front, riders beside them, shooters behind, monks at the back. Everybody goes for an
 // enemy that comes within ZONE of the line, shooters and monks stay behind the front fighter, and all return afterwards
 const RANK_X={sword:4,shield:12,spear:-8,rider:-40,archer:-82,mage:-106,monk:-146},ZONE=190;
-const post=u=>HOLD+RANK_X[u.t]-(u.y%9); // y differs per unit, so a rank does not stand on one spot
+const post=u=>line(u.team)+RANK_X[u.t]-(u.y%9); // y differs per unit, so a rank does not stand on one spot
 // the rival's units at home do the same, seen in the mirror
 function holdMove(u,d,tgt,near,dt){
- const R=u.team?G.R:null,m=x=>R?mirror(x):x,Z=R?R.zone:ZONE,mf=R?R.mf:G.mf,tx=tgt?m(tgt.x):0,x=m(u.x);
- const back=d.heal||d.shot,on=(R?R.foeX:G.foeX)<HOLD+Z;let to=post(u);
+ const R=u.team?G.R:null,m=x=>R?mirror(x):x,far=line(u.team)+ZONE,mf=R?R.mf:G.mf,tx=tgt?m(tgt.x):0,x=m(u.x);
+ const back=d.heal||d.shot,on=(R?R.foeX:G.foeX)<far;let to=post(u);
  if(on&&d.heal)to=Math.max(to,mf-90);
- else if(on&&tgt&&tx<HOLD+Z){if(back)to=Math.max(to,mf-(u.t=='mage'?56:38));else if(near)return;else to=tx-(d.rng-4)*Math.sign(tx-x||1)}
+ else if(on&&tgt&&tx<far){if(back)to=Math.max(to,mf-(u.t=='mage'?56:38));else if(near)return;else to=tx-(d.rng-4)*Math.sign(tx-x||1)}
  const dx=to-x,st=d.spd*(G.L.spd||1)*dt;if(Math.abs(dx)>3)u.x+=(R?-1:1)*Math.sign(dx)*Math.min(st,Math.abs(dx));
 }
 // the slam of the Giant King; true while he is busy with it
@@ -351,19 +351,19 @@ function act(u,dt){
   if(o.team!=u.team){const dist=Math.abs(o.x-u.x);if(dist<best){best=dist;tgt=o}if(dist<pd&&vs(u.t,o.t)>1){pd=dist;pr=o}}
   else if(d.heal&&o.hp<o.max&&o!=u&&Math.abs(o.x-u.x)<=rng){const r=o.hp/o.max;if(r<lo){lo=r;pat=o}}}
  // a rider breaks through to its prey behind the front line
- if(pr&&(u.team||G.mode[u.t]!='hold'||pr.x<HOLD+ZONE)){tgt=pr;best=pd}else pr=null;
+ if(pr&&(u.team||G.mode[u.t]!='hold'||pr.x<line(0)+ZONE)){tgt=pr;best=pd}else pr=null;
  // an enemy rider who has finished off his prey turns back to the fight; he only goes for the base when nobody is near
  let back=false;if(u.team&&u.t=='rider'&&!pr&&tgt&&tgt.x>u.x&&best<320){pr=tgt;back=true}
  const bx=u.team?PB:EB,baseD=Math.abs(bx-u.x);
  const near=!d.siege&&tgt&&best<=rng,inR=near,baseIn=baseD<=rng+25&&!back;
- const hold=u.team==0?G.mode[u.t]=='hold':!!G.R&&!u.go,wall=G.R&&!u.team&&!near&&!pr?rivalWall(u,rng):null;
+ const hold=u.team==0?G.mode[u.t]=='hold':!!G.R&&!u.go,wall=G.R&&!near&&!pr&&!(u.team&&!u.go)?rivalWall(u,rng):null;
  if(d.heal){if(u.cd<=0&&pat){u.cd=d.cd;u.at=1;pat.hp=Math.min(pat.max,pat.hp+d.heal);G.ft.push({x:pat.x,y:pat.y,s:'+',c:'#1a9c3a',k:.7});sfx('heal',u.x)}}
  else if(u.cd<=0&&(inR||baseIn||wall)){
   u.cd=d.cd;u.at=1;const dm=dmgOf(u);
   if(d.siege)shoot(u,bx,null,dm,1);
   else if(inR){{const m=vs(u.t,tgt.t);hit(tgt,dm*m,d.shot,u.t);if(G.L.leech)u.hp=Math.min(u.max,u.hp+dm*m*G.L.leech);spark(tgt,m)}if(d.splash)for(const o of G.u)if(o!=tgt&&o.team!=u.team&&Math.abs(o.x-tgt.x)<d.splash)hit(o,dm*.6*vs(u.t,o.t),d.shot,u.t);
    if(d.shot)shoot(u,tgt.x,tgt);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
-  else if(wall){hitWall(wall,dm);if(d.shot)shoot(u,wall.x,null,0);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
+  else if(wall){hitWall(wall,dm,1-u.team);if(d.shot)shoot(u,wall.x,null,0);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
   else{if(u.team)pbHit(dm,u.t);else ebHit(dm);if(d.shot)shoot(u,bx,null,0,1);else baseHit(u.team);sfx(d.shot=='orb'?'spell':d.shot?'arrow':'hit',u.x)}
  }
  // monks only advance behind the front line
@@ -377,13 +377,13 @@ function act(u,dt){
 function towers(dt){
  const R=towerRange();
  for(let i=0;i<G.b.tower;i++){G.tcd[i]-=dt;if(G.tcd[i]<=0){
-  const tx=PB+90+i*55;let tg=null,bd=1e9;
+  const tx=ptx(i);let tg=null,bd=1e9;
   for(const o of G.u)if(o.team==1&&o.hp>0){const dd=Math.abs(o.x-tx);if(dd<R&&dd<bd){bd=dd;tg=o}}
   if(tg){G.tcd[i]=.8;spark(tg,vs('tower',tg.t));hit(tg,vs('tower',tg.t)*9*(G.r.def?1.3:1)*(1+.08*P('dmg')),1);G.pr.push({k:'arrow',x0:tx,y0:GY-82,x1:tg.x,y1:bodyY(tg),t:0,T:Math.max(.1,bd/760),arc:bd*.08,tg,team:0});sfx('arrow',tx)}}}
 }
 // enemy towers (L.et, default 1): stand in front of the enemy base, so an early rush on the base gets shot at.
 // In endless mode they hit harder every wave, so camping at the enemy base stops working
-const ETR=220,etx=i=>EB-90-i*55;
+const ETR=220,etx=i=>G.R?slotX(1,G.R.tw[i]??i):EB-90-i*55,ptx=i=>G.R?slotX(0,G.tw[i]??i):PB+90+i*55;
 function etowers(dt){
  for(let i=0;i<G.etcd.length;i++){G.etcd[i]-=dt;if(G.etcd[i]<=0){
   const tx=etx(i);let tg=null,bd=1e9;
@@ -473,7 +473,7 @@ function lossWhy(){
  if(share('cat')>.35)return[`Catapults did ${Math.round(100*share('cat'))}% of the damage to your base, from beyond your towers.`,'Send your units at them as soon as one approaches, or build 3 towers and research Towers +40% range.'];
  if(L.boss&&G.boss&&(share('king')>.2||G.u.some(u=>u.t=='king'&&u.hp>0)))return G.miss?['The Giant King was too strong for your army.',`Keep the enemy base above ${100*L.boss.f}% until you have about 30 units and Military II. Then push through in one go.`]:['The club of the Giant King kept hitting your whole army.','When he lifts it, you want to be somewhere else.'];
  if(G.woke>=2)return['The camps you woke up came for you together.','Wake one at a time. A single unit is enough for that, and your towers are good at receiving guests.'];
- if(L.rival)return G.R.lost<2?['He had time to build whatever he wanted.','His Markets pay for all of it, and they stand in front of his base. Right after a failed attack nobody is home.']:['He picked the moment when your army was small or far away.','He counts your units and towers before he marches. Give him something to count.'];
+ if(L.rival)return G.razed>=3?['He took your camp apart, building by building.','On Hold your army guards the edge of your camp. The bigger the camp, the further away that edge is.']:G.R.lost<2?['He had time to build whatever he wanted.','His Markets pay for all of it, and they stand in front of his base. Right after a failed attack nobody is home.']:['He picked the moment when your army was small or far away.','He counts your units and towers before he marches. Give him something to count.'];
  if(L.counter&&G.cn>=3)return[`Your attacks triggered ${G.cn} extra waves.`,'Stay on Hold until you have 25 units or more, then break through in one blow.'];
  if(L.survive)return[`You held out for ${fmt(G.t)} of ${fmt(L.survive)}.`,b.tower<4?`You had ${b.tower} of the 4 towers. Build them all and keep your units on Hold.`:'Keep everyone on Hold, and research Towers +30% dmg and the Monk.'];
  // half of your losses to one kind of enemy that beats what you built: a nudge, not the answer
@@ -586,7 +586,7 @@ function setMode(t,m){if(t=='all')for(const k in G.mode)G.mode[k]=m;else G.mode[
 // one tap for the whole army, shown while the Giant King is on the field (also key R)
 function flee(){if(G&&!G.over)setMode('all',Object.values(G.mode).every(m=>m=='hold')?'attack':'hold')}
 function buyU(t){if(!locked(t)&&G.gold>=ucost(t)&&army()<CAP){G.gold-=ucost(t);G.bought[t]=(G.bought[t]||0)+1;spawn(0,t);refresh()}}
-function buyB(k){const c=bcost(k);if(G.gold>=c&&bldOpen(k)&&!(k=='tower'&&G.b.tower>=4)&&!(k=='market'&&G.L.noInc)){G.gold-=c;G.b[k]++;sfx('build');if(k=='tower')showReach(0);refresh()}}
+function buyB(k){const c=bcost(k);if(G.gold>=c&&bldOpen(k)&&!(k=='tower'&&G.b.tower>=4)&&!(k=='market'&&G.L.noInc)){G.gold-=c;G.b[k]++;if(G.R)addWall(0,k);sfx('build');if(k=='tower')showReach(0);refresh()}}
 // how far the towers of a side shoot, on the ground for a few seconds (drawn in view.js)
 function showReach(team){G.reach={team,k:4}}
 // a double tap must not also buy the next step, which has just appeared under your finger
