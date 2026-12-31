@@ -29,7 +29,7 @@ function makeDaily(n=dayNo()){
  const [name,tip,f,goal]=RULES[o[(n-1)%RULES.length]],r=seeded(n*2654435761);
  const light=shuffled(['sword','archer'],r)[0],types=[light,...shuffled(T6.filter(t=>t!=light&&!(f.nomage&&t=='mage')),r).slice(0,2)];
  const mage=types.includes('mage')&&!f.types; // Mages are by far the hardest enemy: fewer HP and more time on those days
- const L={name,tip,daily:n,el:5,iv:17,n:4,g:.45,types,hp:1.9*(f.hpk||1)*(mage?.65:1),base:2800,gold:350,et:1,...f,goals:goal.map(t=>['t',t+(mage?40:0)])};
+ const L={name,tip,daily:n,fix:1,el:5,iv:17,n:4,g:.45,types,hp:1.9*(f.hpk||1)*(mage?.65:1),base:2800,gold:350,et:1,...f,goals:goal.map(t=>['t',t+(mage?40:0)])};
  if(f.only){const a=shuffled([['sword','archer'],['spear','mage'],['shield','mage'],['rider','archer'],['spear','archer'],['shield','archer'],['sword','mage'],['rider','mage']],r)[0];
   L.only=a;L.tip=`Only ${UT[a[0]].n} and ${UT[a[1]].n} for sale today.`}
  return L;

@@ -100,6 +100,16 @@ Elk level na het eerste heeft een eigen twist, zodat niet steeds dezelfde aanpak
 
 **De rivaal** (level 12, `rival.js`): hij krijgt inkomen en goud per kill, betaalt dezelfde prijzen als jij en bouwt Markets, Barracks, Archery Ranges en torens. Zijn units wachten thuis tot hij denkt te winnen of zijn geduld op is; loopt een aanval slecht, dan keert hij om. Hij kiest meestal units die van jouw leger winnen. Zijn gebouwen kun je slopen, en dan zakt zijn inkomen. Hij sloopt ook die van jou. Alleen in dit level groeit een kamp naar buiten, plek voor plek: nieuwe torens komen aan de rand (`slotX`) en torens gaan niet stuk. Een leger op Hold staat net buiten die rand (`line`). Een gesloopt gebouw herbouwen kost de helft. Bij een aanval laat hij een wacht thuis (`guard`), en hij komt terug als jij bij zijn kamp staat. Voor hij bouwt, kijkt hij hoe groot jouw leger is (`watch`), dus een vroege stormloop werkt niet meer. Staat jouw leger dicht op elkaar, dan gebruikt hij zijn eigen Pijlenregen (`rain`), met één seconde waarschuwing. Hoe slim en rijk hij is, staat in `rival` bij het level: `inc` (inkomen), `hpm` (HP), `eye` (kans op een goede keuze) en `nerve` (lager is brutaler).
 
+**Rivalen** (vanaf level 3 gewonnen, `duels.js`): een eigen rij duels naast de levels. Elke rivaal heeft één unit die jij nog niet hebt; win je, dan is die van jou in het volgende duel. Je begint met alleen de Swordsman. Iedereen speelt op Normal met dezelfde upgrades (`DCAMP`), en de sterren geven geen upgradepunten.
+
+| | Rivaal | Zijn unit | Karakter | Tweede ster | Derde ster |
+|---|---|---|---|---|---|
+| 1 | The Hothead | Archer | valt vroeg en vaak aan | binnen 3:00 | basis boven 70% |
+| 2 | The Worrier | Schilddrager | veel torens, komt laat | binnen 3:00 | verlies hoogstens 30 units |
+| 3 | The Miser | Spearman | veel Markets, weinig leger | binnen 3:45 | zonder Archer Tower |
+
+In een duel schieten beide kastelen op wie dichtbij komt (`KEEP`), en een gesloopt gebouw levert meteen de helft van zijn prijs op. Zo is een potje na een tegenslag niet meteen beslist.
+
 **Sterren**: elk level heeft drie sterren. De eerste is voor winnen, de andere twee zijn doelen die een ander plan vragen (`goals` per level, soorten in `GOAL`). Ze hoeven niet in één potje.
 
 | Level | Tweede ster | Derde ster |
@@ -163,6 +173,7 @@ Je koopt ze in het **legerkamp** (via het menu of het scherm na een level). Elke
 **Opslag**
 
 - `stickywars`: punten, gehaalde levels, sterren per level (`goals`), uitbetaalde punten (`paid`), je record in Eindeloos (`endless`), upgrades, je beste tijd per level en het saveformaat `v`. Saves van vorige versies blijven werken: ontbrekende velden krijgen een standaardwaarde, onbekende velden blijven bewaard, en een kapotte save begint gewoon opnieuw. Oude sterren worden omgezet: je houdt de punten, de nieuwe doelen staan open. Een save zonder `v:2` (van voor de oplopende rangkosten) krijgt eenmalig al zijn uitgegeven punten terug en de upgrades worden leeggemaakt, zodat je opnieuw kiest tegen de nieuwe prijzen
+- `stickywars`, veld `duel`: verslagen rivalen, sterren en beste tijden, los van de levels
 - `stickywars-geluid`: `1` = geluid aan, `0` = uit. Staat los van de voortgang, dus **Reset** verandert het geluid niet
 
 ## Bestanden
@@ -175,6 +186,7 @@ Je koopt ze in het **legerkamp** (via het menu of het scherm na een level). Elke
 - `daily.js`: de dagelijkse uitdaging en de deelknop
 - `camp.js`: het legerkamp, waar je de permanente upgrades koopt
 - `rival.js`: de tegenstander van level 12, die zelf koopt, bouwt en aanvalt
+- `duels.js`: de rivalen: wie ze zijn, het scherm en de beloning
 - `view.js`: tekenen op het canvas (scherp op high-DPI-schermen), camera, muis/touch/toetsen en de game loop
 - `sound.js`: geluidseffecten met WebAudio
 - `sim2.js`, `simlib.js`: balanssimulator
