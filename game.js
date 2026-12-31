@@ -177,13 +177,13 @@ const TOUCH=!!(typeof matchMedia=='function'&&matchMedia('(pointer:coarse)').mat
 const AB={dmg:32,cd:45,first:15};
 
 // fresh state of a level
-const levelOf=li=>li<LEVELS.length?LEVELS[li]:li==LEVELS.length?ENDLESS:li==DAILY_LI?makeDaily(DAY||dayNo()):makeSurvive(DAY||dayNo());
+const levelOf=li=>li<LEVELS.length?LEVELS[li]:li==LEVELS.length?ENDLESS:li>=DUEL_LI?DUELS[li-DUEL_LI]:li==DAILY_LI?makeDaily(DAY||dayNo()):makeSurvive(DAY||dayNo());
 // upgrades that count in this game: the daily challenge gives everybody the same ones
-const P=k=>G&&G.L.daily?DCAMP:gives(k),rnd=()=>G.rng?G.rng():Math.random();
+const P=k=>G&&G.L.fix?DCAMP:gives(k),rnd=()=>G.rng?G.rng():Math.random();
 function fresh(li){
- const L=levelOf(li),g={li,L,t:0,rng:L.daily?seeded(L.daily*40503+11):null,gold:L.gold+(L.daily?DCAMP:gives('gold'))*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
+ const L=levelOf(li),g={li,L,t:0,rng:L.daily?seeded(L.daily*40503+11):null,gold:L.gold+(L.fix?DCAMP:gives('gold'))*40,kn:0,u:[],eb:L.base,ebMax:L.base,pb:1000,pbMax:1000,
   mode:{},sm:{w:0,a:0},b:{barracks:0,range:0,library:0,market:0,tower:0},bt:{barracks:0,range:0},reach:null,
-  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,hitT:0,miss:0,bought:{},slam:null,bossT:0,woke:0,R:null,own:[],tw:[],ruin:{},razed:0,nx:'',bag:[],mf:0,front:0,kills:0,lost:0,seen:{},
+  r:{},wt:L.siege?L.siege.dur+10:30,st:L.siege?3:0,wave:0,warn:0,boss:0,ccd:0,sq:[],tcd:[0,0,0,0],etcd:Array(L.et??1).fill(0),over:false,by:{},kb:{},cn:0,hitT:0,miss:0,bought:{},slam:null,bossT:0,woke:0,R:null,own:[],tw:[],ruin:{},razed:0,keep:[0,0],nx:'',bag:[],mf:0,front:0,kills:0,lost:0,seen:{},
   pr:[],ft:[],dd:[],px:[],bx:[],msg:null,pbf:0,ebf:0,ab:AB.first,rain:0,rx:0,tip:0,tipT:0};
  for(const t of PU)g.mode[t]='attack';if(L.rival)g.R=rivalNew(L.rival);
  return g;
@@ -205,10 +205,10 @@ const bcost=k=>Math.round(cm('cb',BLD[k].cost)*(k=='tower'?1+.25*G.b.tower:PROD[
 // army limit: you can't buy units, and Barracks/Range pause, while you have CAP units on the field
 let CAP=50;const army=()=>{let n=0;for(const u of G.u)if(u.team==0&&u.hp>0)n++;return n};
 const met=t=>UT[t].lv<=G.li&&(!G.L.only||G.L.only.includes(t)); // introduced in this level or earlier; other units stay out of sight
-const locked=t=>!met(t)||!G.L.daily&&UT[t].lv!=G.li&&UT[t].need&&!G.r[UT[t].need];
+const locked=t=>!met(t)||!G.L.fix&&UT[t].lv!=G.li&&UT[t].need&&!G.r[UT[t].need];
 const bldOpen=k=>(BLD[k].lv||0)<=G.li&&!(k=='tower'&&G.L.noTower)&&!(G.L.only&&(k=='barracks'&&!met('sword')||k=='range'&&!met('archer')));
-const UNLOCK=['spear','mage','shield','monk']; // the daily challenge starts with every unit unlocked
-const resOpen=k=>!(G.L.daily&&UNLOCK.includes(k))&&!(G.L.noTower&&(k=='def'||k=='twr'))&&(RES[k].lv||0)<=G.li&&(!RES[k].need||G.r[RES[k].need]);
+const UNLOCK=['spear','mage','shield','monk']; // the daily challenge and the duels start with every unit unlocked
+const resOpen=k=>!(G.L.fix&&UNLOCK.includes(k))&&!(G.L.noTower&&(k=='def'||k=='twr'))&&(RES[k].lv||0)<=G.li&&(!RES[k].need||G.r[RES[k].need]);
 const resList=()=>{const up=k=>G.r[k]&&RES[k].next&&resOpen(RES[k].next)?RES[k].next:k,steps=Object.values(RES).map(r=>r.next);return Object.keys(RES).filter(k=>!steps.includes(k)&&resOpen(k)).map(up)};
 const resName=k=>k=='shield'&&G.li<=UT.rider.lv?'Unlock Shieldbearer':RES[k].n;
 const armor=()=>G.r.mil?1.2:1;
@@ -216,7 +216,7 @@ const towerRange=()=>260*(G.r.twr?1.4:1);
 // difficulty: enemy HP and damage (units and towers). Stars and points are the same on every difficulty;
 // the menu shows the hardest difficulty you won each level on
 const DIFF=[{n:'Normal',hp:1,dmg:1},{n:'Hard',hp:1.25,dmg:1.1},{n:'Extreme',hp:1.55,dmg:1.25}];
-const dif=()=>G&&G.L.daily?DIFF[0]:DIFF[save.diff]||DIFF[0];
+const dif=()=>G&&G.L.fix?DIFF[0]:DIFF[save.diff]||DIFF[0];
 function setDiff(d){save.diff=d;store();showMenu()}
 // Smith: spend gold on quality when your army is at the limit. Every purchase +10% damage (w) or HP (a) for your
 // units in this level, and costs 80% more than the one before (150, 270, 486 ...). Resets every level
@@ -450,8 +450,8 @@ const starTxt=n=>'★'.repeat(n)+'☆'.repeat(3-n);
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
 function end(win){
  G.over=true;G.win=win;let pts=0;
- if(G.L.daily)dailyDone(win);
- if(win&&!G.L.daily){const old=save.goals[G.li]|0,now=goalsMet(),all=old|now;G.now=now;G.fresh=bits(all)-bits(old);G.stars=bits(now);
+ if(G.L.daily)dailyDone(win);if(G.L.duel)duelDone(win);
+ if(win&&!G.L.fix){const old=save.goals[G.li]|0,now=goalsMet(),all=old|now;G.now=now;G.fresh=bits(all)-bits(old);G.stars=bits(now);
   pts=G.fresh;save.goals[G.li]=all;if(save.diff>(+save.dw[G.li]||0))save.dw[G.li]=save.diff;
   save.pts+=pts;save.done=Math.max(save.done,G.li+1);
   const b=+save.best[G.li];if(!b||G.t<b)save.best[G.li]=Math.round(G.t);store()}
@@ -490,7 +490,7 @@ function lossWhy(){
 function showEnd(win,pts){
  const last=G.li+1>=LEVELS.length;
  $('ov').className='end';$('ovin').className='in '+(win?'win':'lose');
- if(G.L.daily){dailyEnd(win);$('ov').style.display='block';return}
+ if(G.L.fix){G.L.duel?duelEnd(win):dailyEnd(win);$('ov').style.display='block';return}
  if(G.L.endless){$('ovin').innerHTML=`<div class="hd"><h1>The end</h1><span>Endless</span></div>
   <p>You reached <b>wave ${G.wave}</b>. ${G.rec?'<b>New record!</b>':'Your record is wave '+(+save.endless||0)+'.'}</p>
   <div class="stats"><span>Time<b>${fmt(G.t)}</b></span><span>Waves<b>${G.wave}</b></span><span>Killed<b>${G.kills}</b></span><span>Lost<b>${G.lost}</b></span></div>
@@ -520,7 +520,7 @@ function ready(){if(DEMO){save.met[DEMO.t]=1;store();DEMO=null}$('ov').style.dis
 // one step of the demo fight, with the real rules on a state of its own. It starts over when it is decided
 function demoStep(dt){
  const D=DEMO,real=G,ds=MEET[D.t][1];
- if(!D.g||D.g.t>(D.t=='king'?14:9)||D.g.done>1.2){const g=D.g=fresh(real.li);g.demo=1;g.done=0;g.L={bty:0};
+ if(!D.g||D.g.t>(D.t=='king'?14:9)||D.g.done>1.2){const g=D.g=fresh(real.li);g.demo=1;g.done=0;g.L={bty:0};g.R=null;
   G=g;for(const [m,t,x,h] of ds){spawn(m,t);const u=g.u[g.u.length-1];u.x=1200+x;u.hp=u.max=UT[t].hp*h;u.y=6+(g.u.length*7)%18}
   if(D.t=='monk')g.u[2].hp*=.4}
  G=D.g;G.t+=dt;if(D.t=='king')for(const t in G.mode)G.mode[t]=G.slam?'hold':'attack';G.front=Math.max(-1e9,...G.u.filter(u=>!u.team&&!UT[u.t].heal).map(u=>u.x));
@@ -537,7 +537,7 @@ function showMenu(){
  $('ov').className='';$('ovin').className='in';$('ov').style.display='block';
  let h=`<span class="pts">Upgrade points <b>${save.pts}</b></span><h1><b>STICKY</b> WARS</h1><p class="sub">Build, research and break the enemy base. Every star is one upgrade point, and you need not get all three in one go.</p>
  ${save.news?'<p class="tip"><b>New:</b> one star is now one upgrade point, and every upgrade does more. You have all your points back, so pick again in the Army camp.</p>':''}
- ${chRow()}${campDoor()}${dailyRow()}${chPaste()}${achDoor()}
+ ${chRow()}${campDoor()}${dailyRow()}${duelDoor()}${chPaste()}${achDoor()}
  <h2>Difficulty</h2><div class="dif">${DIFF.map((d,k)=>`<button class="${save.diff==k?'on':''}" aria-pressed="${save.diff==k}" onclick="setDiff(${k})">${d.n}</button>`).join('')}</div><p class="sub">${['As intended.','Enemies have 25% more HP and 10% more damage.','Enemies have 55% more HP and 25% more damage.'][save.diff]}</p>
  <h2>Levels</h2>`;
  LEVELS.forEach((L,i)=>{const b=+save.best[i],lk=i>save.done;

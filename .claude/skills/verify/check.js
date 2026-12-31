@@ -208,6 +208,23 @@ async function browser(){
    start(8);if(G.R)bad.push('rivaal in een ander level');return bad});
   T('rivaal speelt mee',!rivaal.length,rivaal.join(', '));
   await p.evaluate(()=>{start(11);G.pb=G.pbMax=1e9;setMode('all','hold');G.gold=9000;for(const k of['market','market','barracks','tower','library','range','market'])buyB(k);for(let i=0;i<9;i++)buyU(['sword','archer'][i%2]);while(G.t<75&&!G.wave)update(.05);G.pb=G.pbMax=1000;G.msg=null;G.reach=null;tab('buy');coach=1;cam=EB-VW+60;clampCam();$('ov').style.display='none'});await p.waitForTimeout(150);await shot('10-rivaal');await p.evaluate(()=>{G.own[2].hp*=.4;cam=0;G.reach=null;draw()});await p.waitForTimeout(100);await shot('11-jouw-kamp');await p.evaluate(()=>{coach=null});
+  // duels: beating a rival gives his unit, nothing else changes, and everybody has the same upgrades
+  const duels=await p.evaluate(()=>{const bad=[],old=JSON.stringify(save),win=i=>{start(DUEL_LI+i);G.t=100;G.eb=0;update(.05);showEnd(true,0)},txt=()=>$('ovin').innerText;
+   delete save.duel;save.done=2;showMenu();if(document.querySelector('[onclick="showDuels()"]'))bad.push('te vroeg open');save.done=3;showMenu();if(!document.querySelector('[onclick="showDuels()"]'))bad.push('niet te vinden');
+   showDuels();if(document.querySelectorAll('#ovin .row button:not([disabled])').length!=1||txt().includes('Worrier'))bad.push('verklapt de volgende');if($('ovin').scrollWidth>$('ovin').clientWidth+1)bad.push('te breed');
+   for(let i=0;i<DUELS.length;i++){const L=DUELS[i];save.meta={};start(DUEL_LI+i);const a=[G.gold,ucost('sword'),dmgOf({t:'sword',team:0})]+'';save.meta={gold:6,cu:6,dmg:6};save.diff=2;start(DUEL_LI+i);if([G.gold,ucost('sword'),dmgOf({t:'sword',team:0})]+''!=a||dif().hp!=1)bad.push('eigen upgrades tellen mee');save.diff=0;save.meta={};
+    if($('u-'+L.unit)||!L.only.every(t=>!locked(t)&&$('u-'+t)))bad.push('verkeerde units bij '+L.name);if(!L.rival.units.some(u=>u[0]==L.unit))bad.push(L.name+' mist zijn unit');
+    G.gold=3e3;for(let k=0;k<12;k++)buyU('sword');for(let k=0;k<1600&&!G.over;k++){update(.05);if(k%200==0){cam=k;clampCam();draw()}}if(!G.R.b.length||G.u.some(u=>u.team&&!L.types.includes(u.t))||!G.u.every(u=>Number.isFinite(u.x)&&Number.isFinite(u.hp)))bad.push(L.name+' speelt niet goed')}
+   save.duel={won:0};const keep=[save.pts,save.done,JSON.stringify(save.goals),JSON.stringify(save.best)]+'';win(0);if(!DEMO||DEMO.t!='archer'||!$('demo')||!txt().includes('Archer is yours'))bad.push('geen beloning');const real=G;for(let k=0;k<60;k++)demoStep(.03);if(G!==real||!DEMO.g.u.some(u=>u.team==1&&u.x<1350))bad.push('demo klopt niet');drawDemo();
+   if(loadSave().duel.won!=1)bad.push('niet bewaard');win(0);if(DEMO&&$('demo'))bad.push('beloning komt twee keer');if([save.pts,save.done,JSON.stringify(save.goals),JSON.stringify(save.best)]+''!=keep)bad.push('raakt de voortgang');
+   start(DUEL_LI+1);G.pb=0;update(.05);showEnd(false,0);if(duelSave().won!=1||!txt().includes('Try this'))bad.push('verlies klopt niet');
+   start(DUEL_LI);G.R.think=1e9;G.R.gold=0;G.gold=1e4;buyB('market');const g0=G.gold,w=G.own[0];hitWall(w,1e9,0);if(G.gold!=g0+90||G.own.length)bad.push('geen geld voor puin');spawn(1,'sword',9);const e=G.u[0];e.x=PB+100;const h=e.hp;keeps(.1);if(!(e.hp<h))bad.push('kasteel schiet niet');
+   start(11);G.keep=[0,0];spawn(1,'sword',9);G.u[0].x=PB+100;const h2=G.u[0].hp;update(.01);if(G.u[0].hp!=h2)bad.push('kasteel schiet ook in level 12');
+   save={...loadSave(),duel:'stuk'};showDuels();if(!txt().includes('Hothead'))bad.push('kapotte save');save=JSON.parse(old);store();$('ov').style.display='none';DEMO=null;return bad});
+  T('duels tegen rivalen',!duels.length,duels.join(', '));
+  await p.evaluate(()=>{window.oud=JSON.stringify(save);save.done=5;save.duel={won:1,g:{0:3},best:{0:171}};showDuels()});await shot('12-rivalen');
+  await p.evaluate(()=>{save.duel={won:1,g:{0:3},best:{}};start(DUEL_LI+1);G.t=170;G.eb=0;G.over=true;G.win=true;duelDone(true);G.R.think=1e9;showEnd(true,0)});await p.waitForTimeout(1200);await shot('13-gewonnen-rivaal');
+  await p.evaluate(()=>{save=JSON.parse(oud);store();DEMO=null;$('ov').style.display='none'});
   // points from the new levels buy upgrades, and the way to the camp stays when you are still saving
   T('punten van level 10 zijn upgrades',await p.evaluate(()=>{const old=JSON.stringify(save),o=[];save.done=9;save.pts=0;save.diff=0;save.goals={};save.meta={dmg:3,hp:3,bty:3,inc:3,cu:3,gold:2,kn:2,cb:2};
    const win=(t,l)=>{start(9);G.t=t;G.lost=l;G.eb=0;update(.05);showEnd(true,1);return $('ovin').textContent.includes('Army camp')};

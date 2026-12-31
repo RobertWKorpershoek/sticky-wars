@@ -33,9 +33,9 @@ function rivalBuild(k){
  if(k=='tower')G.etcd.push(0);addWall(1,k);return true}
 // the first thing in the plan that he does not have (any more)
 function rivalWant(){const have={tower:rCount('tower')-(G.L.et??1),market:rCount('market'),barracks:rCount('barracks'),range:rCount('range')};
- for(const k of RPLAN)if(have[k]-->0)continue;else if(k!='tower'||G.etcd.length<4)return k;return null}
+ for(const k of G.L.rival.plan||RPLAN)if(have[k]-->0)continue;else if(k!='tower'||G.etcd.length<4)return k;return null}
 function rivalPick(){
- const can=RAGE.filter(([,t])=>G.t>=t).map(a=>a[0]);
+ const can=(G.L.rival.units||RAGE).filter(([,t])=>G.t>=t).map(a=>a[0]);
  if(rnd()<G.L.rival.eye){const n={};for(const u of G.u)if(!u.team){const k=RBEATS[u.t];if(can.includes(k))n[k]=(n[k]||0)+1}
   for(const k in n)n[k]/=1+G.u.filter(u=>u.team&&u.t==k).length;
   const k=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];if(k)return k}
@@ -44,7 +44,7 @@ function rivalThink(){
  const R=G.R,C=G.L.rival,mine=worth(1),home=worth(1,u=>!u.go),yours=worth(0),near=worth(0,u=>u.x>EB-900),n=rArmy(),danger=near>home*.8&&near>150;
  // spend: a small guard first, then the plan, and everything on units when you are at his door
  // he looks at your army too: is it bigger than what he has at home, then building can wait
- const guard=Math.min(14,3+G.t/18),want=danger||n<guard||home<yours*(C.watch||0)?null:rivalWant();
+ const guard=Math.min(14,3+G.t/18)*(C.men??1),want=danger||n<guard||home<yours*(C.watch||0)?null:rivalWant();
  if(want)rivalBuild(want);
  else if(n<CAP-2){R.next=R.next||rivalPick();for(let i=0;i<4&&R.gold>=UT[R.next].cost&&rArmy()<CAP;i++){R.gold-=UT[R.next].cost;rSpawn(R.next);R.next=rivalPick()}}
  else{const k=R.w<=R.a?'w':'a',c=Math.round(150*Math.pow(1.8,R[k]));if(R.gold>=c){R.gold-=c;R[k]++}}
@@ -54,9 +54,9 @@ function rivalThink(){
   // you are at his door while his men are out: everybody who is not at your base yet comes back
   else if(near>home*1.2&&near>400)for(const u of away)if(u.x>PB+900)u.go=0;
   return}
- // march (never in the first minute): strong enough, or tired of waiting. He gets less patient, so sitting still does not keep him away
- const need=(yours+G.b.tower*130)*Math.max(.55,C.nerve-R.since/150);
- if(G.t>60&&R.since>12&&!danger&&n>=7&&(home>=need&&home>=450||n>=CAP-3)){const go=G.u.filter(u=>u.team&&u.hp>0).sort((a,b)=>a.x-b.x),stay=n>=CAP-3?.15:C.guard||0;go.splice(Math.ceil(go.length*(1-stay)));for(const u of go)u.go=1;R.went=worth(1,u=>u.go);R.since=0;G.wave++;say(G.wave==1?'He is coming!':['Here he comes again!','He has been saving up. Here he comes!','He is on his way!'][G.wave%3],2.5);sfx('spell')}
+ // march (never before C.first, normally a minute): strong enough, or tired of waiting. He gets less patient, so sitting still does not keep him away
+ const need=(yours+G.b.tower*130)*Math.max(Math.min(.55,C.nerve),C.nerve-R.since/(C.calm||150));
+ if(G.t>(C.first||60)&&R.since>12&&!danger&&n>=(C.first<60?4:7)&&(home>=need&&home>=(C.min||450)||n>=CAP-3)){const go=G.u.filter(u=>u.team&&u.hp>0).sort((a,b)=>a.x-b.x),stay=n>=CAP-3?.15:C.guard||0;go.splice(Math.ceil(go.length*(1-stay)));for(const u of go)u.go=1;R.went=worth(1,u=>u.go);R.since=0;G.wave++;say(G.wave==1?'He is coming!':['Here he comes again!','He has been saving up. Here he comes!','He is on his way!'][G.wave%3],2.5);sfx('spell')}
 }
 // his own Arrow Rain (L.rival.rain: damage), on the thickest crowd of yours. The arrows hang in the air for RFALL seconds
 const RFALL=1.1,RWIDE=300;
@@ -71,7 +71,15 @@ function rivalRain(dt){
 function drawRivalRain(){
  const r=G.R&&G.R.rain;if(!r)return;const p=1-r.k/RFALL;ctx.strokeStyle=INK;ctx.lineWidth=2;ctx.beginPath();
  for(let x=r.x-RWIDE;x<r.x+RWIDE;x+=22){const y=-20+p*(GY+10),o=(x*7)%30;ctx.moveTo(x+6,y-o-18);ctx.lineTo(x,y-o)}ctx.stroke()}
+// duels: archers on both castles shoot at whoever comes close, so a base does not fall to the first few men
+const KEEP={r:230,dmg:16,cd:.4};
+function keeps(dt){
+ for(const team of[0,1]){if((G.keep[team]-=dt)>0)continue;const x=team?EB:PB;let tg=null,d=KEEP.r;
+  for(const o of G.u)if(o.team!=team&&o.hp>0&&Math.abs(o.x-x)<d){d=Math.abs(o.x-x);tg=o}
+  if(!tg)continue;G.keep[team]=KEEP.cd;const m=vs('tower',tg.t);spark(tg,m);hit(tg,m*KEEP.dmg,1);
+  G.pr.push({k:'arrow',x0:x,y0:GY-130,x1:tg.x,y1:bodyY(tg),t:0,T:Math.max(.1,d/760),arc:d*.08,tg,team});sfx('arrow',x)}}
 function rivalStep(dt){
+ if(G.L.duel)keeps(dt);
  rivalRain(dt);if(G.over)return;const R=G.R;R.gold+=rIncome()*dt;R.since+=dt;
  for(const k of['barracks','range']){const c=rCount(k);if(c){R.bt[k]=Math.min(7,R.bt[k]+dt*c);if(R.bt[k]>=7&&rArmy()<CAP){R.bt[k]=0;rSpawn(k=='barracks'?'sword':'archer')}}}
  let f=-1e9,m=1e9;for(const u of G.u){const d=UT[u.t];if(!u.team){if(u.x>f)f=u.x}else if(!u.go&&!d.shot&&!d.prey&&u.x<m)m=u.x}
@@ -83,6 +91,8 @@ function rivalStep(dt){
 function rivalWall(u,rng){let w=null,d=rng+14;for(const b of campOf(1-u.team)){const q=Math.abs(b.x-u.x);if(b.hp>0&&q<d){d=q;w=b}}return w}
 function hitWall(b,dm,team){
  b.hp-=dm;b.fl=.12;if(b.hp>0||b.dead)return;b.dead=1;const r=team?G.R.ruin:G.ruin;r[b.k]=(r[b.k]||0)+1;
+ // duels: the rubble is worth half the price at once, for both sides, so whoever falls behind can still turn it around
+ if(G.L.duel){const c=RB[b.k].cost*.5;if(team)G.R.gold+=c;else{G.gold+=c;G.ft.push({x:b.x,y:0,s:'+'+c,c:'#9a6b00',k:1})}}
  if(team){G.R.lost++;G.R.b=G.R.b.filter(o=>o!=b)}else{G.own=G.own.filter(o=>o!=b);G.b[b.k]--;G.razed++}G.px.push({x:b.x,y:GY+8,k:.4});sfx('boom',b.x);
  if(!team)say(`Your ${BLD[b.k].n} is gone! Building it again costs half.`,2.5);
  else if(!G.msg)say(b.k=='market'?'His Market is gone. He will feel that.':`His ${BLD[b.k].n} is gone.`,2)}

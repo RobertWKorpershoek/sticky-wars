@@ -333,7 +333,7 @@ function hud(){
  if(ki!==HUD.ki||nc){HUD.ki=ki;$('kr').textContent=n?` +${ki.toFixed(1)}/s`:` (+${ki.toFixed(1)}/s)`}
  const tw=twistTxt(),ar=army();
  if(wt!==HUD.wt||G.wave!==HUD.w||G.li!==HUD.li||tw!==HUD.tw||ar!==HUD.ar||nc||HUD.chk){HUD.wt=wt;HUD.w=G.wave;HUD.li=G.li;HUD.tw=tw;HUD.ar=ar;HUD.chk=0;
-  const lv=G.L.daily?'Daily':G.L.endless?'Endless':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | ${G.R?'Attacks '+G.wave:`Wave ${G.wave} | next in ${wt}s`}${tw?' | '+tw:''} | army ${ar}/${CAP}`;HUD.s1=G.R?`${lv} · attacks ${G.wave}`:`${lv} · wave ${G.wave} · ${wt}s`;HUD.s2=`${tw?tw+' · ':''}⚔${ar}/${CAP}`;HUD.short=HUD.s1+' · '+HUD.s2;
+  const lv=G.L.duel?'Rival '+G.L.duel:G.L.daily?'Daily':G.L.endless?'Endless':'Level '+(G.li+1),el=$('info');el.textContent=`${lv} | ${G.R?'Attacks '+G.wave:`Wave ${G.wave} | next in ${wt}s`}${tw?' | '+tw:''} | army ${ar}/${CAP}`;HUD.s1=G.R?`${lv} · attacks ${G.wave}`:`${lv} · wave ${G.wave} · ${wt}s`;HUD.s2=`${tw?tw+' · ':''}⚔${ar}/${CAP}`;HUD.short=HUD.s1+' · '+HUD.s2;
   HUD.onField=!(el.clientWidth>0&&el.scrollWidth<=el.clientWidth+1);el.style.visibility=HUD.onField?'hidden':''}
  HUD.n=n;
 }
