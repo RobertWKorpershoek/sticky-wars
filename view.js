@@ -62,7 +62,7 @@ cv.addEventListener('pointerup',e=>{if(drag&&e.pointerId===drag.id){if(!drag.mm)
 // a tap on a tower shows how far that side shoots
 function tapField(p){
  if(!G||G.over||p.y<GY-115||p.y>GY+14)return;const x=p.x+cam,hit=(n,f)=>{for(let i=0;i<n;i++)if(Math.abs(x-f(i))<26)return true;return false};
- if(hit(G.b.tower,i=>PB+90+i*55))showReach(0);else if(hit(G.etcd.length,etx))showReach(1)}
+ if(hit(G.b.tower,ptx))showReach(0);else if(hit(G.etcd.length,etx))showReach(1)}
 cv.addEventListener('pointercancel',e=>{if(drag&&e.pointerId===drag.id)drag=null});
 cv.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')mx=-1});
 addEventListener('keydown',e=>{const k=(e.key||'').toLowerCase();keys[k]=1;
@@ -124,16 +124,16 @@ function bases(){
 const BLAB={barracks:'B',range:'R',library:'L',market:'M'};
 function buildings(){
  let bx=PB+280;ctx.font='700 14px '+HEAD;ctx.textAlign='left';ctx.strokeStyle=INK;ctx.lineWidth=2;
- for(const k in BLAB)for(let i=0;i<G.b[k];i++){ctx.fillStyle=GOLD;ctx.fillRect(bx,GY-26,24,26);ctx.strokeRect(bx,GY-26,24,26);ctx.fillStyle=INK;ctx.fillText(BLAB[k],bx+7,GY-8);bx+=28}
- for(let i=0;i<G.b.tower;i++){const tx=PB+90+i*55;ctx.fillStyle=RED2;ctx.fillRect(tx-8,GY-55,16,55);ctx.strokeRect(tx-8,GY-55,16,55);ctx.fillStyle=INK;ctx.fillRect(tx-12,GY-62,24,8);guard(tx,0,G.tcd[i]);ctx.strokeStyle=INK;ctx.lineWidth=2}
- if(G.R)rivalCamp();ctx.strokeStyle=INK;ctx.lineWidth=2;
+ if(!G.R)for(const k in BLAB)for(let i=0;i<G.b[k];i++){ctx.fillStyle=GOLD;ctx.fillRect(bx,GY-26,24,26);ctx.strokeRect(bx,GY-26,24,26);ctx.fillStyle=INK;ctx.fillText(BLAB[k],bx+7,GY-8);bx+=28}
+ for(let i=0;i<G.b.tower;i++){const tx=ptx(i);ctx.fillStyle=RED2;ctx.fillRect(tx-8,GY-55,16,55);ctx.strokeRect(tx-8,GY-55,16,55);ctx.fillStyle=INK;ctx.fillRect(tx-12,GY-62,24,8);guard(tx,0,G.tcd[i]);ctx.strokeStyle=INK;ctx.lineWidth=2}
+ if(G.R)drawCamps();ctx.strokeStyle=INK;ctx.lineWidth=2;
  for(let i=0;i<G.etcd.length;i++){const tx=etx(i);ctx.fillStyle='#3B352D';ctx.fillRect(tx-8,GY-55,16,55);ctx.strokeRect(tx-8,GY-55,16,55);ctx.fillStyle=INK;ctx.fillRect(tx-12,GY-62,24,8);guard(tx,1,G.etcd[i]);ctx.strokeStyle=INK;ctx.lineWidth=2}
 }
 // the archer on top of a tower; he draws his bow right after a shot
 function guard(x,team,cd){unit({t:'archer',team,x,y:-72,ph:0,ma:0,at:Math.max(0,Math.min(1,(cd-.5)/.3)),fl:0},.85/(team?1:G.L.usz||1))}
 function reach(){
  const r=G.reach;if(!r)return;const n=r.team?G.etcd.length:G.b.tower;if(!n)return;
- const a=r.team?etx(n-1)-ETR:PB+40,b=r.team?EB-40:PB+90+(n-1)*55+towerRange(),e=r.team?a:b,c=r.team?INK:RED;
+ const xs=[...Array(n).keys()].map(r.team?etx:ptx),a=r.team?Math.min(...xs)-ETR:PB+40,b=r.team?EB-40:Math.max(...xs)+towerRange(),e=r.team?a:b,c=r.team?INK:RED;
  ctx.save();ctx.globalAlpha=Math.min(1,r.k);ctx.fillStyle=c;ctx.globalAlpha*=.1;ctx.fillRect(a,GY+3,b-a,VH-GY);ctx.globalAlpha=Math.min(1,r.k);
  ctx.strokeStyle=c;ctx.lineWidth=2.5;ctx.setLineDash([8,6]);ctx.beginPath();ctx.moveTo(a,GY+5);ctx.lineTo(b,GY+5);ctx.moveTo(e,GY-70);ctx.lineTo(e,VH);ctx.stroke();
  ctx.setLineDash([]);ctx.font=FS.lab;ctx.fillStyle=c;ctx.textAlign=r.team?'left':'right';ctx.fillText(r.team?'enemy arrows from here':'your arrows reach here',e+(r.team?8:-8),GY-60);ctx.restore()}
