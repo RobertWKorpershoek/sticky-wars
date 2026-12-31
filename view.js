@@ -95,7 +95,7 @@ function draw(){
  for(const c of G.dd)if(c.x>cam-60&&c.x<cam+VW+60)corpse(c);
  ctx.globalAlpha=1;
  for(const u of G.u)if(u.x>cam-60&&u.x<cam+VW+60)unit(u);
- snore();slamPatch();hpBars();projectiles();effects();kingBar();fog();
+ snore();slamPatch();hpBars();projectiles();effects();drawRivalRain();kingBar();fog();
  ctx.setTransform(SC,0,0,SC,0,0); // screen coordinates
  minimap();
  if(HUD.onField){const l=infoLines();ctx.textAlign='right';if(night){const w=Math.max(...l.map(s=>ctx.measureText(s).width));ctx.fillStyle='rgba(255,255,255,.88)';ctx.fillRect(VW-14-w,MM.y+MM.h-12*TS,w+10,l.length*15*TS+2);}ctx.fillStyle=INK;for(let i=0;i<l.length;i++)ctx.fillText(l[i],VW-10,MM.y+MM.h+i*15*TS)}

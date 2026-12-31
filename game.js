@@ -105,7 +105,7 @@ const LEVELS=[
   boss:{f:.6,t:330},boss2:{f:.3,dt:75},
   tip:'The Giant King comes when the enemy base drops below 60%, or at 5:30. He has a brother, who comes below 30%, or 75 seconds later. They do not take turns politely.'},
  {name:'The rival',iv:1e9,n:0,types:T6,et:1,hp:1,base:4500,gold:400,goals:[['t',240],['tower',0]],
-  rival:{gold:700,inc:2.7,hpm:2.9,eye:.85,nerve:1.1,guard:.25},
+  rival:{gold:1100,inc:2.7,hpm:2.9,eye:.85,nerve:1.1,guard:.25,watch:1,rain:50},
   tip:'No waves today. This one has gold of his own: he buys, builds, saves up and picks his moment. Whatever he builds, you can break. He has the same plans for yours.'}
 ];
 const KING_LI=8,ENDLESS_FROM=9; // the level where you first meet the king, and the levels to win before Endless opens
