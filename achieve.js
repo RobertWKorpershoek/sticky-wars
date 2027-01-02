@@ -37,7 +37,7 @@ function achWin(){
  const l=G.li+1,built=Object.values(G.b).some(n=>n>0),kinds=Object.keys(G.bought).length,made=G.b.barracks+G.b.range,res=Object.keys(G.r).length;
  if(army()>=50)ach('full');if(G.pb<G.pbMax*.25)ach('close');
  if(l>=4&&(G.top||0)<=15)ach('small');if(l>=4&&!built)ach('nomad');if(l>=4&&!res)ach('stone');
- if(l>=6&&kinds==1&&!made)ach('pony');if(l>=7&&!G.casts)ach('dry');if(l>=3&&save.diff==2&&!res)ach('caveman')}
+ if(l>=6&&kinds==1&&!made)ach('pony');if(l>=7&&!G.casts)ach('dry');if(l>=3&&G.diff==2&&!res)ach('caveman')}
 // on the end card, above the buttons: the name and what you did for it, also for a hidden one
 function achCard(){
  const a=$('ovin').querySelector('.acts');if(!achNew.length||!a)return;
