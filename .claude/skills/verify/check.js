@@ -147,6 +147,16 @@ async function browser(){
    await new Promise(r=>setTimeout(r,550));$('r-eco2').click();if(!G.r.eco2||!$('r-eco2').textContent.includes('✓'))bad.push('Economy II niet te koop');
    $('r-mil').click();if(ids().indexOf('mil2')!=a.indexOf('mil')||$('r-mil')||armor()!=1.2||milM()!=1)bad.push('Military II niet op de plek');if(ids().length!=a.length)bad.push('aantal knoppen');return bad});
   T('onderzoek op een plek',!res.length,res.join(', '));
+  // difficulty: a game keeps the one it started with, the menu sets the one for the next game
+  const moeil=await p.evaluate(()=>{const bad=[],old=JSON.stringify(save),hp=()=>{spawn(1,'sword');return G.u.pop().max},txt=()=>$('ovin').innerText,play=(from,to)=>{save.ach={};save.done=9;save.goals={};save.dw={};save.diff=from;start(2);G.wt=1e5;update(.05);const h=hp();showMenu();if(/stays on/.test(txt()))bad.push('melding zonder wissel');
+    $('ovin').querySelectorAll('.dif button')[to].click();if(save.diff!=to||!txt().includes('stays on '+DIFF[from].n))bad.push('menu zegt het niet');if(hp()!=h)bad.push('vijanden veranderen mee');$('ov').style.display='none';G.eb=0;update(.05);showEnd(true,1);return h};
+   const h0=play(0,2);if(save.dw[2]||save.ach.caveman||/Extreme/.test(txt()))bad.push('Normal telt als Extreme');
+   const h2=play(2,0);if(save.dw[2]!=2||!save.ach.caveman||!/Extreme/.test(txt()))bad.push('Extreme telt niet');if(Math.abs(h2/h0-1.55)>.01)bad.push('Extreme is niet zwaarder');
+   save.diff=0;start(2);setDiff(2);if(G.diff!=2||/stays on/.test(txt()))bad.push('nog niet begonnen potje volgt niet');start(2);if(dif().n!='Extreme')bad.push('volgend potje volgt niet');
+   save=JSON.parse(old);store();start(0);return bad});
+  T('potje houdt zijn moeilijkheid',!moeil.length,moeil.join(', '));
+  await p.evaluate(()=>{save.diff=0;start(0);G.t=60;setDiff(2);const e=document.querySelector('.dif');e.scrollIntoView({block:'center'})});await shot('14-moeilijkheid');
+  T('moeilijkheid past in beeld',await p.evaluate(()=>$('ovin').scrollWidth<=$('ovin').clientWidth+1));await p.evaluate(()=>{save.diff=0;store();start(0)});
   // achievements: each one can be earned in its own way, not in the wrong way, and it is kept
   const prijs=await p.evaluate(()=>{const bad=[],old=JSON.stringify(save);const win=(li,f=()=>{},d=0)=>{save.ach={};save.done=0;save.goals={};save.dw={};save.diff=d;start(li);G.wt=1e5;f();G.eb=0;if(G.L.survive)G.t=G.L.survive;update(.05);return Object.keys(save.ach)};
    const want=(id,has,l)=>{if(l.includes(id)!=has)bad.push((has?'niet ':'onterecht ')+id)},many=n=>()=>{for(let i=0;i<n;i++)spawn(0,'sword')};

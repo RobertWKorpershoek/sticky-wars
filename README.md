@@ -129,6 +129,8 @@ In een duel schieten beide kastelen op wie dichtbij komt (`KEEP`), en een gesloo
 
 Elke ster is één upgradepunt, dus alle levels samen zijn 36 punten. Saves van voor 28-12-2026 krijgen één punt per ster en kiezen hun upgrades opnieuw; levels, sterren en records blijven.
 
+**Moeilijkheid** (Normal, Hard, Extreme): een potje houdt de moeilijkheid waarmee het begon (`G.diff`). Wisselen in het menu geldt voor het volgende potje.
+
 **Hold is een opstelling**: vechters vooraan, Ruiters ernaast, Archers en Mages erachter en Monniken achteraan. Komt een vijand binnen 190 px van de linie, dan valt iedereen aan en blijven de schutters achter de voorste vechter. Is het veld leeg, dan gaat iedereen terug naar zijn plek. De plekken staan in `RANK_X`.
 
 **Golven**: de soorten komen uit een geschudde zak. De volgorde is elk potje anders, maar elke soort komt één keer per ronde en de eerste twee golven zijn licht. Een potje verlies je dus niet door een reeks zware golven.
