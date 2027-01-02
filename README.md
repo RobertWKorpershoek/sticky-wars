@@ -107,6 +107,12 @@ Elk level na het eerste heeft een eigen twist, zodat niet steeds dezelfde aanpak
 | 1 | The Hothead | Archer | valt vroeg en vaak aan | binnen 3:00 | basis boven 70% |
 | 2 | The Worrier | Schilddrager | veel torens, komt laat | binnen 3:00 | verlies hoogstens 30 units |
 | 3 | The Miser | Spearman | veel Markets, weinig leger | binnen 3:45 | zonder Archer Tower |
+| 4 | The Pest | Ruiter | stuurt Ruiters op strooptocht naar je gebouwen | binnen 4:00 | geen gebouw kwijt |
+| 5 | The Professor | Mage | spaart voor één grote aanval | binnen 4:30 | verlies hoogstens 45 units |
+| 6 | The Abbot | Monnik | geduldig, geneest zijn leger | binnen 5:00 | basis boven 70% |
+| 7 | The Champion | alles (geen beloning) | alles tegelijk, met Pijlenregen | binnen 7:00 | zonder Archer Tower |
+
+Bij `rival` kan een rivaal ook `raid` hebben (om de zoveel seconden gaan zijn Ruiters alleen op pad; na één gesloopt gebouw keren ze om), `monks` (één Monnik per zoveel man) en `fan` (zijn lievelingsunit, met de kans dat hij die koopt).
 
 In een duel schieten beide kastelen op wie dichtbij komt (`KEEP`), en een gesloopt gebouw levert meteen de helft van zijn prijs op. Zo is een potje na een tegenslag niet meteen beslist.
 

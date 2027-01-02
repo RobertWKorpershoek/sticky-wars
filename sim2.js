@@ -33,7 +33,7 @@ const bots={
 // smart: the tech bot, but it reads the level twist and adapts its build order and when it attacks.
 // The fixed-tactic tech bot should struggle on several twists; smart should win them with the expected upgrades.
 const smart=`
- const ANTI={sword:'mage',archer:'shield',spear:'archer',mage:'rider',shield:'mage',rider:'spear'}; // what beats what; the game itself never says it
+ const ANTI={sword:'mage',archer:'shield',spear:'archer',mage:'rider',shield:'mage',rider:'spear',monk:'rider'}; // what beats what; the game itself never says it
  const L=G.L,my=G.u.filter(u=>u.team==0).length;
  let order=${o2},thr=6+G.wave*1.5,hold=false,push=false;
  if(L.deadline){order=[['market',1],['barracks',1],['tower',1],['library',1]];thr=8;push=G.t>L.deadline-80}

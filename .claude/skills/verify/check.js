@@ -223,17 +223,25 @@ async function browser(){
    delete save.duel;save.done=2;showMenu();if(document.querySelector('[onclick="showDuels()"]'))bad.push('te vroeg open');save.done=3;showMenu();if(!document.querySelector('[onclick="showDuels()"]'))bad.push('niet te vinden');
    showDuels();if(document.querySelectorAll('#ovin .row button:not([disabled])').length!=1||txt().includes('Worrier'))bad.push('verklapt de volgende');if($('ovin').scrollWidth>$('ovin').clientWidth+1)bad.push('te breed');
    for(let i=0;i<DUELS.length;i++){const L=DUELS[i];save.meta={};start(DUEL_LI+i);const a=[G.gold,ucost('sword'),dmgOf({t:'sword',team:0})]+'';save.meta={gold:6,cu:6,dmg:6};save.diff=2;start(DUEL_LI+i);if([G.gold,ucost('sword'),dmgOf({t:'sword',team:0})]+''!=a||dif().hp!=1)bad.push('eigen upgrades tellen mee');save.diff=0;save.meta={};
-    if($('u-'+L.unit)||!L.only.every(t=>!locked(t)&&$('u-'+t)))bad.push('verkeerde units bij '+L.name);if(!L.rival.units.some(u=>u[0]==L.unit))bad.push(L.name+' mist zijn unit');
+    if(L.unit&&$('u-'+L.unit)||!L.only.every(t=>!locked(t)&&$('u-'+t)))bad.push('verkeerde units bij '+L.name);if(L.unit&&!L.rival.units.some(u=>u[0]==L.unit))bad.push(L.name+' mist zijn unit');
     G.gold=3e3;for(let k=0;k<12;k++)buyU('sword');for(let k=0;k<1600&&!G.over;k++){update(.05);if(k%200==0){cam=k;clampCam();draw()}}if(!G.R.b.length||G.u.some(u=>u.team&&!L.types.includes(u.t))||!G.u.every(u=>Number.isFinite(u.x)&&Number.isFinite(u.hp)))bad.push(L.name+' speelt niet goed')}
    save.duel={won:0};const keep=[save.pts,save.done,JSON.stringify(save.goals),JSON.stringify(save.best)]+'';win(0);if(!DEMO||DEMO.t!='archer'||!$('demo')||!txt().includes('Archer is yours'))bad.push('geen beloning');const real=G;for(let k=0;k<60;k++)demoStep(.03);if(G!==real||!DEMO.g.u.some(u=>u.team==1&&u.x<1350))bad.push('demo klopt niet');drawDemo();
    if(loadSave().duel.won!=1)bad.push('niet bewaard');win(0);if(DEMO&&$('demo'))bad.push('beloning komt twee keer');if([save.pts,save.done,JSON.stringify(save.goals),JSON.stringify(save.best)]+''!=keep)bad.push('raakt de voortgang');
    start(DUEL_LI+1);G.pb=0;update(.05);showEnd(false,0);if(duelSave().won!=1||!txt().includes('Try this'))bad.push('verlies klopt niet');
    start(DUEL_LI);G.R.think=1e9;G.R.gold=0;G.gold=1e4;buyB('market');const g0=G.gold,w=G.own[0];hitWall(w,1e9,0);if(G.gold!=g0+90||G.own.length)bad.push('geen geld voor puin');spawn(1,'sword',9);const e=G.u[0];e.x=PB+100;const h=e.hp;keeps(.1);if(!(e.hp<h))bad.push('kasteel schiet niet');
+   // the Pest: Riders go out alone for a building and leave when they have one; the Abbot brings Monks; the last rival has no unit to give
+   start(DUEL_LI+3);G.R.think=0;G.R.gold=0;G.t=30;G.R.out=99;G.gold=1e4;buyB('market');for(let k=0;k<4;k++)rSpawn('rider');rSpawn('sword');rivalThink();const ride=G.u.filter(u=>u.go);if(ride.length!=4||ride.some(u=>u.t!='rider'))bad.push('geen strooptocht');
+   hitWall(G.own[0],1e9,0);rivalThink();if(G.u.some(u=>u.go))bad.push('ruiters gaan niet weg');
+   start(DUEL_LI+5);G.t=60;G.R.gold=0;for(let k=0;k<12;k++)rSpawn('sword');if(rivalPick()!='monk')bad.push('Abbot zonder Monk');for(let k=0;k<2;k++)rSpawn('monk');if([...Array(30)].some(()=>rivalPick()=='monk'))bad.push('te veel Monks');
+   save.duel={won:6};start(DUEL_LI+6);if(PU.some(t=>locked(t)))bad.push('mist een unit bij de laatste');win(6);if(DEMO||!txt().includes('beaten every rival')||txt().includes('Next rival'))bad.push('einde van de rij');showDuels();if(!txt().includes('7 of 7')||txt().includes('undefined'))bad.push('lijst na de laatste');
+   save.duel={won:3};showDuels();if(document.querySelectorAll('#ovin .row button:not([disabled])').length!=4)bad.push('oude save opent rivaal 4 niet');
    start(11);G.keep=[0,0];spawn(1,'sword',9);G.u[0].x=PB+100;const h2=G.u[0].hp;update(.01);if(G.u[0].hp!=h2)bad.push('kasteel schiet ook in level 12');
    save={...loadSave(),duel:'stuk'};showDuels();if(!txt().includes('Hothead'))bad.push('kapotte save');save=JSON.parse(old);store();$('ov').style.display='none';DEMO=null;return bad});
   T('duels tegen rivalen',!duels.length,duels.join(', '));
   await p.evaluate(()=>{window.oud=JSON.stringify(save);save.done=5;save.duel={won:1,g:{0:3},best:{0:171}};showDuels()});await shot('12-rivalen');
   await p.evaluate(()=>{save.duel={won:1,g:{0:3},best:{}};start(DUEL_LI+1);G.t=170;G.eb=0;G.over=true;G.win=true;duelDone(true);G.R.think=1e9;showEnd(true,0)});await p.waitForTimeout(1200);await shot('13-gewonnen-rivaal');
+  await p.evaluate(()=>{save.duel={won:6,g:{},best:{}};start(DUEL_LI+6);G.t=400;G.eb=0;G.over=true;G.win=true;duelDone(true);G.R.think=1e9;showEnd(true,0)});await shot('15-laatste-rivaal');
+  await p.evaluate(()=>{save.duel={won:6,g:{3:7,4:3},best:{3:210,4:290}};showDuels();$('ov').scrollTop=1e5});await shot('16-alle-rivalen');
   await p.evaluate(()=>{save=JSON.parse(oud);store();DEMO=null;$('ov').style.display='none'});
   // points from the new levels buy upgrades, and the way to the camp stays when you are still saving
   T('punten van level 10 zijn upgrades',await p.evaluate(()=>{const old=JSON.stringify(save),o=[];save.done=9;save.pts=0;save.diff=0;save.goals={};save.meta={dmg:3,hp:3,bty:3,inc:3,cu:3,gold:2,kn:2,cb:2};
