@@ -20,7 +20,7 @@ const line=team=>G.R?Math.max(HOLD,slotX(0,Math.max(0,...usedSlots(team)))+55):H
 const WALL=1.6; // HP multiplier of your own buildings
 function addWall(team,k){if(k=='tower'){towersOf(team).push(freeSlot(team,1));return}
  const i=freeSlot(team),hp=RB[k].hp*(team?G.L.rival.hpm:WALL);campOf(team).push({k,i,x:slotX(team,i),hp,max:hp,fl:0});const r=team?G.R.ruin:G.ruin;if(r[k])r[k]--}
-const rivalNew=c=>({gold:c.gold,b:[],bt:{barracks:0,range:0},w:0,a:0,since:0,think:0,went:0,foeX:1e9,mf:0,tw:[0],ruin:{},ab:70,rain:null,lost:0,built:0});
+const rivalNew=c=>({gold:c.gold,b:[],bt:{barracks:0,range:0},w:0,a:0,since:0,out:0,raid:null,think:0,went:0,foeX:1e9,mf:0,tw:[0],ruin:{},ab:70,rain:null,lost:0,built:0});
 const rCount=k=>k=='tower'?G.etcd.length:G.R.b.filter(b=>b.k==k).length;
 const rCost=k=>Math.round(k=='tower'?150*(1+.25*G.etcd.length):RB[k].cost*Math.pow(RB[k].x,rCount(k))*(G.R.ruin[k]?.5:1));
 const rIncome=()=>(7+3*rCount('market'))*G.L.rival.inc;
@@ -35,7 +35,10 @@ function rivalBuild(k){
 function rivalWant(){const have={tower:rCount('tower')-(G.L.et??1),market:rCount('market'),barracks:rCount('barracks'),range:rCount('range')};
  for(const k of G.L.rival.plan||RPLAN)if(have[k]-->0)continue;else if(k!='tower'||G.etcd.length<4)return k;return null}
 function rivalPick(){
- const can=(G.L.rival.units||RAGE).filter(([,t])=>G.t>=t).map(a=>a[0]);
+ const mk=G.L.rival.monks;let can=(G.L.rival.units||RAGE).filter(([,t])=>G.t>=t).map(a=>a[0]);
+ // Monks only as helpers, one per so many men
+ if(mk&&can.includes('monk')){if(rArmy()>=(G.u.filter(u=>u.team&&u.t=='monk').length+1)*mk)return'monk';can=can.filter(t=>t!='monk')}
+ const fan=G.L.rival.fan;if(fan&&can.includes(fan[0])&&rnd()<fan[1])return fan[0]; // his favourite
  if(rnd()<G.L.rival.eye){const n={};for(const u of G.u)if(!u.team){const k=RBEATS[u.t];if(can.includes(k))n[k]=(n[k]||0)+1}
   for(const k in n)n[k]/=1+G.u.filter(u=>u.team&&u.t==k).length;
   const k=Object.keys(n).sort((a,b)=>n[b]-n[a])[0];if(k)return k}
@@ -49,11 +52,16 @@ function rivalThink(){
  else if(n<CAP-2){R.next=R.next||rivalPick();for(let i=0;i<4&&R.gold>=UT[R.next].cost&&rArmy()<CAP;i++){R.gold-=UT[R.next].cost;rSpawn(R.next);R.next=rivalPick()}}
  else{const k=R.w<=R.a?'w':'a',c=Math.round(150*Math.pow(1.8,R[k]));if(R.gold>=c){R.gold-=c;R[k]++}}
  const away=G.u.filter(u=>u.team&&u.go);
- if(away.length){ // turn back when it goes wrong, unless your base is nearly down
+ if(away.length){
+  // a raid is over as soon as something of yours is broken
+  if(R.raid!=null&&G.razed>R.raid){R.raid=null;for(const u of away)u.go=0;say('He got what he came for.',2);return} // turn back when it goes wrong, unless your base is nearly down
   if(worth(1,u=>u.go)<R.went*.3&&yours>worth(1,u=>u.go)*1.5&&G.pb>G.pbMax*.3){for(const u of away)u.go=0;R.since=0}
   // you are at his door while his men are out: everybody who is not at your base yet comes back
   else if(near>home*1.2&&near>400)for(const u of away)if(u.x>PB+900)u.go=0;
   return}
+ R.raid=null;R.out+=.5;
+ if(C.raid&&G.t>C.raid&&R.out>=C.raid&&!danger&&G.own.length){const q=G.u.filter(u=>u.team&&u.hp>0&&u.t=='rider');
+  if(q.length>=3){for(const u of q)u.go=1;R.out=0;R.raid=G.razed;R.went=worth(1,u=>u.go);say('Riders! They are after your buildings.',2.5);sfx('spell');return}}
  // march (never before C.first, normally a minute): strong enough, or tired of waiting. He gets less patient, so sitting still does not keep him away
  const need=(yours+G.b.tower*130)*Math.max(Math.min(.55,C.nerve),C.nerve-R.since/(C.calm||150));
  if(G.t>(C.first||60)&&R.since>12&&!danger&&n>=(C.first<60?4:7)&&(home>=need&&home>=(C.min||450)||n>=CAP-3)){const go=G.u.filter(u=>u.team&&u.hp>0).sort((a,b)=>a.x-b.x),stay=n>=CAP-3?.15:C.guard||0;go.splice(Math.ceil(go.length*(1-stay)));for(const u of go)u.go=1;R.went=worth(1,u=>u.go);R.since=0;G.wave++;say(G.wave==1?'He is coming!':['Here he comes again!','He has been saving up. Here he comes!','He is on his way!'][G.wave%3],2.5);sfx('spell')}
